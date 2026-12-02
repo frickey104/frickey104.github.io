@@ -8,6 +8,7 @@
   そのとき、スマホ向けの頭（文字コード・画面の幅）と X のカード（OGP）、上の「作品集へ」の帯を足す
 - drafts/shots/<slug>.jpg の画面の写真から、サムネイル（img/<slug>.jpg）と X のカード画像（img/og-<slug>.jpg）を作る
 - 作品の状態（完成・途中・止めた）は works/README.md の表の「フォルダ」「状態」の列から読む（状態の頭の語）
+  works の外にある作品は、ITEMS の root（置き場）・state（状態）・since（置き場を移す前の最後の更新日）から読む
 - トップページ index.html は _top.html（手で書く元・カードは書かない）に、棚とカードを入れて作る
   並び: 自己紹介と今週の変化 → ゲーム → 道具 → 物（棚は作品の種類。完成・途中・止めたは各カードの左上の札で見せる。棚の中は新しく手を入れた順）
 - 点検: 公開するファイルすべてで、個人の情報の言葉が0件（HTML のコメントも）・外への読み込みが Google Fonts だけ・
@@ -63,7 +64,9 @@ ITEMS = [
          crop=(0, 400, 800, 1000),
          alt="STL ビューアに表示したドーナツ形の3Dモデル",
          desc="3D の形のファイル（STL）を回して見るだけの道具。ファイルは端末の中で読むだけで、どこにも送りません。"),
-    dict(slug="vcm-calc", shelf="tool", src="2026-10-12_vcm-calc", title="VCM 効き方計算", kind="計算シート", ver="", time="",
+    # works の外にある作品: root（cc-company から見た置き場）・state（状態）・since（置き場を移す前の最後の更新日）をここに書く
+    dict(slug="vcm-calc", shelf="tool", src="vcm-calc", root=".company/work", state="完成", since="2026-10-22",
+         title="VCM 効き方計算", kind="計算シート", ver="", time="",
          crop=(150, 440, 730, 875),
          alt="VCM 効き方計算の断面図。上下のヨーク、N極とS極の磁石、コイル",
          desc="可動コイル型の VCM で、寸法・磁石・コイルを変えたら推力が何%変わるかを、幅つきで出します。断面図と解説つき。"),
@@ -169,15 +172,31 @@ def read_states() -> None:
         m = re.match(r"(完成|途中|止めた)", cells[5])
         found[cells[3].strip("`")] = m.group(1) if m else None
     for it in ITEMS + EXTERNAL:
+        if it.get("root"):  # works の外にある作品は、状態を ITEMS に書く
+            if it.get("state") not in STATES or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(it.get("since", ""))):
+                PROBLEMS.append(f"build.py: {it['title']} の state（完成・途中・止めた）か since（YYYY-MM-DD）が読めない")
+                it["state"] = None
+            continue
         it["state"] = found.get(it["src"])
         if not it["state"]:
             why = "表に無い" if it["src"] not in found else "状態が 完成・途中・止めた のどれでもない"
             PROBLEMS.append(f"works/README.md: {it['title']}（{it['src']}）の状態が読めない（{why}）")
 
 
+def src_dir(it: dict) -> Path:
+    """作品の元のフォルダ。ふつうは works の中。root のある作品は cc-company から見たその置き場の中。"""
+    return (WORKS.parent / it["root"] if it.get("root") else WORKS) / it["src"]
+
+
 def updated(it: dict) -> dt.date | None:
-    """作品フォルダの git の最新 commit の日付（フォルダが自分の git を持たないときは None）。"""
-    d = WORKS / it["src"]
+    """作品フォルダの git の最新 commit の日付（フォルダが自分の git を持たないときは None）。
+    root のある作品は、入っている git でその作品の index.html を直した最後の日（無ければ since）。"""
+    d = src_dir(it)
+    if it.get("root"):
+        r = subprocess.run(["git", "-C", str(d), "log", "-1", "--no-merges", "--format=%cs", "--", "index.html"],
+                           capture_output=True, text=True)
+        day = r.stdout.strip() if r.returncode == 0 else ""
+        return dt.date.fromisoformat(day or it["since"])
     if not (d / ".git").exists():
         return None
     r = subprocess.run(["git", "-C", str(d), "log", "-1", "--format=%cs"], capture_output=True, text=True)
@@ -292,9 +311,9 @@ def wrap(d, text, xy, width, font, fill):
 def source(it: dict, page: str = "index.html") -> str:
     """作品の元のファイル。複数のファイルに分かれた作品は、その作品の1ファイル版を作る道具でまとめる。"""
     if not it.get("bundle"):
-        return (WORKS / it["src"] / page).read_text(encoding="utf-8")
+        return (src_dir(it) / page).read_text(encoding="utf-8")
     tmp = HERE / "drafts" / f"{it['slug']}.bundled.html"
-    subprocess.run([sys.executable, str(WORKS / it["src"] / "build_artifact.py"), str(tmp)], check=True,
+    subprocess.run([sys.executable, str(src_dir(it) / "build_artifact.py"), str(tmp)], check=True,
                    stdout=subprocess.DEVNULL)
     return tmp.read_text(encoding="utf-8")
 
