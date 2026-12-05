@@ -13,7 +13,7 @@
   並び: 自己紹介と今週の変化 → ゲーム → 道具 → 物（棚は作品の種類。完成・途中・止めたは各カードの左上の札で見せる。棚の中は新しく手を入れた順）
 - 点検: 公開するファイルすべてで、個人の情報の言葉が0件（HTML のコメントも）・外への読み込みが Google Fonts だけ・
   画像に撮影情報（Exif）や PNG の文字の情報（tEXt/iTXt/zTXt）が無い・drafts/ のファイルや .stl が混じっていない
-  （言葉の一覧は .company/pr/links.md の冒頭と同じ。ここには書かない＝このファイルも公開されるため）
+  （言葉の一覧は .company/personal-words.md と同じ。ここには書かない＝このファイルも公開されるため）
 """
 from __future__ import annotations
 
@@ -32,7 +32,7 @@ WORKS = HERE.parent
 SITE = "https://frickey104.github.io"
 NAME = "frickey の工房"
 FONT = r"C:\Windows\Fonts\YuGothB.ttc"
-LINKS_MD = WORKS.parent / ".company" / "pr" / "links.md"  # 読むだけ（個人の情報の言葉）
+LINKS_MD = WORKS.parent / ".company" / "personal-words.md"  # 読むだけ（個人の情報の言葉）
 WORKS_MD = WORKS / "README.md"  # 読むだけ（作品の状態）
 TOP = HERE / "_top.html"  # トップページの元（手で書く。_ で始まるので公開されない）
 TODAY = dt.date.today()
@@ -155,7 +155,7 @@ def pii_words() -> list[str]:
     t = LINKS_MD.read_text(encoding="utf-8")
     m = re.search(r"個人の情報の検索に使う言葉:\s*(.+)", t)
     if not m:
-        sys.exit("ng: links.md に「個人の情報の検索に使う言葉」が無い")
+        sys.exit("ng: personal-words.md に「個人の情報の検索に使う言葉」が無い")
     words = [w.strip() for w in m.group(1).split("・") if w.strip()]
     if len(words) < 5:
         sys.exit(f"ng: 言葉が少なすぎる（{len(words)}個）")
