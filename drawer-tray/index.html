@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="引き出しの内側の寸法と仕切りの数を入れると、ぴったり収まる仕切りトレーの 3D プリント用データ（STL）をその場で作ります。台より大きい引き出しは同じ形のトレーに自動で分けます。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="frickey の工房">
+<meta property="og:title" content="引き出しにぴったりの仕切りトレー">
+<meta property="og:description" content="引き出しの内側の寸法と仕切りの数を入れると、ぴったり収まる仕切りトレーの 3D プリント用データ（STL）をその場で作ります。台より大きい引き出しは同じ形のトレーに自動で分けます。">
+<meta property="og:url" content="https://frickey104.github.io/drawer-tray/">
+<meta property="og:image" content="https://frickey104.github.io/img/og-drawer-tray.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif}
+img{max-width:100%}
+[hidden]{display:none!important}
+.fk-bar{all:initial;display:flex;align-items:center;justify-content:space-between;gap:12px;box-sizing:border-box;width:100%;min-height:34px;padding:6px max(12px,env(safe-area-inset-right,0px)) 6px max(12px,env(safe-area-inset-left,0px));background:#16283c;color:#e9eef4;font:600 13px/1.3 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic UI",sans-serif;position:relative;z-index:2147483647}
+.fk-bar a{all:initial;color:#e9eef4;font:inherit;cursor:pointer;text-decoration:none}
+.fk-bar a:hover,.fk-bar a:focus-visible{text-decoration:underline;outline:none}
+.fk-bar span{all:initial;color:#9fb3c8;font:500 12px/1.3 ui-monospace,Consolas,monospace}
+</style>
+</head>
+<body>
+<nav class="fk-bar" aria-label="作品集"><a href="../">← frickey の工房</a><span>3D データを作るページ / 試作1版</span></nav>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>引き出しにぴったりの仕切りトレー（3D プリント用のデータを作る）</title>
+<meta name="description" content="引き出しの内側の寸法と仕切りの数を入れると、ぴったり収まる仕切りトレーの 3D プリント用データ（STL）をその場で作ります。プリンタの台より大きい引き出しは、同じ形のトレーに自動で分けます。">
+<style>
+:root{--ink:#1d2733;--sub:#5b6878;--line:#d5dce4;--bg:#f4f6f8;--acc:#1f6feb;--ok:#e7f6ec;--okc:#1d7a3a;--ng:#fdecec;--ngc:#b42318;--warn:#fff6e0;--warnc:#8a5a00}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:15px/1.7 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic UI",sans-serif;background:#fff}
+main{max-width:860px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:22px;margin:8px 0 4px}
+h2{font-size:17px;margin:28px 0 8px;padding-bottom:4px;border-bottom:1px solid var(--line)}
+.lead{color:var(--sub);margin:0 0 14px}
+.panel{background:var(--bg);border-radius:10px;padding:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px 14px}
+label{display:block;font-size:13px;color:var(--sub)}
+input,select{width:100%;font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:#fff}
+.hint{font-size:13px;color:var(--sub);margin:8px 0 0}
+.msg{border-radius:8px;padding:10px 12px;margin:12px 0;font-weight:600}
+.msg.ok{background:var(--ok);color:var(--okc)}.msg.ng{background:var(--ng);color:var(--ngc)}.msg.warn{background:var(--warn);color:var(--warnc)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin:12px 0}
+.card{border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+.card b{display:block;font-size:20px}
+.card span{font-size:13px;color:var(--sub)}
+canvas{width:100%;max-width:820px;border:1px solid var(--line);border-radius:8px;background:#fff;display:block}
+button{font:inherit;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:#fff;cursor:pointer}
+button.main{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+button:disabled{opacity:.5;cursor:default}
+table{border-collapse:collapse;width:100%;font-size:14px}
+td,th{border:1px solid var(--line);padding:5px 8px;text-align:left}
+details{margin-top:24px}
+ul{padding-left:20px}
+</style>
+</head>
+<body>
+<main>
+<h1>引き出しにぴったりの仕切りトレー</h1>
+<p class="lead">引き出しの内側の寸法と仕切りの数を入れると、ぴったり収まる仕切りトレーの 3D プリント用データ（STL）をその場で作ります。プリンタの台より大きい引き出しは、同じ形のトレーに自動で分けて、並べて敷く形にします。データはこの画面の中で作り、どこにも送りません。</p>
+
+<div class="panel">
+  <div class="grid">
+    <div><label for="W">引き出しの内側の幅（mm）</label><input id="W" type="number" step="0.5" value="300"></div>
+    <div><label for="D">内側の奥行（mm）</label><input id="D" type="number" step="0.5" value="400"></div>
+    <div><label for="H">トレーの高さ（mm）</label><input id="H" type="number" step="0.5" value="50"></div>
+    <div><label for="gap">引き出しとのすきま（片側・mm）</label><input id="gap" type="number" step="0.1" value="0.5"></div>
+    <div><label for="cols">1枚の中の仕切り: 横に何列</label><input id="cols" type="number" step="1" value="2"></div>
+    <div><label for="rows">1枚の中の仕切り: 縦に何段</label><input id="rows" type="number" step="1" value="2"></div>
+    <div><label for="bed">プリンタの台の大きさ</label>
+      <select id="bed">
+        <option value="180">180 mm 角（A1 mini など）</option>
+        <option value="220">220 mm 角（Ender-3 など）</option>
+        <option value="250" selected>250 mm 角（MK4・P1S・X1・A1 など）</option>
+        <option value="300">300 mm 角</option>
+      </select></div>
+    <div><label for="wall">壁の厚さ（mm）</label><input id="wall" type="number" step="0.1" value="1.6"></div>
+    <div><label for="floor">底の厚さ（mm）</label><input id="floor" type="number" step="0.1" value="1.2"></div>
+  </div>
+  <p class="hint">内側の寸法は、引き出しの底で測ってください（上のほうが広い引き出しが多いため）。すきまはトレーの片側の値で、0.5 mm なら1枚を左右で合わせて 1 mm 小さく作ります。壁はノズル 0.4 mm で4本分の 1.6 mm が目安です。</p>
+</div>
+
+<div id="msg" class="msg ok"></div>
+<div class="cards" id="cards"></div>
+<canvas id="cv" width="1640" height="1000" aria-label="引き出しを上から見た図。分けたトレーと仕切りの配置"></canvas>
+
+<p style="margin-top:14px"><button class="main" id="dl">STL を取り出す（1枚分）</button> <button id="copy">寸法を文字でコピー</button></p>
+<p class="hint">分けたトレーはどれも同じ形なので、STL は1枚分だけです。表示された枚数を刷って、引き出しに並べてください。試作版のため、いまは取り出しは無料です。</p>
+
+<h2>作りの説明</h2>
+<ul>
+  <li>トレー1枚の大きさ = 内側の寸法 ÷ 枚数 − すきま×2。どのトレーも四方にすきまを取るので、引き出しの壁とも、となりのトレーとも当たりません（となりとのすきまは、すきま×2）。枚数は、1枚がプリンタの台から 10 mm の余白を引いた大きさに収まる最小の数にしています</li>
+  <li>仕切りは、トレーの内側を等分する位置に、壁と同じ厚さで立てます。仕切りの高さはトレーと同じです</li>
+  <li>データは、外から見える面だけでできた閉じた形（水が漏れない形）にしています。この画面の下の自己試験で、すべての辺がちょうど2つの面に使われていること・体積が計算と合うことを確かめています</li>
+  <li>刷る向き: 底を台につけたまま、サポートは要りません</li>
+</ul>
+
+<details id="tests"><summary>自己試験（形が閉じているか・体積・分け方）</summary><div id="testout"></div></details>
+</main>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const MARGIN = 10; // 台の端からの余白（mm）
+
+function readInputs(){
+  const n = k => Number($(k).value);
+  return {W:n("W"), D:n("D"), H:n("H"), gap:n("gap"), cols:Math.round(n("cols")), rows:Math.round(n("rows")), bed:n("bed"), wall:n("wall"), floor:n("floor")};
+}
+
+// 入力を確かめ、トレーの分け方を決める
+function plan(p){
+  const errs = [];
+  const need = (ok, m) => { if(!ok) errs.push(m); };
+  for(const k of ["W","D","H","gap","wall","floor","bed"]) need(Number.isFinite(p[k]), "数字でない欄があります");
+  if(errs.length) return {errs};
+  need(p.W >= 20 && p.W <= 2000, "幅は 20〜2000 mm にしてください");
+  need(p.D >= 20 && p.D <= 2000, "奥行は 20〜2000 mm にしてください");
+  need(p.H >= 5 && p.H <= 200, "高さは 5〜200 mm にしてください");
+  need(p.gap >= 0 && p.gap <= 5, "すきまは 0〜5 mm にしてください");
+  need(p.wall >= 0.8 && p.wall <= 5, "壁の厚さは 0.8〜5 mm にしてください");
+  need(p.floor >= 0.6 && p.floor <= 5, "底の厚さは 0.6〜5 mm にしてください");
+  need(p.floor < p.H, "底の厚さは高さより小さくしてください");
+  need(Number.isInteger(p.cols) && p.cols >= 1 && p.cols <= 10, "横の列は 1〜10 にしてください");
+  need(Number.isInteger(p.rows) && p.rows >= 1 && p.rows <= 10, "縦の段は 1〜10 にしてください");
+  if(errs.length) return {errs};
+  const usable = p.bed - MARGIN;
+  // トレーごとに四方へすきまを取る（引き出しの壁とも、となりのトレーとも当たらない）
+  const nx = Math.ceil(p.W/(usable + 2*p.gap) - 1e-9), ny = Math.ceil(p.D/(usable + 2*p.gap) - 1e-9);
+  const tw = p.W/nx - 2*p.gap, td = p.D/ny - 2*p.gap;
+  // 1つの区画の内側の大きさ
+  const cw = (tw - (p.cols+1)*p.wall)/p.cols, cd = (td - (p.rows+1)*p.wall)/p.rows;
+  if(cw < 5 || cd < 5) errs.push("仕切りが多すぎて、1つの区画が 5 mm より狭くなります");
+  return {errs, nx, ny, tw, td, cw, cd, count:nx*ny};
+}
+
+// トレー1枚の形を、高さの違うます目の集まりとして作る（ます目の境目は壁の位置）
+function cellsOf(tw, td, cols, rows, wall, H, floor){
+  const xs = [0], ys = [0];
+  const cw = (tw - (cols+1)*wall)/cols, cd = (td - (rows+1)*wall)/rows;
+  let x = 0; for(let i=0;i<cols;i++){ x += wall; xs.push(x); x += cw; xs.push(x); } xs.push(tw);
+  let y = 0; for(let j=0;j<rows;j++){ y += wall; ys.push(y); y += cd; ys.push(y); } ys.push(td);
+  // ます目の番号が偶数（0,2,4..）の列・段が壁
+  const h = [];
+  for(let i=0;i<xs.length-1;i++){ h.push([]); for(let j=0;j<ys.length-1;j++){ h[i].push((i%2===0 || j%2===0) ? H : floor); } }
+  return {xs, ys, h, levels:[0, floor, H]};
+}
+
+// ます目から、閉じた三角形の集まりを作る。横の面は高さの段（0〜底〜上）ごとに分け、辺がずれないようにする
+function meshOf(c){
+  const T = [];
+  const quad = (a,b,cc,d) => { T.push([a,b,cc]); T.push([a,cc,d]); }; // a→b→c→d が外から見て反時計回り
+  const nx = c.xs.length-1, ny = c.ys.length-1, L = c.levels;
+  const H = (i,j) => (i<0||j<0||i>=nx||j>=ny) ? 0 : c.h[i][j];
+  for(let i=0;i<nx;i++) for(let j=0;j<ny;j++){
+    const x0=c.xs[i], x1=c.xs[i+1], y0=c.ys[j], y1=c.ys[j+1], z=c.h[i][j];
+    quad([x0,y0,z],[x1,y0,z],[x1,y1,z],[x0,y1,z]);       // 上の面
+    quad([x0,y0,0],[x0,y1,0],[x1,y1,0],[x1,y0,0]);       // 下の面
+  }
+  const bands = (lo, hi, f) => { for(let k=0;k<L.length-1;k++){ const a=L[k], b=L[k+1]; if(a>=lo-1e-12 && b<=hi+1e-12) f(a,b); } };
+  // x の向きの境（i-1 と i の間）
+  for(let i=0;i<=nx;i++) for(let j=0;j<ny;j++){
+    const hl = H(i-1,j), hr = H(i,j), x = c.xs[i], y0=c.ys[j], y1=c.ys[j+1];
+    if(hl > hr) bands(hr, hl, (a,b)=>quad([x,y0,a],[x,y1,a],[x,y1,b],[x,y0,b])); // +x を向く
+    if(hr > hl) bands(hl, hr, (a,b)=>quad([x,y0,a],[x,y0,b],[x,y1,b],[x,y1,a])); // −x を向く
+  }
+  for(let j=0;j<=ny;j++) for(let i=0;i<nx;i++){
+    const hb = H(i,j-1), hf = H(i,j), y = c.ys[j], x0=c.xs[i], x1=c.xs[i+1];
+    if(hb > hf) bands(hf, hb, (a,b)=>quad([x0,y,a],[x0,y,b],[x1,y,b],[x1,y,a])); // +y を向く
+    if(hf > hb) bands(hb, hf, (a,b)=>quad([x0,y,a],[x1,y,a],[x1,y,b],[x0,y,b])); // −y を向く
+  }
+  return T;
+}
+
+function volumeOf(T){ let v=0; for(const [a,b,c] of T){ v += (a[0]*(b[1]*c[2]-b[2]*c[1]) - a[1]*(b[0]*c[2]-b[2]*c[0]) + a[2]*(b[0]*c[1]-b[1]*c[0]))/6; } return v; }
+function cellVolume(c){ let v=0; for(let i=0;i<c.xs.length-1;i++) for(let j=0;j<c.ys.length-1;j++) v += (c.xs[i+1]-c.xs[i])*(c.ys[j+1]-c.ys[j])*c.h[i][j]; return v; }
+// すべての辺が、向きの逆な2つの面にちょうど1回ずつ使われているか（閉じた形の条件）
+function closedCheck(T){
+  const key = p => p.map(v=>v.toFixed(6)).join(",");
+  const m = new Map();
+  for(const t of T) for(let k=0;k<3;k++){ const a=key(t[k]), b=key(t[(k+1)%3]); const e=a+"|"+b; m.set(e,(m.get(e)||0)+1); }
+  let bad = 0;
+  for(const [e,n] of m){ const [a,b]=e.split("|"); if(n!==1 || m.get(b+"|"+a)!==1) bad++; }
+  return {edges:m.size, bad};
+}
+
+function stlBinary(T, name){
+  const buf = new ArrayBuffer(84 + 50*T.length), dv = new DataView(buf);
+  const head = new TextEncoder().encode(("tray " + name).slice(0,79)); new Uint8Array(buf,0,80).set(head);
+  dv.setUint32(80, T.length, true);
+  let o = 84;
+  for(const [a,b,c] of T){
+    const u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]], w=[c[0]-a[0],c[1]-a[1],c[2]-a[2]];
+    let n=[u[1]*w[2]-u[2]*w[1], u[2]*w[0]-u[0]*w[2], u[0]*w[1]-u[1]*w[0]]; const l=Math.hypot(...n)||1; n=n.map(v=>v/l);
+    for(const v of [n,a,b,c]) for(const s of v){ dv.setFloat32(o, s, true); o+=4; }
+    dv.setUint16(o, 0, true); o+=2;
+  }
+  return buf;
+}
+
+const f1 = v => (Math.round(v*10)/10).toFixed(1);
+let current = null;
+
+function draw(p, r){
+  const cv=$("cv"), g=cv.getContext("2d"); g.clearRect(0,0,cv.width,cv.height);
+  const pad=80, sc=Math.min((cv.width-2*pad)/p.W, (cv.height-2*pad)/p.D);
+  const ox=(cv.width-p.W*sc)/2, oy=(cv.height-p.D*sc)/2;
+  g.lineWidth=3; g.strokeStyle="#5b6878"; g.strokeRect(ox,oy,p.W*sc,p.D*sc); // 引き出し
+  g.font="28px sans-serif"; g.fillStyle="#5b6878"; g.textAlign="center";
+  g.fillText(`引き出しの内側 ${f1(p.W)} × ${f1(p.D)} mm`, cv.width/2, oy-24);
+  for(let a=0;a<r.nx;a++) for(let b=0;b<r.ny;b++){
+    const x=ox+(p.gap+a*(r.tw+2*p.gap))*sc, y=oy+(p.gap+b*(r.td+2*p.gap))*sc;
+    g.fillStyle="#cfe0f7"; g.fillRect(x+2,y+2,r.tw*sc-4,r.td*sc-4);
+    g.fillStyle="#ffffff";
+    for(let i=0;i<p.cols;i++) for(let j=0;j<p.rows;j++){
+      const cx = x + (p.wall*(i+1) + r.cw*i)*sc, cy = y + (p.wall*(j+1) + r.cd*j)*sc;
+      g.fillRect(cx, cy, r.cw*sc, r.cd*sc);
+    }
+    g.strokeStyle="#1f6feb"; g.lineWidth=2; g.strokeRect(x+2,y+2,r.tw*sc-4,r.td*sc-4);
+  }
+  g.fillStyle="#1d2733"; g.font="26px sans-serif";
+  g.fillText(`トレー1枚 ${f1(r.tw)} × ${f1(r.td)} mm ・ ${r.count} 枚`, cv.width/2, oy+p.D*sc+46);
+}
+
+function update(){
+  const p = readInputs(), r = plan(p), msg=$("msg");
+  if(r.errs.length){ msg.className="msg ng"; msg.textContent=r.errs.join("／"); $("cards").innerHTML=""; $("dl").disabled=true; current=null; $("cv").getContext("2d").clearRect(0,0,1640,1000); return; }
+  const c = cellsOf(r.tw, r.td, p.cols, p.rows, p.wall, p.H, p.floor), T = meshOf(c);
+  const vol = cellVolume(c)/1000; // cm3
+  const grams = vol*1.24; // PLA の密度 1.24 g/cm3・中身 100% として
+  current = {p, r, T};
+  $("dl").disabled=false;
+  const warn = (r.cw < 20 || r.cd < 20) ? "区画が 20 mm より狭いところがあります。指が入るか確かめてください。" : "";
+  msg.className = warn ? "msg warn" : "msg ok";
+  msg.textContent = warn || `トレー ${r.count} 枚で引き出しが埋まります（${r.nx} 列 × ${r.ny} 段）。`;
+  $("cards").innerHTML = [
+    ["トレー1枚", `${f1(r.tw)} × ${f1(r.td)} × ${f1(p.H)} mm`],
+    ["刷る枚数", `${r.count} 枚`],
+    ["1つの区画の内側", `${f1(r.cw)} × ${f1(r.cd)} mm`],
+    ["材料の目安（1枚）", `約 ${Math.round(grams)} g（PLA）`]
+  ].map(([k,v])=>`<div class="card"><span>${k}</span><b>${v}</b></div>`).join("");
+  draw(p, r);
+}
+
+$("dl").onclick = () => {
+  if(!current) return;
+  const {p, r, T} = current;
+  const name = `tray_${f1(r.tw)}x${f1(r.td)}x${f1(p.H)}_${p.cols}x${p.rows}`;
+  const blob = new Blob([stlBinary(T, name)], {type:"model/stl"});
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name + ".stl"; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 1000);
+};
+$("copy").onclick = () => {
+  if(!current) return;
+  const {p, r} = current;
+  const t = `引き出し ${f1(p.W)}×${f1(p.D)} mm／トレー ${f1(r.tw)}×${f1(r.td)}×${f1(p.H)} mm を ${r.count} 枚（${r.nx}×${r.ny}）／区画 ${f1(r.cw)}×${f1(r.cd)} mm（${p.cols}列×${p.rows}段）／壁 ${p.wall}・底 ${p.floor}・すきま片側 ${p.gap} mm`;
+  navigator.clipboard?.writeText(t);
+};
+for(const id of ["W","D","H","gap","cols","rows","bed","wall","floor"]) $(id).addEventListener("input", update);
+
+// 自己試験
+function selfTest(){
+  const out = [];
+  const ok = (name, cond, note="") => out.push([cond, name, note]);
+  const cases = [
+    [300,400,50,0.5,2,2,250,1.6,1.2],
+    [180,180,30,0.5,1,1,180,1.2,0.8],
+    [523,377,62,0.3,3,4,180,2.0,1.6],
+    [120,60,25,0,4,1,220,1.6,1.2],
+  ];
+  for(const [W,D,H,gap,cols,rows,bed,wall,floor] of cases){
+    const p={W,D,H,gap,cols,rows,bed,wall,floor}, r=plan(p);
+    ok(`${W}×${D}: 入力が通る`, r.errs.length===0, r.errs.join(""));
+    if(r.errs.length) continue;
+    ok(`${W}×${D}: 1枚が台に収まる`, r.tw <= bed-MARGIN+1e-9 && r.td <= bed-MARGIN+1e-9, `${f1(r.tw)}×${f1(r.td)}`);
+    ok(`${W}×${D}: トレーとすきまを並べると内側にぴったり`, Math.abs((r.tw+2*gap)*r.nx - W)<1e-9 && Math.abs((r.td+2*gap)*r.ny - D)<1e-9);
+    ok(`${W}×${D}: 枚数が最小`, (r.nx===1 || W/(r.nx-1)-2*gap > bed-MARGIN) && (r.ny===1 || D/(r.ny-1)-2*gap > bed-MARGIN), `${r.nx}×${r.ny}`);
+    const c=cellsOf(r.tw,r.td,cols,rows,wall,H,floor), T=meshOf(c), cc=closedCheck(T);
+    ok(`${W}×${D}: 形が閉じている`, cc.bad===0, `辺 ${cc.edges}・合わない辺 ${cc.bad}`);
+    const v1=volumeOf(T), v2=cellVolume(c);
+    ok(`${W}×${D}: 体積が計算と合う`, Math.abs(v1-v2)/v2 < 1e-9, `${(v1/1000).toFixed(2)} cm³`);
+    const exp = r.tw*r.td*floor + (r.tw*r.td - cols*rows*r.cw*r.cd)*(H-floor);
+    ok(`${W}×${D}: 体積が手計算と合う`, Math.abs(v2-exp)/exp < 1e-9);
+    const buf=stlBinary(T,"t");
+    ok(`${W}×${D}: STL の大きさが三角形の数と合う`, buf.byteLength === 84+50*T.length && new DataView(buf).getUint32(80,true)===T.length);
+  }
+  const bad = plan({W:300,D:400,H:50,gap:0.5,cols:30,rows:2,bed:250,wall:1.6,floor:1.2});
+  ok("仕切りが多すぎるとエラー", bad.errs && bad.errs.length>0);
+  const bad2 = plan({W:10,D:400,H:50,gap:0.5,cols:1,rows:1,bed:250,wall:1.6,floor:1.2});
+  ok("小さすぎる幅はエラー", bad2.errs && bad2.errs.length>0);
+  const bad3 = plan({W:300,D:400,H:1,gap:0.5,cols:1,rows:1,bed:250,wall:1.6,floor:1.2});
+  ok("底より低い高さはエラー", bad3.errs && bad3.errs.length>0);
+  const pass = out.filter(x=>x[0]).length;
+  $("testout").innerHTML = `<p><b>${pass}/${out.length} 通過</b></p>` + out.map(([c,n,t])=>`<div>${c?"✅":"❌"} ${n}${t?"：<span style='color:#5b6878'>"+t+"</span>":""}</div>`).join("");
+  return {pass, total: out.length};
+}
+window.__selfTest = selfTest();
+update();
+</script>
+</body>
+</html>
+</body>
+</html>
