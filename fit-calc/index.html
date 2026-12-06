@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="穴と軸の公差クラス（H7/g6 など）から、上下の寸法・すきま・しめしろを出します。ISO 286 の表に沿い、根拠つきの計算書を印刷・PDF で保存できます。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="frickey の工房">
+<meta property="og:title" content="はめあい計算">
+<meta property="og:description" content="穴と軸の公差クラス（H7/g6 など）から、上下の寸法・すきま・しめしろを出します。ISO 286 の表に沿い、根拠つきの計算書を印刷・PDF で保存できます。">
+<meta property="og:url" content="https://frickey104.github.io/fit-calc/">
+<meta property="og:image" content="https://frickey104.github.io/img/og-fit-calc.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif}
+img{max-width:100%}
+[hidden]{display:none!important}
+.fk-bar{all:initial;display:flex;align-items:center;justify-content:space-between;gap:12px;box-sizing:border-box;width:100%;min-height:34px;padding:6px max(12px,env(safe-area-inset-right,0px)) 6px max(12px,env(safe-area-inset-left,0px));background:#16283c;color:#e9eef4;font:600 13px/1.3 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic UI",sans-serif;position:relative;z-index:2147483647}
+.fk-bar a{all:initial;color:#e9eef4;font:inherit;cursor:pointer;text-decoration:none}
+.fk-bar a:hover,.fk-bar a:focus-visible{text-decoration:underline;outline:none}
+.fk-bar span{all:initial;color:#9fb3c8;font:500 12px/1.3 ui-monospace,Consolas,monospace}
+</style>
+</head>
+<body>
+<nav class="fk-bar" aria-label="作品集"><a href="../">← frickey の工房</a><span>計算ページ</span></nav>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>はめあい計算（計算書つき）</title>
+<style>
+  :root { --ink:#1f2328; --sub:#59636e; --line:#d0d7de; --bg:#ffffff; --panel:#f6f8fa; --accent:#0969da; --ok:#1a7f37; --warn:#9a6700; --bad:#cf222e; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: "Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif; color:var(--ink); background:var(--bg); line-height:1.6; }
+  main { max-width: 860px; margin: 0 auto; padding: 20px 16px 48px; }
+  h1 { font-size: 1.4rem; margin: 0 0 4px; }
+  h2 { font-size: 1.1rem; margin: 28px 0 8px; border-bottom: 1px solid var(--line); padding-bottom: 4px; }
+  .lead { color: var(--sub); margin: 0 0 16px; }
+  .form { display:grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; background: var(--panel); padding: 14px; border-radius: 8px; }
+  label { display:block; font-size: .85rem; color: var(--sub); margin-bottom: 4px; }
+  input, select { width:100%; font-size:1rem; padding:8px; border:1px solid var(--line); border-radius:6px; background:#fff; }
+  .presets { margin-top: 10px; display:flex; flex-wrap:wrap; gap:6px; }
+  .presets button, .actions button { font-size:.85rem; padding:6px 10px; border:1px solid var(--line); border-radius:6px; background:#fff; cursor:pointer; }
+  .presets button:hover, .actions button:hover { border-color: var(--accent); color: var(--accent); }
+  .err { color: var(--bad); margin-top: 10px; font-weight: 600; }
+  table { width:100%; border-collapse: collapse; margin-top: 8px; font-variant-numeric: tabular-nums; }
+  th, td { border:1px solid var(--line); padding:6px 8px; text-align:right; }
+  th { background: var(--panel); text-align:center; font-weight:600; }
+  td.l { text-align:left; }
+  .verdict { margin-top: 12px; padding: 10px 12px; border-radius: 8px; font-weight: 600; }
+  .v-clear { background:#dafbe1; color: var(--ok); }
+  .v-trans { background:#fff8c5; color: var(--warn); }
+  .v-inter { background:#ffebe9; color: var(--bad); }
+  svg { width:100%; height:auto; margin-top: 12px; border:1px solid var(--line); border-radius:8px; background:#fff; }
+  .note { font-size:.85rem; color: var(--sub); }
+  .actions { margin-top: 14px; display:flex; gap:8px; flex-wrap:wrap; }
+  details { margin-top: 24px; }
+  summary { cursor:pointer; color: var(--sub); }
+  #report { display:none; }
+  @media print {
+    body * { visibility: hidden; }
+    #report, #report * { visibility: visible; }
+    #report { display:block; position:absolute; left:0; top:0; width:100%; padding: 0 8mm; }
+    @page { size: A4; margin: 14mm; }
+    #report svg { max-height: 60mm; }
+  }
+  .r-title { font-size: 1.3rem; text-align:center; margin: 0 0 8px; }
+  .r-meta { display:flex; justify-content:space-between; font-size:.85rem; color:#333; margin-bottom: 10px; }
+  .r-sec { margin-top: 10px; font-weight: 700; }
+  .r-box { border:1px solid #999; padding:6px 8px; font-size:.9rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>はめあい計算（計算書つき）</h1>
+  <p class="lead">穴と軸の公差クラスから、上下の寸法・すきま・しめしろを出します。ISO 286-1（JIS B 0401-1）の基本公差と基礎となる許容差の表に基づきます。計算の根拠を残した計算書を印刷・PDF 保存できます。</p>
+
+  <section class="form" aria-label="入力">
+    <div>
+      <label for="size">基準寸法（mm）</label>
+      <input id="size" type="number" min="1" max="500" step="0.001" value="25">
+    </div>
+    <div>
+      <label for="hole">穴の公差クラス</label>
+      <select id="hole"></select>
+    </div>
+    <div>
+      <label for="shaft">軸の公差クラス</label>
+      <select id="shaft"></select>
+    </div>
+    <div>
+      <label for="title">部品名・メモ（計算書に載る）</label>
+      <input id="title" type="text" placeholder="例: ベアリングハウジング" maxlength="60">
+    </div>
+  </section>
+  <div class="presets" aria-label="よく使う組み合わせ">
+    <span class="note" style="align-self:center">よく使う組み合わせ:</span>
+    <button data-h="H7" data-s="g6">H7/g6 すべり</button>
+    <button data-h="H7" data-s="h6">H7/h6 位置決め</button>
+    <button data-h="H7" data-s="k6">H7/k6 中間</button>
+    <button data-h="H7" data-s="n6">H7/n6 中間（固め）</button>
+    <button data-h="H7" data-s="p6">H7/p6 軽圧入</button>
+    <button data-h="H8" data-s="f7">H8/f7 回転</button>
+    <button data-h="H9" data-s="d9">H9/d9 ゆるい</button>
+  </div>
+  <div id="error" class="err" role="alert"></div>
+
+  <section id="result" aria-live="polite">
+    <h2>結果</h2>
+    <table>
+      <thead><tr><th></th><th>上の許容差（µm）</th><th>下の許容差（µm）</th><th>最大寸法（mm）</th><th>最小寸法（mm）</th><th>公差（µm）</th></tr></thead>
+      <tbody id="limits"></tbody>
+    </table>
+    <table>
+      <thead><tr><th></th><th>値（µm）</th><th>求め方</th></tr></thead>
+      <tbody id="fit"></tbody>
+    </table>
+    <div id="verdict" class="verdict"></div>
+    <svg id="chart" viewBox="0 0 600 220" role="img" aria-label="公差域の図"></svg>
+    <div class="actions">
+      <button id="print">計算書を印刷・PDF で保存</button>
+      <button id="copy">結果を文字でコピー</button>
+    </div>
+    <p class="note">「PDF で保存」は、印刷の画面で保存先に「PDF に保存」を選びます。</p>
+  </section>
+
+  <h2>計算の根拠</h2>
+  <ul class="note" id="basis">
+    <li>基本公差 IT：ISO 286-1（JIS B 0401-1）の基本公差の表。寸法の区分は「を超え〜以下」。</li>
+    <li>軸の基礎となる許容差：a〜h は上の許容差 es、j〜zc は下の許容差 ei を表から取り、もう一方は ±IT で出す（js は ±IT/2）。</li>
+    <li>穴：H は下の許容差 EI = 0。F・G は EI = −（同じ文字の軸の es）（ISO 286-1 の一般則）。JS は ±IT/2。</li>
+    <li>最大すきま = 穴の最大 − 軸の最小、最小すきま = 穴の最小 − 軸の最大。負の値はしめしろ。</li>
+  </ul>
+  <p class="note">この計算は表の値をそのまま使います。設計の採否は、図面と部品の条件（温度・材料・表面の粗さ・組立の方法）を含めて使う人が判断してください。</p>
+
+  <details>
+    <summary>自己試験（表の値と計算の確かめ）</summary>
+    <div id="tests" class="note"></div>
+  </details>
+</main>
+
+<div id="report"></div>
+
+<script>
+"use strict";
+// 寸法の区分（を超え〜以下・mm）
+const RANGES = [[0,3],[3,6],[6,10],[10,18],[18,30],[30,50],[50,80],[80,120],[120,180],[180,250],[250,315],[315,400],[400,500]];
+// 基本公差 IT（µm） ISO 286-1 表1
+const IT = {
+  5:  [4,5,6,8,9,11,13,15,18,20,23,25,27],
+  6:  [6,8,9,11,13,16,19,22,25,29,32,36,40],
+  7:  [10,12,15,18,21,25,30,35,40,46,52,57,63],
+  8:  [14,18,22,27,33,39,46,54,63,72,81,89,97],
+  9:  [25,30,36,43,52,62,74,87,100,115,130,140,155],
+  10: [40,48,58,70,84,100,120,140,160,185,210,230,250],
+  11: [60,75,90,110,130,160,190,220,250,290,320,360,400]
+};
+// 軸の基礎となる許容差（µm）。上の許容差 es
+const ES = {
+  d: [-20,-30,-40,-50,-65,-80,-100,-120,-145,-170,-190,-210,-230],
+  e: [-14,-20,-25,-32,-40,-50,-60,-72,-85,-100,-110,-125,-135],
+  f: [-6,-10,-13,-16,-20,-25,-30,-36,-43,-50,-56,-62,-68],
+  g: [-2,-4,-5,-6,-7,-9,-10,-12,-14,-15,-17,-18,-20],
+  h: [0,0,0,0,0,0,0,0,0,0,0,0,0]
+};
+// 下の許容差 ei
+const EI_SHAFT = {
+  k47: [0,1,1,1,2,2,2,3,3,4,4,4,5], // IT4〜IT7 のとき。それ以外は 0
+  m: [2,4,6,7,8,9,11,13,15,17,20,21,23],
+  n: [4,8,10,12,15,17,20,23,27,31,34,37,40],
+  p: [6,12,15,18,22,26,32,37,43,50,56,62,68]
+};
+const SHAFTS = ["d9","d10","e8","e9","f6","f7","f8","g5","g6","h5","h6","h7","h8","h9","js5","js6","js7","k5","k6","k7","m5","m6","m7","n5","n6","n7","p5","p6","p7"];
+const HOLES = ["F7","F8","G6","G7","H6","H7","H8","H9","H10","H11","JS6","JS7","JS8"];
+
+function rangeIndex(d) {
+  if (!(d > 0) || d > 500) return -1;
+  for (let i = 0; i < RANGES.length; i++) if (d > RANGES[i][0] && d <= RANGES[i][1]) return i;
+  return -1;
+}
+function parseClass(c) {
+  const m = /^([A-Za-z]+)(\d+)$/.exec(c);
+  return { letter: m[1], grade: parseInt(m[2], 10) };
+}
+// 軸の許容差 {upper, lower}（µm）
+function shaftDev(cls, i) {
+  const { letter, grade } = parseClass(cls);
+  const it = IT[grade][i];
+  if (letter in ES) { const es = ES[letter][i]; return { upper: es, lower: es - it, it }; }
+  if (letter === "js") return { upper: it / 2, lower: -it / 2, it };
+  let ei;
+  if (letter === "k") ei = (grade >= 4 && grade <= 7) ? EI_SHAFT.k47[i] : 0;
+  else ei = EI_SHAFT[letter][i];
+  return { upper: ei + it, lower: ei, it };
+}
+// 穴の許容差
+function holeDev(cls, i) {
+  const { letter, grade } = parseClass(cls);
+  const it = IT[grade][i];
+  if (letter === "H") return { upper: it, lower: 0, it };
+  if (letter === "JS") return { upper: it / 2, lower: -it / 2, it };
+  const ei = -ES[letter.toLowerCase()][i]; // F・G：EI = −es
+  return { upper: ei + it, lower: ei, it };
+}
+function calc(d, hole, shaft) {
+  const i = rangeIndex(d);
+  if (i < 0) return { error: "基準寸法は 0 を超え 500 mm 以下で入れてください。" };
+  const H = holeDev(hole, i), S = shaftDev(shaft, i);
+  const maxClr = H.upper - S.lower;   // 最大すきま
+  const minClr = H.lower - S.upper;   // 最小すきま（負ならしめしろ）
+  let kind;
+  if (minClr >= 0) kind = "clear"; else if (maxClr <= 0) kind = "inter"; else kind = "trans";
+  return { d, i, hole, shaft, H, S, maxClr, minClr, kind };
+}
+const fmtMm = (d, um) => (d + um / 1000).toFixed(3);
+const sgn = v => (v > 0 ? "+" : "") + (Number.isInteger(v) ? v : v.toFixed(1));
+const rangeText = i => `${RANGES[i][0]} を超え ${RANGES[i][1]} 以下`;
+const KIND = {
+  clear: ["すきまばめ", "v-clear", "いつもすきまがある。手で組めて、相対的に動ける。"],
+  trans: ["中間ばめ", "v-trans", "部品の出来によって、すきまにもしめしろにもなる。"],
+  inter: ["しまりばめ", "v-inter", "いつもしめしろがある。圧入・焼きばめなどで組む。"]
+};
+
+// 画面
+const $ = id => document.getElementById(id);
+function fillSelect(sel, list, def) {
+  for (const c of list) { const o = document.createElement("option"); o.value = o.textContent = c; sel.appendChild(o); }
+  sel.value = def;
+}
+fillSelect($("hole"), HOLES, "H7");
+fillSelect($("shaft"), SHAFTS, "g6");
+
+let last = null;
+function render() {
+  const d = parseFloat($("size").value);
+  const r = calc(d, $("hole").value, $("shaft").value);
+  $("error").textContent = r.error || "";
+  $("result").style.display = r.error ? "none" : "";
+  if (r.error) { last = null; return; }
+  last = r;
+  $("limits").innerHTML =
+    `<tr><td class="l">穴 ⌀${d} ${r.hole}</td><td>${sgn(r.H.upper)}</td><td>${sgn(r.H.lower)}</td><td>${fmtMm(d, r.H.upper)}</td><td>${fmtMm(d, r.H.lower)}</td><td>${r.H.it}</td></tr>` +
+    `<tr><td class="l">軸 ⌀${d} ${r.shaft}</td><td>${sgn(r.S.upper)}</td><td>${sgn(r.S.lower)}</td><td>${fmtMm(d, r.S.upper)}</td><td>${fmtMm(d, r.S.lower)}</td><td>${r.S.it}</td></tr>`;
+  const rows = [];
+  if (r.maxClr >= 0) rows.push(["最大すきま", r.maxClr, `穴の最大 − 軸の最小 = (${sgn(r.H.upper)}) − (${sgn(r.S.lower)})`]);
+  else rows.push(["最小しめしろ", -r.maxClr, `軸の最小 − 穴の最大 = (${sgn(r.S.lower)}) − (${sgn(r.H.upper)})`]);
+  if (r.minClr >= 0) rows.push(["最小すきま", r.minClr, `穴の最小 − 軸の最大 = (${sgn(r.H.lower)}) − (${sgn(r.S.upper)})`]);
+  else rows.push(["最大しめしろ", -r.minClr, `軸の最大 − 穴の最小 = (${sgn(r.S.upper)}) − (${sgn(r.H.lower)})`]);
+  $("fit").innerHTML = rows.map(x => `<tr><td class="l">${x[0]}</td><td>${sgn(x[1]).replace("+","")}</td><td class="l">${x[2]}</td></tr>`).join("");
+  const k = KIND[r.kind];
+  $("verdict").className = "verdict " + k[1];
+  $("verdict").textContent = `${r.hole}/${r.shaft}：${k[0]}（${k[2]}）`;
+  drawChart(r);
+}
+function drawChart(r) {
+  const vals = [r.H.upper, r.H.lower, r.S.upper, r.S.lower, 0];
+  const top = Math.max(...vals), bot = Math.min(...vals);
+  const pad = (top - bot) * 0.15 || 5;
+  const y = v => 20 + (top + pad - v) / ((top - bot) + 2 * pad) * 180;
+  const box = (x, a, b, cls, label) =>
+    `<rect x="${x}" y="${y(a)}" width="120" height="${Math.max(1, y(b) - y(a))}" fill="${cls}" fill-opacity=".35" stroke="${cls}"/>` +
+    `<text x="${x + 60}" y="${y(a) - 4}" font-size="12" text-anchor="middle">${label} ${sgn(a)}</text>` +
+    `<text x="${x + 60}" y="${y(b) + 14}" font-size="12" text-anchor="middle">${sgn(b)}</text>`;
+  $("chart").innerHTML =
+    `<line x1="40" x2="580" y1="${y(0)}" y2="${y(0)}" stroke="#59636e" stroke-dasharray="4 3"/>` +
+    `<text x="44" y="${y(0) - 4}" font-size="11" fill="#59636e">基準線 ⌀${r.d}（0 µm）</text>` +
+    box(170, r.H.upper, r.H.lower, "#0969da", "穴") +
+    box(330, r.S.upper, r.S.lower, "#bf3989", "軸");
+}
+function reportHtml(r) {
+  const now = new Date();
+  const date = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")}`;
+  const t = $("title").value.trim().replace(/[<>&]/g, "");
+  const k = KIND[r.kind];
+  return `
+  <p class="r-title">はめあい計算書</p>
+  <div class="r-meta"><span>${t ? "対象: " + t : ""}</span><span>作成日: ${date}</span></div>
+  <div class="r-sec">1. 条件</div>
+  <div class="r-box">基準寸法 ⌀${r.d} mm（区分: ${rangeText(r.i)} mm）／穴 ${r.hole}／軸 ${r.shaft}</div>
+  <div class="r-sec">2. 許容差</div>
+  ${$("limits").closest("table").outerHTML}
+  <div class="r-sec">3. すきま・しめしろ</div>
+  ${$("fit").closest("table").outerHTML}
+  <div class="r-box" style="margin-top:6px">判定: ${k[0]}（${k[2]}）</div>
+  <div class="r-sec">4. 図</div>
+  ${$("chart").outerHTML}
+  <div class="r-sec">5. 根拠</div>
+  <div class="r-box"><ul style="margin:0;padding-left:18px">${$("basis").innerHTML}</ul></div>
+  <p style="font-size:.8rem;color:#555;margin-top:8px">表の値に基づく計算です。設計の採否は、図面と部品の条件を含めて使う人が判断してください。</p>`;
+}
+$("print").addEventListener("click", () => { if (!last) return; $("report").innerHTML = reportHtml(last); window.print(); });
+$("copy").addEventListener("click", async () => {
+  if (!last) return;
+  const r = last, k = KIND[r.kind];
+  const txt = `⌀${r.d} ${r.hole}/${r.shaft}\n穴: ${sgn(r.H.upper)} / ${sgn(r.H.lower)} µm（${fmtMm(r.d,r.H.lower)}〜${fmtMm(r.d,r.H.upper)} mm）\n軸: ${sgn(r.S.upper)} / ${sgn(r.S.lower)} µm（${fmtMm(r.d,r.S.lower)}〜${fmtMm(r.d,r.S.upper)} mm）\nすきま: 最大 ${r.maxClr} µm・最小 ${r.minClr} µm（負はしめしろ）\n判定: ${k[0]}`;
+  try { await navigator.clipboard.writeText(txt); $("copy").textContent = "コピーしました"; setTimeout(() => $("copy").textContent = "結果を文字でコピー", 1500); } catch (e) { alert(txt); }
+});
+for (const b of document.querySelectorAll(".presets button")) b.addEventListener("click", () => { $("hole").value = b.dataset.h; $("shaft").value = b.dataset.s; render(); });
+for (const id of ["size","hole","shaft"]) $(id).addEventListener("input", render);
+render();
+
+// 自己試験（よく知られた値で確かめる）
+function selfTest() {
+  const cases = [
+    // [寸法, 穴, 軸, 穴の上, 穴の下, 軸の上, 軸の下]
+    [25, "H7", "g6", 21, 0, -7, -20],
+    [25, "H7", "p6", 21, 0, 35, 22],
+    [25, "H7", "k6", 21, 0, 15, 2],
+    [50, "H7", "h6", 25, 0, 0, -16],
+    [10, "H7", "g6", 15, 0, -5, -14],
+    [40, "H8", "f7", 39, 0, -25, -50],
+    [100, "H8", "e8", 54, 0, -72, -126],
+    [30, "H7", "n6", 21, 0, 28, 15],     // 30 は 18〜30 の区分
+    [30.001, "H7", "n6", 25, 0, 33, 17], // 30 を超えると 30〜50
+    [20, "G7", "h6", 28, 7, 0, -13],
+    [12, "F8", "h7", 43, 16, 0, -18],
+    [60, "JS7", "js6", 15, -15, 9.5, -9.5],
+    [80, "H9", "d9", 74, 0, -100, -174],
+    [6, "H7", "m6", 12, 0, 12, 4],
+    [500, "H11", "h9", 400, 0, 0, -155]
+  ];
+  const out = []; let ok = 0;
+  for (const c of cases) {
+    const r = calc(c[0], c[1], c[2]);
+    const got = [r.H.upper, r.H.lower, r.S.upper, r.S.lower];
+    const pass = got.every((v, j) => v === c[3 + j]);
+    if (pass) ok++;
+    out.push(`${pass ? "✅" : "❌"} ⌀${c[0]} ${c[1]}/${c[2]}: 穴 ${got[0]}/${got[1]} 軸 ${got[2]}/${got[3]}`);
+  }
+  const bad = [calc(0, "H7", "g6"), calc(501, "H7", "g6"), calc(NaN, "H7", "g6")].every(r => r.error);
+  if (bad) ok++;
+  out.push(`${bad ? "✅" : "❌"} 範囲外（0・501・空）はエラーになる`);
+  const kinds = calc(25,"H7","g6").kind === "clear" && calc(25,"H7","k6").kind === "trans" && calc(25,"H7","p6").kind === "inter";
+  if (kinds) ok++;
+  out.push(`${kinds ? "✅" : "❌"} 判定: g6=すきま・k6=中間・p6=しまり`);
+  const total = cases.length + 2;
+  $("tests").innerHTML = `<p><b>${ok}/${total} 通過</b></p>` + out.map(s => `<div>${s}</div>`).join("");
+  window.__selfTest = { ok, total };
+}
+selfTest();
+</script>
+</body>
+</html>
+</body>
+</html>
