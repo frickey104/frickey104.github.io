@@ -82,14 +82,14 @@ ITEMS = [
          crop=(0, 0, 800, 600),
          alt="ボルトの締付けトルク計算の画面。ねじの呼び・強度区分・摩擦係数の欄と、トルク・軸力の結果",
          desc="M3〜M24 の六角ボルトの締付けトルクと軸力を、ねじ部と座面の摩擦を分けて計算します。降伏点に対する割合も出し、根拠つきの計算書を印刷・PDF で保存できます。"),
-    dict(slug="spool-remaining", shelf="tool", src="2026-12-07_spool-remaining", title="フィラメントの残量計算", kind="計算ページ", ver="試作1版", time="",
+    dict(slug="spool-remaining", shelf="tool", src="2026-12-07_spool-remaining", title="フィラメントの残量計算（この印刷に足りるか）", kind="計算ページ", ver="試作1版", time="",
          crop=(0, 590, 800, 1190),
          alt="フィラメントの残量計算の画面。使う量の欄と「足りる」の判定、残りの重さと長さの表",
-         desc="使いかけのスプールを量るだけで、残りの g・m と「この印刷に足りるか」を出します。空スプールの重さが分からなくても、種類から幅つきで判定します。入れた値はどこにも送りません。"),
-    dict(slug="washer-pan", shelf="tool", src="2026-12-07_washer-pan", title="洗濯機が防水パンに置けるかの判定", kind="計算ページ", ver="試作1版", time="",
+         desc="使いかけのフィラメントのスプールを量るだけで、残りの g・m と「この印刷に足りるか」を出します。空スプールの重さが分からなくても、種類から幅つきで判定します。入れた値はどこにも送りません。"),
+    dict(slug="washer-pan", shelf="tool", src="2026-12-07_washer-pan", title="洗濯機が防水パンに入るかの判定（サイズ・脚・排水口）", kind="計算ページ", ver="試作1版", time="",
          crop=(0, 1010, 800, 1610),
          alt="洗濯機の判定の画面。防水パンの内寸・脚と排水口・水栓と棚の判定の表と、上から見た図",
-         desc="説明書の寸法と、防水パン・置き場を測った値から、パンに乗るか・脚が排水口に当たらないか（当たるなら何 mm ずらすか）・水栓や棚に当たらないかを判定します。メーカーを問わず、縦型にもドラム式にも使えます。"),
+         desc="洗濯機が防水パンに入るかを、説明書の寸法と、防水パン・置き場を測った値から判定します。パンに乗るか・脚が排水口に当たらないか（当たるなら何 mm ずらすか）・水栓や棚に当たらないかを判定します。メーカーを問わず、縦型にもドラム式にも使えます。"),
     dict(slug="itazeri", shelf="game", src="2026-10-28_itazeri", title="板ぜり", kind="ボードゲーム・2人", ver="", time="",
          crop=(160, 250, 640, 610),
          alt="板ぜりの盤。1から9の価格の段と、真ん中の株価5",
@@ -136,7 +136,7 @@ EXTERNAL = []
 
 STATES = {"完成": "done", "途中": "wip", "止めた": "stop"}
 ALLOWED_HOSTS = {"fonts.googleapis.com", "fonts.gstatic.com", "frickey104.github.io", "github.com",
-                 "www.w3.org"}  # w3.org は SVG の名前（通信しない）
+                 "www.w3.org", "www.sitemaps.org"}  # w3.org は SVG の名前・sitemaps.org はサイトマップの名前（どちらも通信しない）
 # 出典として押すと開くリンク（<a href> だけ認める。読み込みには使わせない）
 LINK_ONLY_HOSTS = {"www.duramag.com", "product.tdk.com", "panasonic.jp", "jp.sharp"}
 PROBLEMS: list[str] = []  # 組み立て中に見つかった問題（点検で ng にする）
@@ -285,10 +285,14 @@ def make_images() -> None:
         og.paste(pic, (500, 75))
         d.rectangle([500, 75, 1139, 554], outline=(140, 180, 220), width=2)
         d.text((60, 90), NAME, font=small, fill=(160, 190, 220))
-        title_font = big if len(it["title"]) <= 6 else mid
-        d.text((60, 150), it["title"], font=title_font, fill=(240, 246, 252))
-        d.text((60, 250), label(it), font=small, fill=(160, 190, 220))
-        wrap(d, it["desc"].split("。")[0] + "。", (60, 310), 400, small, (215, 228, 240))
+        if len(it["title"]) <= 6:
+            d.text((60, 150), it["title"], font=big, fill=(240, 246, 252))
+            y = 250
+        else:  # 長い題名は画面の写真（x=500 から）に掛からないよう折り返す
+            y = wrap(d, it["title"], (60, 150), 410, mid, (240, 246, 252), step=42) + 60
+            y = max(y, 250)
+        d.text((60, y), label(it), font=small, fill=(160, 190, 220))
+        wrap(d, it["desc"].split("。")[0] + "。", (60, y + 60), 400, small, (215, 228, 240))
         og.save(out / f"og-{it['slug']}.jpg", quality=86, optimize=True)
 
     # サイト全体の X のカード（トップの並びの最初の4つ）
@@ -314,18 +318,20 @@ def fit(im, w, h):
     return im.crop((x, y, x + w, y + h))
 
 
-def wrap(d, text, xy, width, font, fill):
+def wrap(d, text, xy, width, font, fill, step=38):
+    """width で折り返して書く。最後の行の y を返す。"""
     x, y = xy
     line = ""
     for ch in text:
         if d.textlength(line + ch, font=font) > width:
             d.text((x, y), line, font=font, fill=fill)
-            y += 38
+            y += step
             line = ch
         else:
             line += ch
     if line:
         d.text((x, y), line, font=font, fill=fill)
+    return y
 
 
 def source(it: dict, page: str = "index.html") -> str:
@@ -406,6 +412,24 @@ def build_top() -> None:
     (HERE / "index.html").write_bytes(t.encode("utf-8"))
 
 
+def build_sitemap() -> None:
+    """検索エンジン向けの sitemap.xml と robots.txt を作る（載せるのは、トップと状態のある作品のページだけ）。"""
+    urls = [(f"{SITE}/", TODAY)]
+    for it in ordered():
+        if it.get("url"):  # 外にある作品（リンクだけ）は載せない
+            continue
+        d = updated(it)
+        for page in it.get("pages", ["index.html"]):
+            path = "" if page == "index.html" else page
+            urls.append((f"{SITE}/{it['slug']}/{path}", d))
+    rows = "".join(f"  <url><loc>{html.escape(u)}</loc>" + (f"<lastmod>{d.isoformat()}</lastmod>" if d else "") + "</url>\n"
+                   for u, d in urls)
+    (HERE / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n'
+                                      '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+                                      f"{rows}</urlset>\n", encoding="utf-8")
+    (HERE / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n", encoding="utf-8")
+
+
 def png_text_chunks(b: bytes) -> list[str]:
     """PNG の文字の情報（tEXt/iTXt/zTXt）の塊の名前を返す。"""
     if not b.startswith(b"\x89PNG\r\n\x1a\n"):
@@ -448,7 +472,7 @@ def check() -> int:
     bad = list(PROBLEMS)
     files = [p for p in HERE.rglob("*") if p.is_file() and ".git" not in p.parts and "__pycache__" not in p.parts
              and p.relative_to(HERE).parts[0] != "drafts"]  # 一番上の drafts/ は .gitignore で上がらない
-    texts = [p for p in files if p.suffix in {".html", ".md", ".py", ".txt", ".json", ".css", ".js"}]
+    texts = [p for p in files if p.suffix in {".html", ".md", ".py", ".txt", ".json", ".css", ".js", ".xml"}]
     for p in files:
         rel = p.relative_to(HERE)
         if "drafts" in rel.parts:
@@ -509,6 +533,7 @@ def main() -> int:
             make_images()
         build_pages()
         build_top()
+        build_sitemap()
     by = {}
     for it in ITEMS + EXTERNAL:
         by.setdefault(it.get("state") or "?", []).append(it["title"])

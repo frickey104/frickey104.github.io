@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="使いかけのスプールを量るだけで、残りの g・m と「この印刷に足りるか」を出します。空スプールの重さが分からなくても、種類から幅つきで判定します。入れた値はどこにも送りません。">
+<meta name="description" content="使いかけのフィラメントのスプールを量るだけで、残りの g・m と「この印刷に足りるか」を出します。空スプールの重さが分からなくても、種類から幅つきで判定します。入れた値はどこにも送りません。">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="frickey の工房">
-<meta property="og:title" content="フィラメントの残量計算">
-<meta property="og:description" content="使いかけのスプールを量るだけで、残りの g・m と「この印刷に足りるか」を出します。空スプールの重さが分からなくても、種類から幅つきで判定します。入れた値はどこにも送りません。">
+<meta property="og:title" content="フィラメントの残量計算（この印刷に足りるか）">
+<meta property="og:description" content="使いかけのフィラメントのスプールを量るだけで、残りの g・m と「この印刷に足りるか」を出します。空スプールの重さが分からなくても、種類から幅つきで判定します。入れた値はどこにも送りません。">
 <meta property="og:url" content="https://frickey104.github.io/spool-remaining/">
 <meta property="og:image" content="https://frickey104.github.io/img/og-spool-remaining.jpg">
 <meta name="twitter:card" content="summary_large_image">
@@ -28,7 +28,7 @@ img{max-width:100%}
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>フィラメントの残量計算</title>
+<title>フィラメントの残量計算（この印刷に足りるか）</title>
 <style>
   :root { --ink:#1f2328; --sub:#59636e; --line:#d0d7de; --bg:#ffffff; --panel:#f6f8fa; --accent:#0969da; --ok:#1a7f37; --warn:#9a6700; --bad:#cf222e; }
   * { box-sizing: border-box; }
@@ -60,8 +60,16 @@ img{max-width:100%}
 </head>
 <body>
 <main>
-  <h1>フィラメントの残量計算</h1>
+  <h1>フィラメントの残量計算（この印刷に足りるか）</h1>
   <p class="lead">使いかけのスプールを量るだけで、残りが何 g・何 m かと、「この印刷に足りるか」を出します。空スプールの重さが分からなくても、幅つきで判定します。</p>
+  <p class="note"><b>こんなときに:</b> 長い印刷の途中でフィラメントが切れないか心配なとき／使いかけのスプールが何本もあって、どれを使い切れるか決めたいとき／残りの長さ（m）を知りたいとき。</p>
+
+  <h2>測り方</h2>
+  <ul class="note">
+    <li>今の重さ: スプールをプリンターから外し、キッチンスケールなどにそのまま載せて量ります（g）。はかりの目盛り（1 g・0.1 g など）も入れると、その分を幅にします。</li>
+    <li>空スプールの重さ: 同じ銘柄の使い切ったスプールがあれば量るのが一番確かです。無ければ新品のときの重さ（控えてあれば）か、「分からない」を選んでください。</li>
+    <li>使う量: スライサー（Cura・PrusaSlicer・Bambu Studio など）が印刷の前に出す見積もりの g か m を入れます。</li>
+  </ul>
 
   <h2>1. 今のスプール</h2>
   <div class="form">
@@ -127,6 +135,7 @@ img{max-width:100%}
     </div>
   </div>
   <p class="note m-guess hidden">推定の幅は目安です。銘柄で大きく違うので、分かる人は「量った」を選ぶか、幅を自分で直してください。使い切ったスプールを1つ量っておくと、同じ銘柄では次から幅が要りません（「量った」で入れた値は、この端末のこのページが覚えます）。</p>
+  <p class="note m-known">量った空スプールの重さは、次に開いたときのために、この端末のこのページだけが覚えます（外には送りません）。消すときは欄を空にしてください。</p>
   <p class="note m-new hidden">新品でも中身が公称より数十 g 少ないことがあるので、誤差は広めにしてあります。</p>
 
   <h2>3. これからの印刷</h2>
@@ -358,7 +367,7 @@ MATERIALS.forEach(([n, d], i) => { const o = document.createElement("option"); o
 // 量った空スプールの重さを、この端末に覚えておく（外には送らない）
 const KEY = "spool-remaining:empty";
 try { const s = localStorage.getItem(KEY); if (s !== null && s !== "") { $("empty").value = s; } } catch (e) {}
-$("empty").addEventListener("input", () => { try { localStorage.setItem(KEY, $("empty").value); } catch (e) {} });
+$("empty").addEventListener("input", () => { try { const v = $("empty").value; if (v === "") localStorage.removeItem(KEY); else localStorage.setItem(KEY, v); } catch (e) {} });
 syncKind(); syncMode(); syncMat();
 $("emode").addEventListener("change", () => { syncMode(); render(); });
 $("kind").addEventListener("change", () => { syncKind(); render(); });
