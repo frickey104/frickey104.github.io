@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="使いかけのスプールを量るだけで、残りの g・m と「この印刷に足りるか」を出します。空スプールの重さが分からなくても、種類から幅つきで判定します。入れた値はどこにも送りません。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="frickey の工房">
+<meta property="og:title" content="フィラメントの残量計算">
+<meta property="og:description" content="使いかけのスプールを量るだけで、残りの g・m と「この印刷に足りるか」を出します。空スプールの重さが分からなくても、種類から幅つきで判定します。入れた値はどこにも送りません。">
+<meta property="og:url" content="https://frickey104.github.io/spool-remaining/">
+<meta property="og:image" content="https://frickey104.github.io/img/og-spool-remaining.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif}
+img{max-width:100%}
+[hidden]{display:none!important}
+.fk-bar{all:initial;display:flex;align-items:center;justify-content:space-between;gap:12px;box-sizing:border-box;width:100%;min-height:34px;padding:6px max(12px,env(safe-area-inset-right,0px)) 6px max(12px,env(safe-area-inset-left,0px));background:#16283c;color:#e9eef4;font:600 13px/1.3 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic UI",sans-serif;position:relative;z-index:2147483647}
+.fk-bar a{all:initial;color:#e9eef4;font:inherit;cursor:pointer;text-decoration:none}
+.fk-bar a:hover,.fk-bar a:focus-visible{text-decoration:underline;outline:none}
+.fk-bar span{all:initial;color:#9fb3c8;font:500 12px/1.3 ui-monospace,Consolas,monospace}
+</style>
+</head>
+<body>
+<nav class="fk-bar" aria-label="作品集"><a href="../">← frickey の工房</a><span>計算ページ / 試作1版</span></nav>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>フィラメントの残量計算</title>
+<style>
+  :root { --ink:#1f2328; --sub:#59636e; --line:#d0d7de; --bg:#ffffff; --panel:#f6f8fa; --accent:#0969da; --ok:#1a7f37; --warn:#9a6700; --bad:#cf222e; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: "Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif; color:var(--ink); background:var(--bg); line-height:1.6; }
+  main { max-width: 860px; margin: 0 auto; padding: 20px 16px 48px; }
+  h1 { font-size: 1.4rem; margin: 0 0 4px; }
+  h2 { font-size: 1.1rem; margin: 28px 0 8px; border-bottom: 1px solid var(--line); padding-bottom: 4px; }
+  .lead { color: var(--sub); margin: 0 0 16px; }
+  .form { display:grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; background: var(--panel); padding: 14px; border-radius: 8px; }
+  label { display:block; font-size: .85rem; color: var(--sub); margin-bottom: 4px; }
+  input, select { width:100%; font-size:1rem; padding:8px; border:1px solid var(--line); border-radius:6px; background:#fff; }
+  .row { display:flex; gap:6px; }
+  .row > * { flex:1; }
+  .hidden { display:none; }
+  .err { color: var(--bad); margin-top: 10px; font-weight: 600; }
+  .verdict { margin-top: 16px; padding: 14px; border-radius: 8px; font-size: 1.15rem; font-weight: 700; }
+  .v-ok { background:#dafbe1; color: var(--ok); }
+  .v-mid { background:#fff8c5; color: var(--warn); }
+  .v-ng { background:#ffebe9; color: var(--bad); }
+  table { border-collapse: collapse; width: 100%; margin-top: 12px; font-size: .95rem; }
+  th, td { border:1px solid var(--line); padding:6px 8px; text-align:right; }
+  th { background: var(--panel); text-align:left; font-weight:600; }
+  .note { font-size:.85rem; color: var(--sub); }
+  details { margin-top: 12px; }
+  summary { cursor:pointer; color: var(--sub); }
+  code { background: var(--panel); padding: 1px 4px; border-radius: 4px; }
+  svg { width:100%; height:auto; margin-top: 12px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>フィラメントの残量計算</h1>
+  <p class="lead">使いかけのスプールを量るだけで、残りが何 g・何 m かと、「この印刷に足りるか」を出します。空スプールの重さが分からなくても、幅つきで判定します。</p>
+
+  <h2>1. 今のスプール</h2>
+  <div class="form">
+    <div>
+      <label for="mat">材質</label>
+      <select id="mat"></select>
+    </div>
+    <div id="densBox" class="hidden">
+      <label for="dens">密度（g/cm³）</label>
+      <input id="dens" type="number" step="0.01" min="0.5" max="3" value="1.24">
+    </div>
+    <div>
+      <label for="dia">径</label>
+      <select id="dia"><option value="1.75">1.75 mm</option><option value="2.85">2.85 mm</option></select>
+    </div>
+    <div>
+      <label for="total">今の重さ（スプールごと・g）</label>
+      <input id="total" type="number" step="1" min="0" placeholder="例: 612">
+    </div>
+    <div>
+      <label for="scale">はかりの目盛り（g）</label>
+      <input id="scale" type="number" step="0.1" min="0" value="1">
+    </div>
+  </div>
+
+  <h2>2. 空スプールの重さ</h2>
+  <div class="form">
+    <div>
+      <label for="emode">分かり方</label>
+      <select id="emode">
+        <option value="known">量った（空のスプールを持っている）</option>
+        <option value="new">新品のときの重さを控えてある</option>
+        <option value="guess">分からない（種類から推定）</option>
+      </select>
+    </div>
+    <div class="m-known">
+      <label for="empty">空スプールの重さ（g）</label>
+      <input id="empty" type="number" step="1" min="0" placeholder="例: 220">
+    </div>
+    <div class="m-new hidden">
+      <label for="newTotal">新品の重さ（スプールごと・g）</label>
+      <input id="newTotal" type="number" step="1" min="0" placeholder="例: 1215">
+    </div>
+    <div class="m-new hidden">
+      <label for="net">公称の中身（g）</label>
+      <input id="net" type="number" step="1" min="0" value="1000">
+    </div>
+    <div class="m-new hidden">
+      <label for="netTol">中身の誤差（± g・目安）</label>
+      <input id="netTol" type="number" step="1" min="0" value="40">
+    </div>
+    <div class="m-guess hidden">
+      <label for="kind">スプールの種類</label>
+      <select id="kind">
+        <option value="plastic">プラスチック</option>
+        <option value="paper">紙（段ボール）</option>
+        <option value="custom">幅を自分で入れる</option>
+      </select>
+    </div>
+    <div class="m-guess hidden">
+      <label>空スプールの幅（g・目安）</label>
+      <div class="row"><input id="gMin" type="number" step="1" min="0" aria-label="下の値"><input id="gMax" type="number" step="1" min="0" aria-label="上の値"></div>
+    </div>
+  </div>
+  <p class="note m-guess hidden">推定の幅は目安です。銘柄で大きく違うので、分かる人は「量った」を選ぶか、幅を自分で直してください。使い切ったスプールを1つ量っておくと、同じ銘柄では次から幅が要りません（「量った」で入れた値は、この端末のこのページが覚えます）。</p>
+  <p class="note m-new hidden">新品でも中身が公称より数十 g 少ないことがあるので、誤差は広めにしてあります。</p>
+
+  <h2>3. これからの印刷</h2>
+  <div class="form">
+    <div>
+      <label for="need">スライサーが出した使う量</label>
+      <div class="row"><input id="need" type="number" step="0.1" min="0" placeholder="例: 145"><select id="needUnit" style="max-width:80px"><option value="g">g</option><option value="m">m</option></select></div>
+    </div>
+    <div>
+      <label for="needTol">スライサーの見積もりの誤差（± %）</label>
+      <input id="needTol" type="number" step="1" min="0" value="5">
+    </div>
+    <div>
+      <label for="margin">余裕（g・最初の押し出しや失敗の分）</label>
+      <input id="margin" type="number" step="1" min="0" value="10">
+    </div>
+  </div>
+
+  <div id="err" class="err"></div>
+  <div id="verdict" class="verdict hidden"></div>
+  <div id="out"></div>
+
+  <h2>計算のしかた</h2>
+  <ul class="note">
+    <li>残り（g）＝ 今の重さ − 空スプールの重さ。はかりの目盛りの分と、空スプールの幅を、そのまま残りの幅にします。</li>
+    <li>新品の重さを控えてある場合: 空スプール ＝ 新品の重さ − 公称の中身。中身の誤差（±）とはかりの目盛りの分を幅にします。</li>
+    <li>長さ（m）＝ 重さ（g）÷（密度 × π ×（径 ÷ 2）²）。径は mm、密度は g/cm³ のまま入れると m で出ます。</li>
+    <li>判定: 残りの下の値が「使う量の上の値 ＋ 余裕」以上なら「足りる」。残りの上の値が使う量の下の値より少なければ「足りない」。その間は「幅の中」。</li>
+    <li>密度は材質の代表の値です。同じ材質でも銘柄・添加物（CF・GF など）で変わるので、ラベルの値が分かるなら「その他」で入れてください。</li>
+  </ul>
+  <p class="note">この計算は目安です。大事な印刷の前は、実物の巻きの様子も見てください。入れた値はこのページの外には送りません。</p>
+
+  <details>
+    <summary>自己試験（計算の確かめ）</summary>
+    <div id="tests" class="note"></div>
+  </details>
+</main>
+
+<script>
+// 材質と密度（g/cm³・代表の値）
+const MATERIALS = [
+  ["PLA", 1.24], ["PETG", 1.27], ["ABS", 1.04], ["ASA", 1.07],
+  ["TPU", 1.21], ["PC", 1.20], ["ナイロン（PA）", 1.14], ["その他（密度を入れる）", null]
+];
+// 空スプールの推定の幅（g・目安。銘柄で違う）
+// 上の値が軽すぎると誤って「足りる」に外れるので、重い側に広めにとる（実測の報告: プラ 301〜306g・紙 196g＋湿気）
+const EMPTY_GUESS = { plastic: [150, 320], paper: [90, 220] };
+
+const $ = id => document.getElementById(id);
+const num = id => { const v = $(id).value.trim(); return v === "" ? NaN : Number(v); };
+
+// 重さ（g）→ 長さ（m）
+function gramsToMeters(g, density, dia) {
+  return g / (density * Math.PI * (dia / 2) ** 2);
+}
+function metersToGrams(m, density, dia) {
+  return m * density * Math.PI * (dia / 2) ** 2;
+}
+
+// 空スプールの幅 [下, 上]
+function emptyRange(p) {
+  if (p.mode === "known") return [Math.max(0, p.empty - p.scale), p.empty + p.scale];
+  if (p.mode === "new") return [p.newTotal - p.scale - (p.net + p.netTol), p.newTotal + p.scale - (p.net - p.netTol)];
+  return [p.gMin, p.gMax];
+}
+
+// 計算の本体（画面に依らない）
+function calc(p) {
+  const [eMin, eMax] = emptyRange(p);
+  const remMin = Math.max(0, p.total - p.scale - eMax);
+  const remMax = Math.max(0, p.total + p.scale - eMin);
+  const needG = p.needUnit === "m" ? metersToGrams(p.need, p.density, p.dia) : p.need;
+  const needMin = needG * (1 - p.needTol / 100);
+  const needMax = needG * (1 + p.needTol / 100);
+  let verdict;
+  if (remMin >= needMax + p.margin) verdict = "ok";
+  else if (remMax < needMin) verdict = "ng";
+  else verdict = "mid";
+  return { eMin, eMax, remMin, remMax, needG, needMin, needMax, verdict,
+    mMin: gramsToMeters(remMin, p.density, p.dia), mMax: gramsToMeters(remMax, p.density, p.dia) };
+}
+
+function readParams() {
+  const mi = Number($("mat").value);
+  const density = MATERIALS[mi][1] ?? num("dens");
+  return {
+    density, dia: Number($("dia").value), total: num("total"), scale: num("scale"),
+    mode: $("emode").value, empty: num("empty"), newTotal: num("newTotal"), net: num("net"), netTol: num("netTol"),
+    gMin: num("gMin"), gMax: num("gMax"),
+    need: num("need"), needUnit: $("needUnit").value, needTol: num("needTol"), margin: num("margin")
+  };
+}
+
+function validate(p) {
+  if (!(p.density > 0)) return "密度を入れてください。";
+  if (isNaN(p.total)) return "";
+  if (!(p.total > 0)) return "今の重さは 0 より大きい値にしてください。";
+  if (isNaN(p.scale) || p.scale < 0) return "はかりの目盛りを 0 以上で入れてください。";
+  if (p.mode === "known" && isNaN(p.empty)) return "空スプールの重さを入れてください。";
+  if (p.mode === "new") {
+    if (isNaN(p.newTotal) || isNaN(p.net) || isNaN(p.netTol)) return "新品の重さ・公称の中身・誤差を入れてください。";
+    if (p.newTotal <= p.net) return "新品の重さは、公称の中身より大きいはずです（スプールの分）。";
+  }
+  if (p.mode === "guess" && (isNaN(p.gMin) || isNaN(p.gMax) || p.gMin > p.gMax)) return "空スプールの幅を、下の値 ≤ 上の値で入れてください。";
+  const [eMin] = emptyRange(p);
+  if (eMin < 0) return "空スプールの重さが負になります。入れた値を見直してください。";
+  if (p.total + p.scale < eMin) return "今の重さが空スプールより軽くなっています。入れた値を見直してください。";
+  if (!isNaN(p.need) && p.need < 0) return "使う量は 0 以上にしてください。";
+  if (isNaN(p.needTol) || p.needTol < 0 || p.needTol >= 100) return "見積もりの誤差は 0〜99% で入れてください。";
+  if (isNaN(p.margin) || p.margin < 0) return "余裕は 0 以上で入れてください。";
+  return null;
+}
+
+const f0 = x => Math.round(x).toLocaleString("ja-JP");
+const rangeTxt = (a, b, u) => Math.round(a) === Math.round(b) ? `${f0(a)} ${u}` : `${f0(a)}〜${f0(b)} ${u}`;
+
+function render() {
+  const p = readParams();
+  const e = validate(p);
+  $("err").textContent = e || "";
+  $("verdict").className = "verdict hidden";
+  $("out").innerHTML = "";
+  if (e !== null) return;
+  const r = calc(p);
+  let html = `<table>
+    <tr><th>空スプールの重さ</th><td>${rangeTxt(r.eMin, r.eMax, "g")}</td></tr>
+    <tr><th>残り（重さ）</th><td>${rangeTxt(r.remMin, r.remMax, "g")}</td></tr>
+    <tr><th>残り（長さ）</th><td>${rangeTxt(r.mMin, r.mMax, "m")}</td></tr>`;
+  if (!isNaN(p.need)) {
+    html += `<tr><th>この印刷に使う量（誤差込み）</th><td>${rangeTxt(r.needMin, r.needMax, "g")}</td></tr>
+    <tr><th>余裕</th><td>${f0(p.margin)} g</td></tr>`;
+  }
+  html += `</table>`;
+  // 帯の図: 残りの幅と、使う量＋余裕
+  if (!isNaN(p.need)) {
+    const top = Math.max(r.remMax, r.needMax + p.margin) * 1.1 || 1;
+    const x = v => 20 + (v / top) * 640;
+    html += `<svg viewBox="0 0 680 90" role="img" aria-label="残りと使う量の幅">
+      <text x="20" y="18" font-size="12" fill="#59636e">残り</text>
+      <rect x="${x(r.remMin)}" y="24" width="${Math.max(2, x(r.remMax) - x(r.remMin))}" height="16" fill="#0969da" opacity=".6"/>
+      <text x="20" y="62" font-size="12" fill="#59636e">使う量＋余裕</text>
+      <rect x="${x(r.needMin)}" y="68" width="${Math.max(2, x(r.needMax + p.margin) - x(r.needMin))}" height="16" fill="#9a6700" opacity=".6"/>
+    </svg>`;
+    const v = $("verdict");
+    const msg = {
+      ok: "足りる（いちばん少なく見ても、使う量＋余裕より多い）",
+      ng: "足りない（いちばん多く見ても、使う量に届かない）",
+      mid: "幅の中（足りるかどうか、この値では言い切れない）"
+    }[r.verdict];
+    const hint = r.verdict === "mid"
+      ? (p.mode === "known" ? "幅の大半はスライサーの見積もりの誤差から来ています。足りるか不安なら、新しい巻にするか、印刷を分けるのが安全です。" : "空スプールの重さが分かれば幅が狭まります。分からなければ、新しい巻にするか、印刷を分けるのが安全です。")
+      : "";
+    v.className = "verdict " + { ok: "v-ok", ng: "v-ng", mid: "v-mid" }[r.verdict];
+    v.innerHTML = msg + (hint ? `<div class="note" style="font-weight:400;margin-top:4px">${hint}</div>` : "");
+  }
+  $("out").innerHTML = html;
+}
+
+function syncMode() {
+  const m = $("emode").value;
+  document.querySelectorAll(".m-known").forEach(el => el.classList.toggle("hidden", m !== "known"));
+  document.querySelectorAll(".m-new").forEach(el => el.classList.toggle("hidden", m !== "new"));
+  document.querySelectorAll(".m-guess").forEach(el => el.classList.toggle("hidden", m !== "guess"));
+}
+function syncKind() {
+  const k = $("kind").value;
+  if (k !== "custom") { $("gMin").value = EMPTY_GUESS[k][0]; $("gMax").value = EMPTY_GUESS[k][1]; }
+}
+function syncMat() {
+  const mi = Number($("mat").value);
+  $("densBox").classList.toggle("hidden", MATERIALS[mi][1] !== null);
+}
+
+// 自己試験
+function selfTest() {
+  const near = (a, b, tol) => Math.abs(a - b) <= tol;
+  const base = { density: 1.24, dia: 1.75, total: 600, scale: 1, mode: "known", empty: 200, newTotal: NaN, net: NaN, netTol: NaN,
+    gMin: NaN, gMax: NaN, need: 100, needUnit: "g", needTol: 5, margin: 10 };
+  const T = [];
+  const t = (name, ok) => T.push([name, !!ok]);
+  // 長さの換算: PLA 1.75mm 1kg は約335m（よく知られた値 330〜335m）
+  t("PLA 1.75mm 1000g → 約335m", near(gramsToMeters(1000, 1.24, 1.75), 335.3, 0.5));
+  t("PLA 2.85mm 1000g → 約126m", near(gramsToMeters(1000, 1.24, 2.85), 126.4, 0.5));
+  t("ABS 1.75mm 1000g → 約400m", near(gramsToMeters(1000, 1.04, 1.75), 399.8, 0.5));
+  t("m → g → m で元に戻る", near(gramsToMeters(metersToGrams(50, 1.27, 1.75), 1.27, 1.75), 50, 1e-9));
+  // 量った場合: 600−200=400 ± 2
+  let r = calc(base);
+  t("量った: 残り 398〜402 g", r.remMin === 398 && r.remMax === 402);
+  t("量った: 400g 残りで 100g の印刷は足りる", r.verdict === "ok");
+  r = calc({ ...base, need: 500 });
+  t("量った: 500g の印刷は足りない", r.verdict === "ng");
+  r = calc({ ...base, need: 380 });
+  t("量った: 380g（＋5%＋余裕10g）は幅の中", r.verdict === "mid");
+  // 境目: 残りの下 398 = 使う量の上 + 余裕 → 足りる
+  r = calc({ ...base, need: 388, needTol: 0, margin: 10 });
+  t("境目ちょうど（残りの下 398 ＝ 388＋余裕10）→ 足りる", r.verdict === "ok");
+  r = calc({ ...base, need: 389, needTol: 0, margin: 10 });
+  t("境目を1g超える（399 > 398）→ 幅の中", r.verdict === "mid");
+  r = calc({ ...base, need: 403, needTol: 0, margin: 0 });
+  t("残りの上 402 < 403 → 足りない", r.verdict === "ng");
+  // 新品の重さから: 1215−1000=215、±(20+1) → 194〜236
+  r = calc({ ...base, mode: "new", newTotal: 1215, net: 1000, netTol: 20 });
+  t("新品から: 空スプール 194〜236 g", r.eMin === 194 && r.eMax === 236);
+  t("新品から: 残り 363〜407 g", r.remMin === 363 && r.remMax === 407);
+  // 推定: プラ 150〜280
+  r = calc({ ...base, mode: "guess", gMin: 150, gMax: 280 });
+  t("推定: 残り 319〜451 g", r.remMin === 319 && r.remMax === 451);
+  r = calc({ ...base, mode: "guess", gMin: 150, gMax: 280, need: 350 });
+  t("推定: 350g の印刷は幅の中", r.verdict === "mid");
+  // 残りが負にならない
+  r = calc({ ...base, total: 210, empty: 220, scale: 1 });
+  t("残りは 0 未満にしない", r.remMin === 0);
+  // m で入れた使う量
+  r = calc({ ...base, need: 33.53, needUnit: "m" });
+  t("使う量 33.53m（PLA 1.75）→ 約100g", near(r.needG, 100, 0.1));
+  // 入力の確かめ
+  t("新品の重さ ≤ 中身はエラー", validate({ ...base, mode: "new", newTotal: 900, net: 1000, netTol: 20 }) !== null);
+  t("幅の下 > 上はエラー", validate({ ...base, mode: "guess", gMin: 300, gMax: 200 }) !== null);
+  t("今の重さが空スプールより軽いとエラー", validate({ ...base, total: 100, empty: 200 }) !== null);
+  t("正しい入力はエラーなし", validate(base) === null);
+  t("量った空スプールが 0g でもエラーにしない", validate({ ...base, empty: 0 }) === null && calc({ ...base, empty: 0 }).eMin === 0);
+  const pass = T.filter(x => x[1]).length;
+  $("tests").innerHTML = `<p>${pass} / ${T.length} 通過</p><ul>` + T.map(([n, ok]) => `<li>${ok ? "○" : "✕"} ${n}</li>`).join("") + "</ul>";
+  return [pass, T.length];
+}
+
+// 初期化
+MATERIALS.forEach(([n, d], i) => { const o = document.createElement("option"); o.value = i; o.textContent = d ? `${n}（${d}）` : n; $("mat").appendChild(o); });
+// 量った空スプールの重さを、この端末に覚えておく（外には送らない）
+const KEY = "spool-remaining:empty";
+try { const s = localStorage.getItem(KEY); if (s !== null && s !== "") { $("empty").value = s; } } catch (e) {}
+$("empty").addEventListener("input", () => { try { localStorage.setItem(KEY, $("empty").value); } catch (e) {} });
+syncKind(); syncMode(); syncMat();
+$("emode").addEventListener("change", () => { syncMode(); render(); });
+$("kind").addEventListener("change", () => { syncKind(); render(); });
+$("mat").addEventListener("change", () => { syncMat(); render(); });
+document.querySelectorAll("input, select").forEach(el => el.addEventListener("input", render));
+window.__selfTest = selfTest();
+render();
+</script>
+</body>
+</html>
+</body>
+</html>
