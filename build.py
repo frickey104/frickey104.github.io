@@ -86,6 +86,10 @@ ITEMS = [
          crop=(0, 590, 800, 1190),
          alt="フィラメントの残量計算の画面。使う量の欄と「足りる」の判定、残りの重さと長さの表",
          desc="使いかけのスプールを量るだけで、残りの g・m と「この印刷に足りるか」を出します。空スプールの重さが分からなくても、種類から幅つきで判定します。入れた値はどこにも送りません。"),
+    dict(slug="washer-pan", shelf="tool", src="2026-12-07_washer-pan", title="洗濯機が防水パンに置けるかの判定", kind="計算ページ", ver="試作1版", time="",
+         crop=(0, 1010, 800, 1610),
+         alt="洗濯機の判定の画面。防水パンの内寸・脚と排水口・水栓と棚の判定の表と、上から見た図",
+         desc="説明書の寸法と、防水パン・置き場を測った値から、パンに乗るか・脚が排水口に当たらないか（当たるなら何 mm ずらすか）・水栓や棚に当たらないかを判定します。メーカーを問わず、縦型にもドラム式にも使えます。"),
     dict(slug="itazeri", shelf="game", src="2026-10-28_itazeri", title="板ぜり", kind="ボードゲーム・2人", ver="", time="",
          crop=(160, 250, 640, 610),
          alt="板ぜりの盤。1から9の価格の段と、真ん中の株価5",
@@ -134,7 +138,7 @@ STATES = {"完成": "done", "途中": "wip", "止めた": "stop"}
 ALLOWED_HOSTS = {"fonts.googleapis.com", "fonts.gstatic.com", "frickey104.github.io", "github.com",
                  "www.w3.org"}  # w3.org は SVG の名前（通信しない）
 # 出典として押すと開くリンク（<a href> だけ認める。読み込みには使わせない）
-LINK_ONLY_HOSTS = {"www.duramag.com", "product.tdk.com"}
+LINK_ONLY_HOSTS = {"www.duramag.com", "product.tdk.com", "panasonic.jp", "jp.sharp"}
 PROBLEMS: list[str] = []  # 組み立て中に見つかった問題（点検で ng にする）
 
 SKELETON = """<!doctype html>

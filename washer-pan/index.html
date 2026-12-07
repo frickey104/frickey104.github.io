@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="説明書の寸法と、防水パン・置き場を測った値から、パンに乗るか・脚が排水口に当たらないか（当たるなら何 mm ずらすか）・水栓や棚に当たらないかを判定します。メーカーを問わず、縦型にもドラム式にも使えます。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="frickey の工房">
+<meta property="og:title" content="洗濯機が防水パンに置けるかの判定">
+<meta property="og:description" content="説明書の寸法と、防水パン・置き場を測った値から、パンに乗るか・脚が排水口に当たらないか（当たるなら何 mm ずらすか）・水栓や棚に当たらないかを判定します。メーカーを問わず、縦型にもドラム式にも使えます。">
+<meta property="og:url" content="https://frickey104.github.io/washer-pan/">
+<meta property="og:image" content="https://frickey104.github.io/img/og-washer-pan.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif}
+img{max-width:100%}
+[hidden]{display:none!important}
+.fk-bar{all:initial;display:flex;align-items:center;justify-content:space-between;gap:12px;box-sizing:border-box;width:100%;min-height:34px;padding:6px max(12px,env(safe-area-inset-right,0px)) 6px max(12px,env(safe-area-inset-left,0px));background:#16283c;color:#e9eef4;font:600 13px/1.3 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic UI",sans-serif;position:relative;z-index:2147483647}
+.fk-bar a{all:initial;color:#e9eef4;font:inherit;cursor:pointer;text-decoration:none}
+.fk-bar a:hover,.fk-bar a:focus-visible{text-decoration:underline;outline:none}
+.fk-bar span{all:initial;color:#9fb3c8;font:500 12px/1.3 ui-monospace,Consolas,monospace}
+</style>
+</head>
+<body>
+<nav class="fk-bar" aria-label="作品集"><a href="../">← frickey の工房</a><span>計算ページ / 試作1版</span></nav>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>洗濯機が防水パンに置けるかの判定</title>
+<style>
+  :root { --ink:#1f2328; --sub:#59636e; --line:#d0d7de; --bg:#ffffff; --panel:#f6f8fa; --accent:#0969da; --ok:#1a7f37; --warn:#9a6700; --bad:#cf222e; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: "Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif; color:var(--ink); background:var(--bg); line-height:1.6; }
+  main { max-width: 880px; margin: 0 auto; padding: 20px 16px 48px; }
+  h1 { font-size: 1.4rem; margin: 0 0 4px; }
+  h2 { font-size: 1.1rem; margin: 28px 0 8px; border-bottom: 1px solid var(--line); padding-bottom: 4px; }
+  .lead { color: var(--sub); margin: 0 0 16px; }
+  .form { display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; background: var(--panel); padding: 14px; border-radius: 8px; }
+  label { display:block; font-size: .85rem; color: var(--sub); margin-bottom: 4px; }
+  input, select { width:100%; font-size:1rem; padding:8px; border:1px solid var(--line); border-radius:6px; background:#fff; }
+  .err { color: var(--bad); margin-top: 10px; font-weight: 600; }
+  .verdict { margin-top: 16px; padding: 14px; border-radius: 8px; font-size: 1.15rem; font-weight: 700; }
+  .v-ok { background:#dafbe1; color: var(--ok); }
+  .v-mid { background:#fff8c5; color: var(--warn); }
+  .v-ng { background:#ffebe9; color: var(--bad); }
+  .hidden { display:none; }
+  table { border-collapse: collapse; width: 100%; margin-top: 12px; font-size: .95rem; }
+  th, td { border:1px solid var(--line); padding:6px 8px; text-align:left; vertical-align: top; }
+  th { background: var(--panel); font-weight:600; width: 30%; }
+  .ok { color: var(--ok); font-weight: 700; } .mid { color: var(--warn); font-weight: 700; } .ng { color: var(--bad); font-weight: 700; } .na { color: var(--sub); font-weight: 700; }
+  .note { font-size:.85rem; color: var(--sub); }
+  details { margin-top: 12px; }
+  summary { cursor:pointer; color: var(--sub); }
+  svg { width:100%; max-width: 520px; height:auto; display:block; margin: 12px auto 0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>洗濯機が防水パンに置けるかの判定</h1>
+  <p class="lead">洗濯機の説明書の寸法と、防水パン・置き場を測った値を入れると、防水パンに乗るか・脚が排水口に当たらないか・排水口が真下のときの確かめ・水栓や棚に当たらないかを判定します。メーカーを問わず、縦型にもドラム式にも使えます。</p>
+
+  <h2>1. 洗濯機（説明書の値）</h2>
+  <div class="form">
+    <div><label for="typ">種類</label><select id="typ"><option value="drum">ドラム式</option><option value="top">縦型</option></select></div>
+    <div><label for="bw">本体の幅（mm）</label><input id="bw" type="number" min="0" placeholder="例: 640"></div>
+    <div><label for="bd">本体の奥行き（mm）</label><input id="bd" type="number" min="0" placeholder="例: 720"></div>
+    <div><label for="bh">本体の高さ（mm）</label><input id="bh" type="number" min="0" placeholder="例: 1060"></div>
+    <div><label for="minPw">「設置できる防水パンの内寸」幅（mm）</label><input id="minPw" type="number" min="0" placeholder="例: 540"></div>
+    <div><label for="minPd">同じく奥行き（mm）</label><input id="minPd" type="number" min="0" placeholder="例: 540"></div>
+    <div><label for="reqTap">「必要な水栓の高さ」（mm・あれば）</label><input id="reqTap" type="number" min="0"></div>
+    <div><label for="backGap">本体の後ろと壁のすき間（mm・説明書にあれば）</label><input id="backGap" type="number" min="0"></div>
+    <div class="topOnly hidden"><label for="lid">ふたを開けたときの高さ（mm・あれば）</label><input id="lid" type="number" min="0"></div>
+  </div>
+  <details>
+    <summary>脚の位置まで分かる場合（据付説明書の寸法図）— 排水口に脚が当たるかを見るのに使います</summary>
+    <div class="form" style="margin-top:8px">
+      <div><label for="fw">脚の外幅（左右の脚の外側の間・mm）</label><input id="fw" type="number" min="0"></div>
+      <div><label for="fdd">脚の前後の外寸（前と後ろの脚の外側の間・mm）</label><input id="fdd" type="number" min="0"></div>
+      <div><label for="fd">脚1つの直径（mm）</label><input id="fd" type="number" min="0" placeholder="図に無ければ実物を測る"></div>
+    </div>
+    <p class="note">脚は本体の前後・左右の真ん中にそろって付いているとして計算します。図で片寄っているときは、販売店・メーカーに確かめてください。</p>
+  </details>
+
+  <h2>2. 防水パンと置き場（測る）</h2>
+  <div class="form">
+    <div><label for="pw">防水パンの内のりの幅（mm）</label><input id="pw" type="number" min="0" placeholder="例: 590"></div>
+    <div><label for="pd">防水パンの内のりの奥行き（mm）</label><input id="pd" type="number" min="0" placeholder="例: 540"></div>
+    <div><label for="wall">後ろの壁から防水パンの奥の内のりまで（mm）</label><input id="wall" type="number" min="0" placeholder="例: 60"></div>
+    <div><label for="outside"><input id="outside" type="checkbox" style="width:auto;margin-right:6px">排水口は防水パンの外にある</label></div>
+    <div><label for="tx">排水口の中心: パンの左の内のりから（mm）</label><input id="tx" type="number" min="0"></div>
+    <div><label for="ty">排水口の中心: パンの奥の内のりから（mm）</label><input id="ty" type="number" min="0"></div>
+    <div><label for="td">排水口（ふたを含む）の直径（mm）</label><input id="td" type="number" min="0"></div>
+    <div><label for="pipe">排水パイプの高さ（パンの床から上端まで・mm・あれば）</label><input id="pipe" type="number" min="0"></div>
+    <div><label for="rw">置き場の幅（壁と壁の間・mm・あれば）</label><input id="rw" type="number" min="0"></div>
+    <div><label for="tap">水栓の高さ（パンの床から蛇口の下まで・mm・あれば）</label><input id="tap" type="number" min="0"></div>
+    <div><label for="shelf">上の棚の高さ（パンの床から棚の下まで・mm・あれば）</label><input id="shelf" type="number" min="0"></div>
+    <div><label for="riser">かさ上げ台の高さ（mm・使わないなら 0）</label><input id="riser" type="number" min="0" value="0"></div>
+  </div>
+  <p class="note">内のり＝パンの内側の立ち上がりと立ち上がりの間。高さは、メーカーの案内にならい、防水パンの床（脚を置く面）から測ります。排水口がパンの外なら「排水口は防水パンの外にある」に印を付けてください（位置の3つは使いません）。</p>
+
+  <div id="err" class="err"></div>
+  <div id="verdict" class="verdict hidden"></div>
+  <div id="out"></div>
+
+  <h2>判定のしかた</h2>
+  <ul class="note">
+    <li>防水パン: 測った内のりが、説明書の「設置できる防水パンの内寸」以上か。脚の位置が分かれば、脚がパンの内のりに収まるかも見ます。</li>
+    <li>前後の位置: 本体の後ろを、壁からすき間（説明書の値・無ければ 0）だけ離して置くとします。脚がパンの奥からはみ出すなら、はみ出さないところまで前に出します。左右はパンの真ん中に置きます。</li>
+    <li>脚と排水口: 脚の円と排水口の円が重なれば「当たる」。当たるときは、脚がパンからはみ出さない範囲で、左右と前（後ろの壁から離す向き）に何 mm ずらせば当たらないかを探します。かさ上げ台は脚の下に置くので、これでは直りません。</li>
+    <li>排水口が本体の真下: メーカーは排水パイプの高さで、別売の部品が要るかを決めています（例: パナソニックのドラム式は、パイプの高さ 5〜45 mm でフロアーあて板、パイプが無いと真下排水ユニット）。お使いの機種の説明書の条件で確かめてください。</li>
+    <li>水栓・棚: 本体の高さ＋かさ上げ台の高さで比べます。水栓が本体より低くても、本体の真上でなければ当たらず、壁ピタ水栓などで置ける機種もあるので「条件つき」にします。</li>
+    <li>この判定は寸法だけの目安です。給排水のつなぎ方・床の強さ・扉の開き・搬入の経路は見ていません。最後は販売店・メーカーに確かめてください。入れた値はこのページの外には送りません。</li>
+  </ul>
+  <p class="note">参考: <a href="https://panasonic.jp/store/guide/price/wash.html" rel="noopener">パナソニックの設置の案内</a>・<a href="https://jp.sharp/sentaku/locate_proof.html" rel="noopener">シャープの設置の案内</a></p>
+
+  <details>
+    <summary>自己試験（計算の確かめ）</summary>
+    <div id="tests" class="note"></div>
+  </details>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const num = id => { const v = $(id).value.trim(); return v === "" ? NaN : Number(v); };
+const has = x => !isNaN(x);
+
+// 座標: パンの内のりの奥・左の角が原点。x は右、y は手前。後ろの壁は y = -wall
+// 脚の中心4つ（本体の中心 cx, cy）
+function feetAt(p, cx, cy) {
+  const r = p.fd / 2, hx = p.fw / 2 - r, hy = p.fdd / 2 - r;
+  return [[cx - hx, cy - hy], [cx + hx, cy - hy], [cx - hx, cy + hy], [cx + hx, cy + hy]];
+}
+function feetInside(p, cx, cy) {
+  return cx - p.fw / 2 >= 0 && cx + p.fw / 2 <= p.pw && cy - p.fdd / 2 >= 0 && cy + p.fdd / 2 <= p.pd;
+}
+function hitsTrap(p, cx, cy) {
+  if (!p.trap || !p.feet) return false;
+  const lim = p.fd / 2 + p.td / 2;
+  return feetAt(p, cx, cy).some(([x, y]) => Math.hypot(x - p.tx, y - p.ty) < lim);
+}
+// 本体を置く基本の位置（左右は真ん中・前後は壁から離した位置。脚がはみ出すなら前に出す）
+function basePos(p) {
+  const cx = p.pw / 2;
+  let cy, front = 0, wallKnown = has(p.wall);
+  if (wallKnown) {
+    cy = -p.wall + p.backGap + p.bd / 2;
+    if (p.feet && cy - p.fdd / 2 < 0) { front = -(cy - p.fdd / 2); cy += front; }
+  } else cy = p.pd / 2;
+  return { cx, cy, front, wallKnown };
+}
+// 当たらない置き方のうち、基本の位置からいちばん近いもの（1 mm 刻み・前後は前にだけ動かす）
+function findShift(p, b) {
+  const rx = (p.pw - p.fw) / 2;
+  const yMax = p.pd - p.fdd / 2 - b.cy; // 前へ動かせる量
+  const yMin = b.wallKnown ? 0 : -(b.cy - p.fdd / 2);
+  let best = null;
+  for (let dx = -Math.floor(rx); dx <= Math.floor(rx); dx++) {
+    for (let dy = Math.ceil(yMin); dy <= Math.floor(yMax); dy++) {
+      const d = Math.abs(dx) + Math.abs(dy);
+      if (best && d >= best.d) continue;
+      if (!hitsTrap(p, b.cx + dx, b.cy + dy)) best = { dx, dy, d };
+    }
+  }
+  return best;
+}
+
+// 判定の本体（画面に依らない）。各項目は ok / mid / ng / na
+function judge(p) {
+  const R = [];
+  const add = (n, s, t) => R.push([n, { s, t }]);
+  // 1. 説明書の内寸
+  if (has(p.minPw) || has(p.minPd)) {
+    const okW = !has(p.minPw) || p.pw >= p.minPw, okD = !has(p.minPd) || p.pd >= p.minPd;
+    if (okW && okD) add("説明書の「設置できる防水パンの内寸」", "ok", `満たす${!has(p.minPw) || !has(p.minPd) ? "（入れた方だけ）" : ""}`);
+    else add("説明書の「設置できる防水パンの内寸」", "ng", `満たさない（${[!okW ? `幅が ${Math.round(p.minPw - p.pw)} mm 足りない` : "", !okD ? `奥行きが ${Math.round(p.minPd - p.pd)} mm 足りない` : ""].filter(Boolean).join("・")}）。大きい防水パンへの交換などを販売店・管理会社に相談`);
+  } else add("説明書の「設置できる防水パンの内寸」", "na", "入っていないので見ていない");
+  // 2. 脚がパンに乗るか・前後の位置
+  const b = basePos(p);
+  let feetOk = null;
+  if (p.feet) {
+    const fitW = p.fw <= p.pw, fitD = p.fdd <= p.pd;
+    const frontOk = b.cy + p.fdd / 2 <= p.pd;
+    if (!fitW || !fitD) { feetOk = false; add("脚が防水パンに乗るか", "ng", `乗らない（${[!fitW ? `幅が ${Math.round(p.fw - p.pw)} mm 足りない` : "", !fitD ? `奥行きが ${Math.round(p.fdd - p.pd)} mm 足りない` : ""].filter(Boolean).join("・")}）`); }
+    else if (!frontOk) { feetOk = false; add("脚が防水パンに乗るか", "ng", `後ろの壁とのすき間をとると、前の脚がパンの手前から ${Math.round(b.cy + p.fdd / 2 - p.pd)} mm はみ出す`); }
+    else { feetOk = true; add("脚が防水パンに乗るか", "ok", `乗る（左右のゆとり ${Math.round(p.pw - p.fw)} mm）`); }
+  } else if (!has(p.minPw) && !has(p.minPd)) add("脚が防水パンに乗るか", "na", "脚の位置が入っていないので見ていない");
+  // 脚の位置が無く説明書の内寸があるときは、内寸の行で見る（行を出さない）
+  if (b.wallKnown) {
+    add("置く位置（前後）", "ok", `本体の後ろを壁から ${Math.round(p.backGap + b.front)} mm 離して置く${b.front ? `（脚をパンに乗せるため、すき間より ${Math.round(b.front)} mm 前に出す）` : ""}`);
+  } else add("置く位置（前後）", "na", "後ろの壁までの距離が入っていないので、パンの真ん中に置いたとして見ている");
+  // 3. 脚と排水口
+  let shift = null;
+  if (p.outside) add("脚が排水口に当たらないか", "ok", "排水口はパンの外なので当たらない");
+  else if (!p.trap) add("脚が排水口に当たらないか", "na", "排水口の位置が入っていないので見ていない（パンの外なら印を付ける）");
+  else if (!p.feet) add("脚が排水口に当たらないか", "na", "脚の位置が入っていないので見ていない");
+  else if (feetOk === false) add("脚が排水口に当たらないか", "na", "脚がパンに乗らないので見ていない");
+  else if (!hitsTrap(p, b.cx, b.cy)) add("脚が排水口に当たらないか", "ok", "当たらない");
+  else {
+    shift = findShift(p, b);
+    if (shift) {
+      const dir = [];
+      if (shift.dx) dir.push(`${shift.dx < 0 ? "左" : "右"}へ ${Math.abs(shift.dx)} mm`);
+      if (shift.dy) dir.push(`${shift.dy > 0 ? "前" : "奥"}へ ${Math.abs(shift.dy)} mm`);
+      add("脚が排水口に当たらないか", "mid", `この位置では当たる。${dir.join("・")} ずらせば当たらない（脚がパンに収まる範囲）。置き場の幅・前の通路で、ずらせるか確かめる`);
+    } else add("脚が排水口に当たらないか", "ng", "パンの中でどうずらしても脚が排水口にかかる。販売店・メーカーに相談（かさ上げ台は脚の下に置くので、これでは直らない）");
+  }
+  // 4. 排水口が本体の真下か
+  if (p.trap) {
+    const ux = b.cx + (shift ? shift.dx : 0), uy = b.cy + (shift ? shift.dy : 0);
+    const under = Math.abs(p.tx - ux) < p.bw / 2 && Math.abs(p.ty - uy) < p.bd / 2;
+    if (!under) add("排水口が本体の真下か", "ok", "真下ではない");
+    else add("排水口が本体の真下か", "mid", `真下にある。${has(p.pipe) ? `排水パイプの高さ ${p.pipe} mm を、` : "排水パイプの高さ（パンの床から）を測り、"}説明書の真下排水の条件と比べる（部品やかさ上げ台が要ることがある）`);
+  }
+  // 5. 置き場の幅
+  if (has(p.rw)) {
+    if (p.rw >= p.bw) add("置き場の幅", "ok", `入る（ゆとり ${Math.round(p.rw - p.bw)} mm）`);
+    else add("置き場の幅", "ng", `本体の幅より ${Math.round(p.bw - p.rw)} mm 狭い`);
+  }
+  // 6. 水栓
+  const top = p.bh + p.riser;
+  if (has(p.tap)) {
+    if (has(p.reqTap)) {
+      const need = p.reqTap + p.riser;
+      if (p.tap >= need) add("水栓の高さ", "ok", `説明書の値（${p.reqTap} mm${p.riser ? `＋かさ上げ ${p.riser} mm` : ""}）以上`);
+      else add("水栓の高さ", "mid", `説明書の値${p.riser ? "＋かさ上げ" : ""}より ${Math.round(need - p.tap)} mm 低い。壁ピタ水栓などで置けるかを説明書・販売店で確かめる`);
+    } else {
+      if (p.tap > top) add("水栓の高さ", "mid", `本体の上より ${Math.round(p.tap - top)} mm 高い。給水ホースをつなぐのに足りるかは、説明書の「必要な水栓の高さ」で確かめる`);
+      else add("水栓の高さ", "mid", `本体の上${p.riser ? "（かさ上げ込み）" : ""}より ${Math.round(top - p.tap)} mm 低い。本体の真上でなければ当たらない。壁ピタ水栓などで置けるかを説明書・販売店で確かめる`);
+    }
+  }
+  // 7. 上の棚
+  if (has(p.shelf)) {
+    if (p.shelf <= top) add("上の棚", "ng", `本体の上${p.riser ? "（かさ上げ込み）" : ""}が棚より ${Math.round(top - p.shelf)} mm 高い`);
+    else if (p.typ === "top" && has(p.lid) && p.shelf < p.lid + p.riser) add("上の棚", "ng", `ふたを開けると棚に当たる（${Math.round(p.lid + p.riser - p.shelf)} mm）`);
+    else if (p.typ === "top" && !has(p.lid)) add("上の棚", "mid", `本体の上と棚のすき間 ${Math.round(p.shelf - top)} mm。縦型はふたを開けた高さも確かめる（説明書の値を入れると判定）`);
+    else add("上の棚", "ok", `本体の上と棚のすき間 ${Math.round(p.shelf - top)} mm${p.typ === "top" ? `・ふたを開けても当たらない（すき間 ${Math.round(p.shelf - p.lid - p.riser)} mm）` : ""}`);
+  }
+  const ss = R.map(r => r[1].s);
+  const worst = ss.includes("ng") ? "ng" : (ss.includes("mid") || ss.includes("na")) ? "mid" : "ok";
+  return { rows: R, worst, shift, base: b };
+}
+
+function readParams() {
+  const outside = $("outside").checked;
+  const tx = outside ? NaN : num("tx"), ty = outside ? NaN : num("ty"), td = outside ? NaN : num("td"), fw = num("fw"), fdd = num("fdd"), fd = num("fd");
+  return { outside,
+    typ: $("typ").value, bw: num("bw"), bd: num("bd"), bh: num("bh"), minPw: num("minPw"), minPd: num("minPd"),
+    reqTap: num("reqTap"), backGap: has(num("backGap")) ? num("backGap") : 0, lid: num("lid"),
+    fw, fdd, fd, feet: has(fw) && has(fdd) && has(fd),
+    pw: num("pw"), pd: num("pd"), wall: num("wall"), tx, ty, td, trap: has(tx) && has(ty) && has(td),
+    pipe: num("pipe"), rw: num("rw"), tap: num("tap"), shelf: num("shelf"), riser: has(num("riser")) ? num("riser") : 0
+  };
+}
+function validate(p) {
+  const need = [["bw", "本体の幅"], ["bd", "本体の奥行き"], ["bh", "本体の高さ"], ["pw", "防水パンの内のりの幅"], ["pd", "防水パンの内のりの奥行き"]];
+  const missing = need.filter(([k]) => !has(p[k]));
+  if (missing.length === need.length) return "";
+  if (missing.length) return "入っていない値: " + missing.map(m => m[1]).join("・");
+  for (const [k, n] of need) if (!(p[k] > 0)) return `${n}は 0 より大きい値にしてください。`;
+  if (!has(p.minPw) && !has(p.minPd) && !p.feet) return "説明書の「設置できる防水パンの内寸」か、脚の位置（3つ）のどちらかを入れてください。";
+  const pf = [p.fw, p.fdd, p.fd].filter(has).length;
+  if (pf > 0 && pf < 3) return "脚の位置は、外幅・前後の外寸・直径の3つをそろえて入れてください。";
+  if (p.feet) {
+    if (!(p.fw > 0 && p.fdd > 0 && p.fd > 0)) return "脚の値は 0 より大きい値にしてください。";
+    if (p.fd * 2 > p.fw || p.fd * 2 > p.fdd) return "脚1つの直径が、脚の外幅・前後の外寸に比べて大きすぎます。";
+    if (p.fw > p.bw || p.fdd > p.bd) return "脚の外寸が本体より大きくなっています。説明書の値を見直してください。";
+  }
+  const pt = [p.tx, p.ty, p.td].filter(has).length;
+  if (pt > 0 && pt < 3) return "排水口は、左・奥・直径の3つをそろえて入れてください（パンの外なら3つとも空けたまま）。";
+  if (p.trap) {
+    if (!(p.td > 0)) return "排水口の直径は 0 より大きい値にしてください。";
+    if (p.tx < 0 || p.tx > p.pw || p.ty < 0 || p.ty > p.pd) return "排水口の中心がパンの内のりの外になっています。パンの外なら空けたままにしてください。";
+  }
+  for (const [k, n] of [["minPw", "説明書の内寸の幅"], ["minPd", "説明書の内寸の奥行き"], ["reqTap", "必要な水栓の高さ"], ["rw", "置き場の幅"], ["tap", "水栓の高さ"], ["shelf", "棚の高さ"], ["lid", "ふたを開けたときの高さ"]])
+    if (has(p[k]) && !(p[k] > 0)) return `${n}は 0 より大きい値にしてください。`;
+  for (const [k, n] of [["wall", "後ろの壁までの距離"], ["backGap", "後ろのすき間"], ["pipe", "排水パイプの高さ"], ["riser", "かさ上げ台の高さ"]])
+    if (has(p[k]) && p[k] < 0) return `${n}は 0 以上にしてください。`;
+  return null;
+}
+
+function svgOf(p, res) {
+  const b = res.base, sx = res.shift ? res.shift.dx : 0, sy = res.shift ? res.shift.dy : 0;
+  const cx = b.cx + sx, cy = b.cy + sy;
+  const minX = Math.min(0, cx - p.bw / 2), maxX = Math.max(p.pw, cx + p.bw / 2);
+  const minY = Math.min(0, cy - p.bd / 2, b.wallKnown ? -p.wall : 0), maxY = Math.max(p.pd, cy + p.bd / 2);
+  const pad = 20, W = 520, s = (W - pad * 2) / (maxX - minX);
+  const H = (maxY - minY) * s + pad * 2 + 16;
+  const X = v => pad + (v - minX) * s, Y = v => pad + 16 + (v - minY) * s;
+  let g = `<text x="${pad}" y="14" font-size="12" fill="#59636e">上から見た図（灰色＝防水パンの内のり・点線＝本体・青い丸＝脚・白い丸＝排水口）</text>`;
+  if (b.wallKnown) g += `<line x1="${pad}" x2="${W - pad}" y1="${Y(-p.wall)}" y2="${Y(-p.wall)}" stroke="#1f2328" stroke-width="3"/><text x="${W - pad}" y="${Y(-p.wall) - 4}" font-size="11" text-anchor="end" fill="#59636e">後ろの壁</text>`;
+  g += `<rect x="${X(0)}" y="${Y(0)}" width="${p.pw * s}" height="${p.pd * s}" fill="#f6f8fa" stroke="#59636e"/>`;
+  g += `<rect x="${X(cx - p.bw / 2)}" y="${Y(cy - p.bd / 2)}" width="${p.bw * s}" height="${p.bd * s}" fill="none" stroke="#0969da" stroke-dasharray="6 4"/>`;
+  if (p.trap) {
+    const hit = hitsTrap(p, cx, cy);
+    g += `<circle cx="${X(p.tx)}" cy="${Y(p.ty)}" r="${p.td / 2 * s}" fill="${hit ? "#ffebe9" : "#fff"}" stroke="${hit ? "#cf222e" : "#59636e"}"/>`;
+  }
+  if (p.feet) feetAt(p, cx, cy).forEach(([x, y]) => { g += `<circle cx="${X(x)}" cy="${Y(y)}" r="${p.fd / 2 * s}" fill="#0969da" opacity=".7"/>`; });
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="上から見た配置の図">${g}</svg>`;
+}
+
+function render() {
+  $("err").textContent = ""; $("verdict").className = "verdict hidden"; $("out").innerHTML = "";
+  document.querySelectorAll(".topOnly").forEach(el => el.classList.toggle("hidden", $("typ").value !== "top"));
+  const p = readParams();
+  const e = validate(p);
+  if (e !== null) { $("err").textContent = e; return; }
+  const res = judge(p);
+  const label = { ok: "○", mid: "△", ng: "×", na: "－" };
+  $("out").innerHTML = `<table>${res.rows.map(([n, r]) => `<tr><th>${n}</th><td><span class="${r.s}">${label[r.s]}</span> ${r.t}</td></tr>`).join("")}</table>` + svgOf(p, res);
+  const v = $("verdict");
+  v.className = "verdict " + { ok: "v-ok", mid: "v-mid", ng: "v-ng" }[res.worst];
+  v.textContent = { ok: "寸法の上では置ける", mid: "条件つき（△ と、見ていない － の項目を確かめる）", ng: "このままでは置けない（× の項目を見る）" }[res.worst];
+}
+
+// 自己試験
+function selfTest() {
+  const T = []; const t = (n, ok) => T.push([n, !!ok]);
+  const base = { typ: "drum", bw: 640, bd: 600, bh: 1060, minPw: 540, minPd: 540, reqTap: NaN, backGap: 0, lid: NaN,
+    fw: 520, fdd: 500, fd: 40, feet: true, pw: 590, pd: 540, wall: NaN, tx: NaN, ty: NaN, td: NaN, trap: false,
+    pipe: NaN, rw: NaN, tap: NaN, shelf: NaN, riser: 0 };
+  const row = (r, n) => (r.rows.find(x => x[0] === n) || [, {}])[1];
+  let r = judge(base);
+  t("内寸 590×540 は説明書 540×540 を満たす", row(r, "説明書の「設置できる防水パンの内寸」").s === "ok");
+  t("脚 520×500 は 590×540 に乗る", row(r, "脚が防水パンに乗るか").s === "ok");
+  t("排水口・壁が未入力なら総合は △（置けるとは言わない）", r.worst === "mid");
+  r = judge({ ...base, minPw: 600 });
+  t("説明書の内寸 600 に 590 は × ", row(r, "説明書の「設置できる防水パンの内寸」").s === "ng" && r.worst === "ng");
+  r = judge({ ...base, fw: 600 });
+  t("脚の外幅 600 は 590 に乗らない", row(r, "脚が防水パンに乗るか").s === "ng");
+  r = judge({ ...base, fw: 590, fdd: 540 });
+  t("境目ちょうど（590＝590・540＝540）は乗る", row(r, "脚が防水パンに乗るか").s === "ok");
+  const f = feetAt(base, 295, 270);
+  t("脚の中心の位置（真ん中・脚 40）", f[0][0] === 55 && f[0][1] === 40 && f[3][0] === 535 && f[3][1] === 500);
+  // 壁から置く: 壁 60・すき間 0・奥行き 600 → 本体の後ろ y=-60、中心 y=240 → 後ろの脚の外側 y=-10 → 10 mm 前に出す
+  let b = basePos({ ...base, wall: 60 });
+  t("壁から置くと脚がはみ出す分だけ前に出す（10 mm）", b.front === 10 && b.cy === 250);
+  r = judge({ ...base, wall: 60 });
+  t("前に出しても前の脚が収まれば ○", row(r, "脚が防水パンに乗るか").s === "ok" && /10 mm 離して/.test(row(r, "置く位置（前後）").t));
+  r = judge({ ...base, wall: 60, backGap: 80 });
+  t("後ろのすき間 80 で前の脚がはみ出す → ×", row(r, "脚が防水パンに乗るか").s === "ng");
+  // 排水口と脚
+  const tr = { ...base, tx: 535, ty: 40, td: 100, trap: true };
+  t("右奥の脚の真上の排水口は当たる", hitsTrap(tr, 295, 270));
+  t("ちょうど接する（距離＝半径の和）は当たらない", !hitsTrap({ ...tr, ty: 110 }, 295, 270));
+  t("1 mm 食い込むと当たる", hitsTrap({ ...tr, ty: 109 }, 295, 270));
+  r = judge(tr);
+  t("ゆとり 70×40 では避けきれない → ×、かさ上げ台では直らないと書く", row(r, "脚が排水口に当たらないか").s === "ng" && /直らない/.test(row(r, "脚が排水口に当たらないか").t));
+  const big = { ...base, pw: 740, pd: 640, tx: 610, ty: 95, td: 80, trap: true };
+  r = judge(big);
+  const sh = r.shift;
+  t("大きいパンではずらせば避けられる → △", row(r, "脚が排水口に当たらないか").s === "mid" && sh && !hitsTrap(big, 370 + sh.dx, 320 + sh.dy) && feetInside(big, 370 + sh.dx, 320 + sh.dy));
+  t("ずらす量は基本の位置からいちばん近い", (() => {
+    for (let dx = -110; dx <= 110; dx++) for (let dy = -70; dy <= 70; dy++)
+      if (Math.abs(dx) + Math.abs(dy) < sh.d && feetInside(big, 370 + dx, 320 + dy) && !hitsTrap(big, 370 + dx, 320 + dy)) return false;
+    return sh.d > 0;
+  })());
+  // 壁が分かるときは奥へは動かさない
+  const bw2 = { ...big, wall: 40 };
+  r = judge(bw2);
+  t("壁が分かるときは奥へずらさない", !r.shift || r.shift.dy >= 0);
+  r = judge({ ...base, tx: 295, ty: 270, td: 120, trap: true });
+  t("真ん中の排水口: 脚に当たらず、真下で △（パイプの高さを測る）", row(r, "脚が排水口に当たらないか").s === "ok" && row(r, "排水口が本体の真下か").s === "mid" && /排水パイプ/.test(row(r, "排水口が本体の真下か").t));
+  // 脚の位置なし
+  r = judge({ ...base, feet: false, fw: NaN, fdd: NaN, fd: NaN, tx: 500, ty: 100, td: 100, trap: true });
+  t("脚の位置なしなら、脚と排水口は「見ていない」", row(r, "脚が排水口に当たらないか").s === "na");
+  // 水栓・棚
+  r = judge({ ...base, tap: 1200, reqTap: 1150 });
+  t("水栓 1200 ≥ 説明書 1150 → ○", row(r, "水栓の高さ").s === "ok");
+  r = judge({ ...base, tap: 1200, reqTap: 1150, riser: 60 });
+  t("かさ上げ 60 で 1210 が要り、1200 は △（壁ピタ水栓を確かめる）", row(r, "水栓の高さ").s === "mid" && /壁ピタ/.test(row(r, "水栓の高さ").t));
+  r = judge({ ...base, tap: 900 });
+  t("水栓が本体より低くても × にしない", row(r, "水栓の高さ").s === "mid");
+  r = judge({ ...base, shelf: 1050 });
+  t("棚 1050 < 本体 1060 → ×", row(r, "上の棚").s === "ng");
+  r = judge({ ...base, typ: "top", bh: 980, shelf: 1300, lid: 1350 });
+  t("縦型: ふたを開けると棚に当たる → ×", row(r, "上の棚").s === "ng");
+  r = judge({ ...base, typ: "top", bh: 980, shelf: 1300 });
+  t("縦型: ふたの高さが無ければ △", row(r, "上の棚").s === "mid");
+  r = judge({ ...base, rw: 630 });
+  t("置き場の幅 630 < 本体 640 → ×", row(r, "置き場の幅").s === "ng");
+  // すべて分かって問題が無いとき
+  r = judge({ ...base, wall: 60, tx: 295, ty: 525, td: 20, trap: true, bd: 520, rw: 700, tap: 1200, reqTap: 1150, shelf: 1300 });
+  t("全部そろって問題が無ければ ○", r.worst === "ok");
+  r = judge({ ...base, outside: true, wall: 60 });
+  t("排水口がパンの外なら、脚と排水口は ○", row(r, "脚が排水口に当たらないか").s === "ok" && !r.rows.some(x => x[0] === "排水口が本体の真下か"));
+  r = judge({ ...base, outside: true, wall: 60, feet: false, fw: NaN, fdd: NaN, fd: NaN });
+  t("説明書の内寸だけ＋排水口は外 → 脚の行を出さず、○ に届く", !r.rows.some(x => x[0] === "脚が防水パンに乗るか") && r.worst === "ok");
+  // 入力の確かめ
+  t("初期の画面（全部空・かさ上げ 0）はエラーにしない", validate({ ...base, bw: NaN, bd: NaN, bh: NaN, pw: NaN, pd: NaN }) === "");
+  t("排水口の値が1つだけはエラー", validate({ ...base, tx: 100 }) !== null);
+  t("排水口の直径 0 はエラー", validate({ ...base, tx: 100, ty: 100, td: 0, trap: true }) !== null);
+  t("排水口がパンの外はエラー", validate({ ...base, tx: 700, ty: 100, td: 100, trap: true }) !== null);
+  t("水栓の高さ 0 はエラー", validate({ ...base, tap: 0 }) !== null);
+  t("内寸も脚も無いとエラー", validate({ ...base, minPw: NaN, minPd: NaN, feet: false, fw: NaN, fdd: NaN, fd: NaN }) !== null);
+  t("正しい入力はエラーなし", validate(base) === null);
+  const pass = T.filter(x => x[1]).length;
+  $("tests").innerHTML = `<p>${pass} / ${T.length} 通過</p><ul>` + T.map(([n, ok]) => `<li>${ok ? "○" : "✕"} ${n}</li>`).join("") + "</ul>";
+  return [pass, T.length];
+}
+
+document.querySelectorAll("input, select").forEach(el => el.addEventListener("input", render));
+$("typ").addEventListener("change", render);
+window.__selfTest = selfTest();
+render();
+</script>
+</body>
+</html>
+</body>
+</html>
