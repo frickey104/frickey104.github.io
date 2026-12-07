@@ -3,7 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>フィラメントの残量計算（この印刷に足りるか）</title>
 <meta name="description" content="使いかけのフィラメントのスプールを量るだけで、残りの g・m と「この印刷に足りるか」を出します。空スプールの重さが分からなくても、種類から幅つきで判定します。入れた値はどこにも送りません。">
+<link rel="canonical" href="https://frickey104.github.io/spool-remaining/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="frickey の工房">
 <meta property="og:title" content="フィラメントの残量計算（この印刷に足りるか）">
@@ -28,7 +30,6 @@ img{max-width:100%}
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>フィラメントの残量計算（この印刷に足りるか）</title>
 <style>
   :root { --ink:#1f2328; --sub:#59636e; --line:#d0d7de; --bg:#ffffff; --panel:#f6f8fa; --accent:#0969da; --ok:#1a7f37; --warn:#9a6700; --bad:#cf222e; }
   * { box-sizing: border-box; }
@@ -67,8 +68,8 @@ img{max-width:100%}
   <h2>測り方</h2>
   <ul class="note">
     <li>今の重さ: スプールをプリンターから外し、キッチンスケールなどにそのまま載せて量ります（g）。はかりの目盛り（1 g・0.1 g など）も入れると、その分を幅にします。</li>
-    <li>空スプールの重さ: 同じ銘柄の使い切ったスプールがあれば量るのが一番確かです。無ければ新品のときの重さ（控えてあれば）か、「分からない」を選んでください。</li>
-    <li>使う量: スライサー（Cura・PrusaSlicer・Bambu Studio など）が印刷の前に出す見積もりの g か m を入れます。</li>
+    <li>空スプールの重さ: 同じ銘柄の使い切ったスプールがあれば量るのが一番確かです。無ければ新品のときの重さ（控えてあれば）か、「分からない」を選んでください。「分からない」の推定の幅は 1 kg 前後の巻きのスプールが前提です。2 kg・3 kg などの大きい巻きは、スプールが重く、残りを多く見積もって「足りる」と誤ることがあるので、量るか、幅を自分で入れてください。</li>
+    <li>使う量: スライサー（Cura・PrusaSlicer・Bambu Studio など）が印刷の前に出す見積もりの g か m を入れます。多色印刷で捨てる分や、最初の押し出しは見積もりに入らないことがあるので、その分は「余裕」に足してください。</li>
   </ul>
 
   <h2>1. 今のスプール</h2>

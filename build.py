@@ -146,7 +146,9 @@ SKELETON = """<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{title}</title>
 <meta name="description" content="{desc}">
+<link rel="canonical" href="{url}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="{name}">
 <meta property="og:title" content="{title}">
@@ -355,6 +357,16 @@ def build_pages() -> None:
             src_page = it.get("entry", "index.html") if page == "index.html" else page  # 入口が別のファイルの作品（コンは c1）
             # 元が自分の <!doctype> を持つときは外す（外側の枠の中に2つ目の doctype が入らないように）
             body = re.sub(r"^\s*<!doctype[^>]*>\s*", "", source(it, src_page), flags=re.I)
+            # 題名は外側の <head> に出すので、元の <title> は外す（body の中に title が残らないように・2026-12-07）
+            # 分かれたページ（実験室の各ページ）は元の題名を外側に移す
+            m = re.search(r"<title>(.*?)</title>", body, re.S | re.I)
+            page_title = html.unescape(m.group(1).strip()) if m and page != "index.html" else it["title"]
+            body = re.sub(r"<title>.*?</title>\s*", "", body, count=1, flags=re.S | re.I)
+            if page != "index.html":
+                head_p = head.replace(f"<title>{html.escape(it['title'])}</title>", f"<title>{html.escape(page_title)}</title>")
+                head_p = head_p.replace(f'href="{SITE}/{it["slug"]}/"', f'href="{SITE}/{it["slug"]}/{page}"', 1)
+                (out / page).write_text(head_p + body.rstrip() + "\n</body>\n</html>\n", encoding="utf-8")
+                continue
             (out / page).write_text(head + body.rstrip() + "\n</body>\n</html>\n", encoding="utf-8")
 
 
