@@ -161,10 +161,10 @@ SKELETON = """<!doctype html>
 body{{margin:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif}}
 img{{max-width:100%}}
 [hidden]{{display:none!important}}
-.fk-bar{{all:initial;display:flex;align-items:center;justify-content:space-between;gap:12px;box-sizing:border-box;width:100%;min-height:34px;padding:6px max(12px,env(safe-area-inset-right,0px)) 6px max(12px,env(safe-area-inset-left,0px));background:#16283c;color:#e9eef4;font:600 13px/1.3 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic UI",sans-serif;position:relative;z-index:2147483647}}
-.fk-bar a{{all:initial;color:#e9eef4;font:inherit;cursor:pointer;text-decoration:none}}
+.fk-bar{{all:initial;display:flex;align-items:center;justify-content:space-between;gap:12px;box-sizing:border-box;width:100%;min-height:34px;padding:6px max(12px,env(safe-area-inset-right,0px)) 6px max(12px,env(safe-area-inset-left,0px));background:#1c1f24;color:#eceef1;font:600 13px/1.3 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic UI",sans-serif;position:relative;z-index:2147483647}}
+.fk-bar a{{all:initial;color:#eceef1;font:inherit;cursor:pointer;text-decoration:none}}
 .fk-bar a:hover,.fk-bar a:focus-visible{{text-decoration:underline;outline:none}}
-.fk-bar span{{all:initial;color:#9fb3c8;font:500 12px/1.3 ui-monospace,Consolas,monospace}}
+.fk-bar span{{all:initial;color:#a4abb6;font:500 12px/1.3 ui-monospace,Consolas,monospace}}
 </style>
 </head>
 <body>
