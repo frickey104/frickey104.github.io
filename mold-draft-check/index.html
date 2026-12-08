@@ -5,12 +5,12 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>抜き勾配とアンダーカットのチェック（射出成形・STL）</title>
-<meta name="description" content="樹脂の成形部品の STL を入れると、面を固定側（青）と可動側（ピンク）に塗り分け、抜き勾配の足りない所・アンダーカットとその抜き方（スライド・傾斜ピンなど、使える型の動きから選ぶ）・パーティングライン・エジェクトピンの候補を示します。ファイルはどこにも送りません。">
+<meta name="description" content="樹脂の成形部品の STL を入れると、面を固定側（青）と可動側（ピンク）に塗り分け、抜き勾配の足りない所・アンダーカットとその抜き方（型の開く向きと型の作りを選べる・スライド・割り型・傾斜ピン・回転コア・折りたたみコア・無理抜きなど）・パーティングライン・エジェクトピンの候補を示します。現実の部品の見本 16 種つき。判定は目安で、型を発注する前に金型メーカーと確かめてください。ファイルはどこにも送りません。">
 <link rel="canonical" href="https://frickey104.github.io/mold-draft-check/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="frickey の工房">
 <meta property="og:title" content="抜き勾配とアンダーカットのチェック（射出成形・STL）">
-<meta property="og:description" content="樹脂の成形部品の STL を入れると、面を固定側（青）と可動側（ピンク）に塗り分け、抜き勾配の足りない所・アンダーカットとその抜き方（スライド・傾斜ピンなど、使える型の動きから選ぶ）・パーティングライン・エジェクトピンの候補を示します。ファイルはどこにも送りません。">
+<meta property="og:description" content="樹脂の成形部品の STL を入れると、面を固定側（青）と可動側（ピンク）に塗り分け、抜き勾配の足りない所・アンダーカットとその抜き方（型の開く向きと型の作りを選べる・スライド・割り型・傾斜ピン・回転コア・折りたたみコア・無理抜きなど）・パーティングライン・エジェクトピンの候補を示します。現実の部品の見本 16 種つき。判定は目安で、型を発注する前に金型メーカーと確かめてください。ファイルはどこにも送りません。">
 <meta property="og:url" content="https://frickey104.github.io/mold-draft-check/">
 <meta property="og:image" content="https://frickey104.github.io/img/og-mold-draft-check.jpg">
 <meta name="twitter:card" content="summary_large_image">
@@ -26,7 +26,7 @@ img{max-width:100%}
 </style>
 </head>
 <body>
-<nav class="fk-bar" aria-label="作品集"><a href="../">← frickey の工房</a><span>3D の確認ページ / 試作2版</span></nav>
+<nav class="fk-bar" aria-label="作品集"><a href="../">← frickey の工房</a><span>3D の確認ページ / 試作3版</span></nav>
 <html lang="ja">
 <head>
 <meta charset="utf-8">
@@ -35,54 +35,85 @@ img{max-width:100%}
   :root { --ink:#1f2328; --sub:#59636e; --line:#d0d7de; --bg:#ffffff; --panel:#f6f8fa; --accent:#0969da; --ok:#1a7f37; --warn:#9a6700; --bad:#cf222e; }
   * { box-sizing: border-box; }
   body { margin:0; font-family: "Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif; font-size:16px; color:var(--ink); background:var(--bg); line-height:1.7; }
-  main { max-width: 1040px; margin: 0 auto; padding: 20px 16px 48px; }
-  h1 { font-size: 1.4rem; margin: 0 0 6px; line-height:1.4; }
-  h2 { font-size: 1.15rem; margin: 30px 0 8px; border-bottom: 1px solid var(--line); padding-bottom: 4px; }
-  h3 { font-size: 1rem; margin: 18px 0 6px; }
+  main { max-width: 1320px; margin: 0 auto; padding: 16px 16px 48px; }
+  h1 { font-size: 1.35rem; margin: 0 0 4px; line-height:1.4; }
+  h2 { font-size: 1.1rem; margin: 26px 0 8px; border-bottom: 1px solid var(--line); padding-bottom: 4px; }
+  .card h2 { border:none; margin: 18px 0 8px; padding:0; display:flex; align-items:center; gap:8px; }
+  .card h2:first-child { margin-top: 0; }
+  .num { display:inline-grid; place-items:center; width:26px; height:26px; border-radius:50%; background:var(--accent); color:#fff; font-size:.9rem; flex:none; }
+  h3 { font-size: 1rem; margin: 16px 0 6px; }
   p { margin: 6px 0; }
   .lead { margin: 0 0 8px; }
+  .c-fix { color:#2f6fd6; } .c-mov { color:#c4447f; }
   .note { font-size:.875rem; color: var(--sub); }
-  .steps { display:flex; flex-wrap:wrap; gap:6px 18px; margin:8px 0 4px; padding:0; list-style:none; }
-  .steps li { background:var(--panel); border-radius:6px; padding:4px 10px; }
-  .form { display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; background: var(--panel); padding: 14px; border-radius: 8px; }
-  label, .lbl { display:block; font-size: .9rem; color: var(--sub); margin-bottom: 4px; }
+  /* 作業の場: 広い画面は左に設定と結果・右に 3D（スクロールしても 3D が見える）。狭い画面は 1 列 */
+  .work { display:grid; gap:16px; grid-template-columns: minmax(340px, 460px) 1fr; grid-template-areas: "setup stage" "result stage"; align-items:start; }
+  .setup { grid-area: setup; } .stage { grid-area: stage; position: sticky; top: 8px; } .result { grid-area: result; }
+  @media (max-width: 899px) { .work { grid-template-columns: 1fr; grid-template-areas: "setup" "stage" "result"; } .stage { position: static; } }
+  .card { background: var(--panel); border-radius: 10px; padding: 14px; min-width:0; }
+  label, .lbl { display:block; font-size: .9rem; color: var(--sub); margin: 8px 0 4px; }
   input, select, button { font-size:1rem; font-family: inherit; }
-  input[type=number], select { width:100%; padding:8px; border:1px solid var(--line); border-radius:6px; background:#fff; min-height:40px; }
+  input[type=number], select { width:100%; padding:8px; border:1px solid var(--line); border-radius:6px; background:#fff; min-height:42px; }
   input[type=range] { width:100%; min-height:32px; }
-  input[type=file] { width:100%; font-size:.95rem; }
-  input[type=checkbox] { width:18px; height:18px; }
-  button { padding:7px 12px; border:1px solid var(--line); border-radius:6px; background:#fff; cursor:pointer; color:var(--ink); min-height:38px; white-space:nowrap; }
-  button:hover { background: var(--panel); }
-  button.small { padding:4px 10px; font-size:.9rem; min-height:34px; }
-  button.primary { background:var(--accent); color:#fff; border-color:var(--accent); }
-  .row { display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; margin-top:10px; }
-  .chk { display:inline-flex; align-items:center; gap:6px; margin:0; color:var(--ink); font-size:.95rem; min-height:34px; }
-  fieldset { border:1px solid var(--line); border-radius:8px; padding:8px 12px 10px; margin:10px 0 0; background:#fff; }
-  legend { font-weight:600; padding:0 4px; }
+  input[type=checkbox] { width:18px; height:18px; flex:none; }
+  button { padding:7px 12px; border:1px solid var(--line); border-radius:6px; background:#fff; cursor:pointer; color:var(--ink); min-height:40px; }
+  button:hover { background: #eef1f4; }
+  button.small { padding:4px 10px; font-size:.9rem; min-height:36px; }
+  button:focus-visible, select:focus-visible, input:focus-visible, summary:focus-visible, .drop:focus-within { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .drop { display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; border:2px dashed #9aa6b2; border-radius:10px; background:#fff; padding:14px 10px; cursor:pointer; margin:0; color:var(--ink); }
+  .drop.over { border-color: var(--accent); background:#ddf4ff; }
+  .drop input { position:absolute; width:1px; height:1px; opacity:0; }
+  .drop-main { font-weight:700; font-size:1.05rem; color:var(--accent); }
+  .drop-sub { font-size:.85rem; color:var(--sub); }
+  #fileMsg { margin:4px 0 0; font-size:.9rem; }
+  #fileMsg:empty { display:none; }
+  .pair { display:grid; grid-template-columns: 1fr 120px; gap: 0 10px; }
+  .pair > div:nth-child(3) { grid-column: 1 / -1; }
+  details.more .pair { grid-template-columns: 1fr 1fr; }
+  .seg { display:grid; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap:4px; }
+  .seg button { display:flex; flex-direction:column; align-items:center; line-height:1.3; padding:6px 4px; }
+  .seg button small { color: var(--sub); font-size:.75rem; }
+  .seg button[aria-checked="true"] { background:#ddf4ff; border-color:var(--accent); font-weight:700; box-shadow: inset 0 0 0 1px var(--accent); }
+  .row { display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center; margin-top:10px; }
+  .chk { display:flex; align-items:center; gap:8px; margin:0; color:var(--ink); font-size:.95rem; min-height:36px; }
+  .checks { display:grid; gap:0; margin-top:6px; }
+  details.more { margin-top:10px; background:#fff; border:1px solid var(--line); border-radius:8px; padding:6px 10px; }
+  details.more > summary { color: var(--ink); font-weight:600; min-height:34px; display:flex; align-items:center; }
+  .forceBox { display:grid; grid-template-columns: 1fr 1fr; gap:0 10px; }
+  .forceBox > div:first-child { grid-column: 1 / -1; }
+  .forceBox.dim { opacity:.5; }
+  .hidden { display:none !important; }
   .custom { display:none; grid-template-columns: repeat(3, 1fr); gap:6px; margin-top:6px; }
   .custom.on { display:grid; }
-  #viewWrap { position:relative; margin-top:12px; border:1px solid var(--line); border-radius:8px; overflow:hidden; background:#fbfcfd; }
-  #view { display:block; width:100%; height:min(62vh, 560px); touch-action:none; cursor:grab; }
+  .custom label { margin:0; }
+  #viewWrap { position:relative; border:1px solid var(--line); border-radius:10px; overflow:hidden; background:#fbfcfd; }
+  #view { display:block; width:100%; height:min(68vh, 640px); touch-action:none; cursor:grab; }
   #view:focus { outline: 3px solid var(--accent); outline-offset:-3px; }
   #status { position:absolute; left:10px; top:8px; right:10px; font-size:.9rem; color:var(--sub); background:rgba(255,255,255,.88); padding:2px 8px; border-radius:6px; pointer-events:none; }
-  #hlBar { position:absolute; left:8px; right:8px; bottom:8px; background:rgba(255,255,255,.94); border:1px solid var(--line); border-radius:8px; padding:4px 8px; display:flex; flex-wrap:wrap; gap:6px; align-items:center; font-size:.9rem; }
-  #hlBar.hidden { display:none; }
-  @media (max-width: 600px) { #view { height: 52vh; } .tblwrap table { min-width: 560px; } }
+  #hlBar { position:absolute; left:8px; right:8px; bottom:8px; background:rgba(255,255,255,.95); border:1px solid var(--line); border-radius:8px; padding:4px 8px; display:flex; flex-wrap:wrap; gap:6px; align-items:center; font-size:.9rem; }
+  @media (max-width: 899px) { #view { height: 56vh; } }
+  .toolbar { display:flex; flex-wrap:wrap; gap:6px 10px; align-items:center; margin-top:8px; }
+  .toolbar .chk { min-height:36px; }
   #pickInfo { margin-top:8px; padding:8px 10px; border:1px solid var(--line); border-radius:8px; background:var(--panel); display:none; }
   #pickInfo .row { margin-top:6px; }
   #glErr { padding:14px; color:var(--bad); display:none; }
   .nogl #status { position:static; } .nogl .gl-only { display:none !important; } .nogl #glErr { display:block; }
-  .legend { display:flex; flex-wrap:wrap; gap:6px 16px; margin-top:8px; font-size:.9rem; }
-  .sw { display:inline-block; width:16px; height:16px; border-radius:3px; vertical-align:-3px; margin-right:5px; border:1.5px solid #444; }
+  .legend { display:flex; flex-wrap:wrap; gap:2px 12px; margin-top:6px; font-size:.85rem; }
+  .sw { display:inline-block; width:14px; height:14px; border-radius:3px; vertical-align:-2px; margin-right:4px; border:1.5px solid #444; }
   .sw.line { height:4px; vertical-align:3px; border:none; }
-  .verdict { margin-top: 14px; padding: 12px 14px; border-radius: 8px; font-weight: 700; }
-  .verdict ul { margin:6px 0 0; padding-left:1.2em; font-weight:400; }
-  .v-ok { background:#dafbe1; color: var(--ok); }
-  .v-mid { background:#fff8c5; color: var(--warn); }
-  .v-ng { background:#ffebe9; color: var(--bad); }
-  table { border-collapse: collapse; width: 100%; margin-top: 8px; font-size: .95rem; }
-  th, td { border:1px solid var(--line); padding:5px 8px; text-align:left; vertical-align: top; }
-  th { background: var(--panel); font-weight:600; }
+  .verdict { padding: 12px 14px; border-radius: 8px; }
+  .verdict .vh { font-weight: 700; font-size:1.05rem; }
+  .verdict ul { margin:6px 0 0; padding-left:1.2em; }
+  .v-ok { background:#dafbe1; border-left:5px solid var(--ok); }
+  .v-mid { background:#fff8c5; border-left:5px solid #d4a72c; }
+  .v-ng { background:#ffebe9; border-left:5px solid var(--bad); }
+  .v-ok .vh { color: var(--ok); } .v-mid .vh { color: var(--warn); } .v-ng .vh { color: var(--bad); }
+  .miniV { display:none; margin:6px 0 0; font-weight:700; } .miniV a { display:inline-block; padding:10px 4px; }
+  @media (max-width: 899px) { .miniV:not(.hidden) { display:block; } }
+  .verdict .vh.vcaution { color: var(--ink, #1f2328); margin-top:2px; }
+  table { border-collapse: collapse; width: 100%; margin-top: 6px; font-size: .9rem; background:#fff; }
+  th, td { border:1px solid var(--line); padding:5px 7px; text-align:left; vertical-align: top; }
+  th { background: #eef1f4; font-weight:600; }
   td.num { text-align:right; white-space:nowrap; }
   .ok { color: var(--ok); font-weight: 700; } .mid { color: var(--warn); font-weight: 700; } .ng { color: var(--bad); font-weight: 700; }
   details { margin-top: 12px; }
@@ -93,158 +124,251 @@ img{max-width:100%}
   dl.words dt { font-weight:600; }
   dl.words dd { margin:0; }
   @media (max-width: 600px) { dl.words { grid-template-columns: 1fr; } dl.words dd { margin-bottom:6px; } }
-  .hidden { display:none; }
   .tblwrap { overflow-x:auto; }
-  .quick { margin-top:10px; padding:8px 12px; border-radius:8px; background:var(--panel); }
+  /* 一覧は狭い所でも横にはみ出さないように、行をカードにする */
+  table.list, table.list tbody, table.list tr, table.list td { display:block; width:100%; }
+  table.list tr { border:1px solid var(--line); border-radius:8px; margin:6px 0; padding:6px 8px; background:#fff; }
+  table.list td { border:none; padding:1px 0; }
+  table.list td.num { text-align:left; }
+  table.list td[data-label] { font-weight:700; }
+  table.list td.go { margin-top:4px; }
+  table.list td.go:empty { display:none; }
 </style>
 </head>
 <body>
 <main>
-  <h1>抜き勾配とアンダーカットのチェック（射出成形・STL）</h1>
-  <p class="lead">樹脂の成形部品の 3D データ（STL）を入れると、面を<b>固定側（キャビティ）は青</b>・<b>可動側（コア）はピンク</b>に塗り分け、抜き勾配が足りない所・アンダーカット（スライド・傾斜ピンが要る所）・パーティングラインの候補・エジェクトピンを置けそうな所を示します。</p>
-  <ol class="steps"><li>① STL を入れる</li><li>② 抜き方向と、使える型の動きを選ぶ</li><li>③ 色と一覧を見る</li></ol>
-  <p class="note"><b>こんなときに:</b> 金型メーカーに出す前に、勾配の付け忘れやアンダーカットの見落としを自分で一度見ておきたいとき／CAD に解析の機能が無い・使い方が分からないとき。<b>入れたファイルはどこにも送りません</b>（計算はこのページの中だけで行い、外への通信を止める設定にしています）。</p>
+  <header class="top">
+    <h1>抜き勾配とアンダーカットのチェック（射出成形・STL）</h1>
+    <p class="lead">成形部品の STL を入れて、型の開く向きを選ぶと、面を<b class="c-fix">固定側（青）</b>と<b class="c-mov">可動側（ピンク）</b>に塗り分け、<b>このままで型から抜けるか</b>・抜けない所をどの型の動き（スライド・傾斜ピン・回転コアなど）で抜くか・勾配が足りない所を示します。<span class="note">入れたファイルはどこにも送りません（計算はこのページの中だけ）。</span></p>
+  </header>
 
-  <h2>1. 形状を入れる</h2>
-  <div class="form">
-    <div><label for="file">STL ファイル（バイナリ・テキストどちらも）</label><input id="file" type="file" accept=".stl,model/stl,application/sla"><p id="fileMsg" class="ng" role="alert" style="margin:4px 0 0;font-size:.9rem"></p></div>
-    <div><label for="unit">STL の単位</label><select id="unit"><option value="1">mm</option><option value="25.4">インチ</option><option value="10">cm</option></select></div>
-    <div><label for="sample">または見本を開く</label><select id="sample">
-      <option value="housing">筐体（リブ・ボス・横の窓・内側の爪・勾配なし）</option>
-      <option value="cover">ふた（勾配 1.5°）</option>
-      <option value="cover0">ふた（勾配なし）</option>
-      <option value="groove">横に溝があるブロック（スライド）</option>
-      <option value="snap">内側に爪があるふた（傾斜ピン）</option>
-      <option value="cyl">まわりに溝がある円柱（割り型）</option>
-      <option value="plate">穴のある板（突き当て）</option>
-    </select></div>
+  <div class="work">
+    <section class="card setup" aria-labelledby="h-in">
+      <h2 id="h-in"><span class="num">1</span>形を入れる</h2>
+      <label class="drop" id="drop" for="file">
+        <input id="file" type="file" accept=".stl,model/stl,application/sla">
+        <span class="drop-main">STL を選ぶ</span><span class="drop-sub">またはここにファイルを落とす（CAD の書き出しで STL を選ぶ・細かめの設定がよい）</span>
+      </label>
+      <p id="fileMsg" class="ng" role="alert"></p>
+      <div class="pair">
+        <div><label for="sample">見本の部品を開く</label><select id="sample">
+          <optgroup label="箱もの">
+            <option value="housing">筐体（リブ・ボス・横の窓・内側の爪・勾配なし）</option>
+            <option value="cover">ふた（勾配 1.5°）</option>
+            <option value="cover0">ふた（勾配なし）</option>
+            <option value="plate">穴のある板（突き当て）</option>
+          </optgroup>
+          <optgroup label="爪・スナップフィット">
+            <option value="snap">内側に爪があるふた（傾斜ピン）</option>
+            <option value="clawRib">爪の前にリブがある箱（傾斜ピンの空きが狭い）</option>
+            <option value="snapOut">外側のスナップ（爪の下に板・CAD 風の大きな三角形）</option>
+            <option value="snapHole">外側のスナップ（爪の下に抜き穴・型の動きなし）</option>
+          </optgroup>
+          <optgroup label="横穴・溝">
+            <option value="groove">横に溝があるブロック（スライド）</option>
+            <option value="angled">斜めの穴がある壁（角度付きスライド）</option>
+          </optgroup>
+          <optgroup label="丸いもの・ねじ">
+            <option value="cyl">まわりに溝がある円柱（割り型）</option>
+            <option value="cap">内側にビードのあるキャップ（無理抜き）</option>
+            <option value="threadOut">おねじの軸（割り型・回転コア）</option>
+            <option value="nut">めねじのナット（回転コア）</option>
+          </optgroup>
+          <optgroup label="曲面">
+            <option value="shell">曲面の筐体（だ円の殻）</option>
+            <option value="shellDeep">赤道より下まで続く殻（折りたたみコア）</option>
+          </optgroup>
+        </select></div>
+        <div><label for="unit">STL の単位</label><select id="unit"><option value="1">mm</option><option value="25.4">インチ</option><option value="10">cm</option></select></div>
+      </div>
+      <div id="quick" class="hidden"></div>
+
+      <h2 id="h-dir"><span class="num">2</span>型の開く向きと、使える型の動き</h2>
+      <div class="lbl" id="axLbl">型が開く向き（部品の向き: X が右・Y が奥・Z が上）</div>
+      <div class="seg" role="radiogroup" aria-labelledby="axLbl" id="axSeg">
+        <button type="button" role="radio" data-ax="Z" aria-checked="true">上下に開く<small>Z</small></button>
+        <button type="button" role="radio" data-ax="Y" aria-checked="false">前後に開く<small>Y</small></button>
+        <button type="button" role="radio" data-ax="X" aria-checked="false">左右に開く<small>X</small></button>
+        <button type="button" role="radio" data-ax="C" aria-checked="false">そのほか<small>数値・面</small></button>
+      </div>
+      <div class="lbl" id="sgLbl">固定側（青・ふつうは外観面）がある側</div>
+      <div class="seg" role="radiogroup" aria-labelledby="sgLbl" id="sgSeg">
+        <button type="button" role="radio" data-sg="+" aria-checked="true">上</button>
+        <button type="button" role="radio" data-sg="-" aria-checked="false">下</button>
+      </div>
+      <select id="dir" class="hidden" aria-hidden="true" tabindex="-1">
+        <option value="+Z">+Z</option><option value="-Z">−Z</option><option value="+Y">+Y</option><option value="-Y">−Y</option><option value="+X">+X</option><option value="-X">−X</option><option value="custom">数値</option>
+      </select>
+      <div class="custom" id="customBox">
+        <p class="note" style="grid-column:1/-1;margin:0">固定側がある向きを X・Y・Z の数で入れる（部品が傾いて書き出されているとき）。3D の面をクリックして「この面に直角な向きにする」でも決められます。</p>
+        <label>X<input id="cx" type="number" step="0.01" value="0"></label><label>Y<input id="cy" type="number" step="0.01" value="0"></label><label>Z<input id="cz" type="number" step="0.01" value="1"></label>
+      </div>
+      <div class="row"><button id="cmp" type="button" class="small">おすすめの向きを探す（3つの軸で比べる）</button></div>
+      <div id="cmpOut"></div>
+
+      <label for="preset" style="margin-top:12px">型の作り（アンダーカットを抜くのに使ってよい動き）</label>
+      <select id="preset">
+        <option value="std">ふつうの型（横のスライド 4 方向・傾斜ピン）</option>
+        <option value="none">固定側と可動側の 2 枚だけ（スライドなし・いちばん安い）</option>
+        <option value="lr">左右のスライドだけ</option>
+        <option value="fb">前後のスライドだけ</option>
+        <option value="ud">上下のスライドだけ</option>
+        <option value="all">なんでも使う（斜め・角度付きスライド・回転コア・折りたたみコア）</option>
+        <option value="low">少ない数の生産（置き駒・無理抜きも使う）</option>
+        <option value="custom">自分で選ぶ</option>
+      </select>
+      <details class="more" id="moveBox">
+        <summary>型の動きを1つずつ選ぶ</summary>
+        <div class="row" id="slideBox"><span class="lbl" style="margin:0;width:100%">横に動くスライドの向き:</span></div>
+        <div class="checks">
+          <label class="chk"><input type="checkbox" id="alDiag">斜めの向きのスライド（45° やほかの角度）</label>
+          <label class="chk"><input type="checkbox" id="alTilt">角度付きスライド（型の合わせ面から傾いて動く）</label>
+          <label class="chk"><input type="checkbox" id="alLifter" checked>傾斜ピン（可動側の内側の爪など）</label>
+          <label class="chk"><input type="checkbox" id="alUnscrew">回転コア（ねじ抜き・ねじだけ）</label>
+          <label class="chk"><input type="checkbox" id="alCollapse">折りたたみコア（内側を一周する溝・ねじ）</label>
+          <label class="chk"><input type="checkbox" id="alPick">置き駒（手で外す入れ子・少ない数の生産向け）</label>
+          <label class="chk"><input type="checkbox" id="alForce">無理抜き（変形させて抜く）</label>
+        </div>
+        <div class="forceBox" id="forceBox">
+          <div><label for="resin">丸い引っかかりの樹脂（率の目安）</label><select id="resin">
+            <option value="pom">アセタール（POM）直径の 5% まで</option><option value="pa">ナイロン（PA）6% まで</option><option value="gf">ガラス強化の樹脂 1% まで</option><option value="own">自分で入れる</option>
+          </select></div>
+          <div><label for="forcePct">丸い形で許す率（%）</label><input id="forcePct" type="number" min="0" max="20" step="0.5" value="5"></div>
+          <div><label for="forceDepth">爪など丸くない形で許す深さ（mm）</label><input id="forceDepth" type="number" min="0" max="5" step="0.05" value="0"></div>
+        </div>
+        <p class="note">率は（大きい径 − 小さい径）÷ 小さい径（DuPont の設計資料・面取りした丸い形の目安）。角のある形は丸い形より抜けにくい。爪の深さに出典の目安は無いので、樹脂メーカーの資料で決めてください。ガラス強化を選ぶと爪の無理抜きは出しません。面取りより段のほうが深い角の立った段は、丸くても無理抜きにしません。折りたたみコアは、真円に近く、率が 5% を超えない引っかかりにだけ使います（DME の DT シリーズの案内「片側 5〜7%」の下の端。「片側」が何に対する % かは資料に書かれていないので、ここでは厳しめに率で比べます。DME のほかの型はもっと縮むものもあります）。ガラス強化（または率 1% 以下を自分で入れたとき）は爪の無理抜きも出しません。</p>
+      </details>
+      <details class="more">
+        <summary>勾配・シボ・エジェクトピン・型割りの細かい設定</summary>
+        <div class="pair">
+          <div><label for="thr">必要な抜き勾配（°・片側）</label><input id="thr" type="number" min="0" max="30" step="0.1" value="1.0"></div>
+          <div><label for="tex">シボの深さ（mm・固定側だけ・無ければ 0）</label><input id="tex" type="number" min="0" max="1" step="0.005" value="0"></div>
+          <div><label for="pin">エジェクトピンの径（mm）</label><input id="pin" type="number" min="0.5" max="30" step="0.5" value="3"></div>
+        </div>
+        <label for="pl" style="margin-top:10px">垂直な面の分け目の高さ: <b id="plVal">—</b></label>
+        <input id="pl" type="range" min="0" max="1000" value="0">
+        <p class="note">どちらの型からも抜ける垂直な面を、この高さより固定側寄りは固定側・それ以外は可動側に入れます。面ごとに決めたいときは、3D の面をクリックしてください。</p>
+        <div class="row"><button type="button" class="small" id="resetForce">面ごとの指定をすべて消す</button></div>
+      </details>
+      <p class="note" id="thrNote"></p>
+    </section>
+
+    <section class="stage" aria-label="3D の表示">
+      <div id="viewWrap">
+        <canvas id="view" tabindex="0" role="img" aria-label="部品の 3D 表示。矢印キーで回す、＋と−で寄る"></canvas>
+        <div id="status" role="status" aria-live="polite">読み込み中…</div>
+        <div id="glErr">この端末では 3D を表示できませんでした。判定の表は出ます。</div>
+        <div id="hlBar" class="hidden"><span id="hlTxt"></span> <button type="button" class="small" id="hlBack">一覧に戻る</button> <button type="button" class="small" id="hlClear">強調を消す</button></div>
+      </div>
+      <p id="miniV" class="miniV hidden"><span id="miniVTxt"></span> <a href="#verdict">結果を見る ↓</a></p>
+      <div class="toolbar gl-only">
+        <button type="button" class="small" data-view="iso">斜め</button>
+        <button type="button" class="small" data-view="top">上から</button>
+        <button type="button" class="small" data-view="front">前から</button>
+        <button type="button" class="small" data-view="bottom">下から</button>
+        <button type="button" class="small" id="clearHl">強調を消す</button>
+        <label class="chk"><input type="checkbox" id="showIssues" checked>問題</label>
+        <label class="chk"><input type="checkbox" id="showPL" checked>PL</label>
+        <label class="chk"><input type="checkbox" id="showPins" checked>ピン</label>
+      </div>
+      <div class="legend gl-only">
+        <span><i class="sw" style="background:#4a87e8"></i>固定側</span>
+        <span><i class="sw" style="background:#f3a3c6"></i>可動側</span>
+        <span><i class="sw" style="background:#8c61d1"></i>スライド</span>
+        <span><i class="sw" style="background:#26a39a"></i>傾斜ピン・回転コアなど</span>
+        <span><i class="sw" style="background:#f6d03f"></i>勾配不足</span>
+        <span><i class="sw" style="background:#fa9e34"></i>勾配 0</span>
+        <span><i class="sw" style="background:#9e001e"></i>抜けない</span>
+        <span><i class="sw line" style="background:#16233f"></i>PL</span>
+        <span><i class="sw line" style="background:#a855f7"></i>突き当て</span>
+        <span><i class="sw line" style="background:#d91a8c"></i>大事な面</span>
+        <span><i class="sw" style="background:#fff;border-color:#0f9d48;border-radius:50%"></i>ピンの候補</span>
+      </div>
+      <p class="note gl-only">ドラッグで回す・ホイールかピンチで寄る・右ドラッグか Shift＋ドラッグで動かす。<b>面をクリック</b>すると勾配と型の側が出て、型の側を変えたり大事な面にしたりできます。青い矢印は固定側がある向き。</p>
+      <div id="pickInfo" aria-live="polite"></div>
+    </section>
+
+    <section class="card result" aria-labelledby="h-res">
+      <h2 id="h-res"><span class="num">3</span>結果</h2>
+      <div id="verdict" class="verdict hidden" tabindex="-1"></div>
+      <p class="note">見落としに気づくための目安で、正しさは保証しません。最終の判断は金型メーカー・成形メーカーと確かめてください。</p>
+      <div id="results"></div>
+    </section>
   </div>
-  <p class="note">画面の上にファイルを落としても開けます。STL は CAD の書き出し（エクスポート）で形式に STL を選ぶと作れます。細かめの設定のほうが曲面の勾配が正しく出ます。</p>
-  <div id="quick" class="quick hidden" aria-live="polite"></div>
 
-  <h2>2. 型の条件</h2>
-  <div class="form">
-    <div><label for="dir">抜き方向（部品から見て、固定側がある向き）</label><select id="dir">
-      <option value="+Z">+Z（上下に開く・固定側が上）</option><option value="-Z">−Z（上下に開く・固定側が下）</option>
-      <option value="+Y">+Y（前後に開く・固定側が奥）</option><option value="-Y">−Y（前後に開く・固定側が手前）</option>
-      <option value="+X">+X（左右に開く・固定側が右）</option><option value="-X">−X（左右に開く・固定側が左）</option>
-      <option value="custom">数値で決める（部品が傾いているとき）</option>
-    </select>
-      <div class="custom" id="customBox"><input id="cx" type="number" step="0.01" value="0" aria-label="抜き方向の X"><input id="cy" type="number" step="0.01" value="0" aria-label="抜き方向の Y"><input id="cz" type="number" step="0.01" value="1" aria-label="抜き方向の Z"></div>
-    </div>
-    <div><label for="thr">必要な抜き勾配（°・片側）</label><input id="thr" type="number" min="0" max="30" step="0.1" value="1.0"></div>
-    <div><label for="tex">シボ（模様）の深さ（mm・固定側の面だけに足す・無ければ 0）</label><input id="tex" type="number" min="0" max="1" step="0.005" value="0"></div>
-    <div><label for="pin">エジェクトピンの径（mm）</label><input id="pin" type="number" min="0.5" max="30" step="0.5" value="3"></div>
-  </div>
-  <p class="note" id="thrNote"></p>
-
-  <fieldset>
-    <legend>使える型の動き（アンダーカットをどう抜くか）</legend>
-    <div class="row" id="slideBox" style="margin-top:0"><span class="lbl" style="margin:0">スライド（横抜き）の向き:</span></div>
-    <div class="row">
-      <label class="chk"><input type="checkbox" id="alDiag">斜め 45° のスライドも使う</label>
-      <label class="chk"><input type="checkbox" id="alLifter" checked>傾斜ピン（ルーズコア・可動側の内側だけ）</label>
-      <label class="chk"><input type="checkbox" id="alPick">置き駒（手で外す入れ子・少ない数の生産向け）</label>
-    </div>
-    <div class="row">
-      <label class="chk"><input type="checkbox" id="alForce">無理抜き（変形させて抜く）を、深さ</label>
-      <input id="forceDepth" type="number" min="0" max="5" step="0.05" value="0.3" style="width:90px" aria-label="無理抜きで許す深さ（mm）"><span>mm まで許す</span>
-    </div>
-    <p class="note">チェックを外した動きは使わずに判定します（例: 左右のスライドしか付けられない型なら ±X だけ残す）。無理抜きの深さは樹脂と形で大きく変わります（DuPont の資料では、引っかかりの段差が直径の 5% まで〈POM〉・1〜2%〈ガラス強化〉が目安）。</p>
-  </fieldset>
-
-  <fieldset>
-    <legend>型割り（パーティング）</legend>
-    <label for="pl">垂直な面の分け目の高さ（どちらの型からも抜ける垂直な面を、この高さより固定側寄りは固定側・それ以外は可動側に入れる）: <b id="plVal">—</b></label>
-    <input id="pl" type="range" min="0" max="1000" value="0">
-    <p class="note">面ごとに決めたいとき（外観面や、寸法が大事な面を片側にまとめたいとき）は、3D の面をクリックして「固定側にする／可動側にする」「大事な面にする」を押してください。大事な面が両方の型やスライドにまたがると、判定で知らせます。</p>
-    <div class="row"><button type="button" class="small" id="resetForce">面ごとの指定をすべて消す</button></div>
-  </fieldset>
-
-  <div class="row">
-    <button id="cmp" type="button">X・Y・Z の3つの向きで比べる</button>
-    <span class="note">アンダーカットが少なく、部品が可動側に残りやすい向きを探します（大きいデータは数十秒かかります）。</span>
-  </div>
-  <div id="cmpOut"></div>
-
-  <h2>3. 色で見る</h2>
-  <div class="row gl-only">
-    <label class="chk"><input type="checkbox" id="showIssues" checked>問題を重ねる</label>
-    <label class="chk"><input type="checkbox" id="showPL" checked>パーティングライン</label>
-    <label class="chk"><input type="checkbox" id="showPins" checked>エジェクトピン</label>
-    <button type="button" class="small" data-view="iso">斜め</button>
-    <button type="button" class="small" data-view="top">上から</button>
-    <button type="button" class="small" data-view="front">前から</button>
-    <button type="button" class="small" data-view="bottom">下から</button>
-    <button type="button" class="small" id="clearHl">強調を消す</button>
-  </div>
-  <div id="viewWrap">
-    <canvas id="view" tabindex="0" role="img" aria-label="部品の 3D 表示。矢印キーで回す、＋と−で寄る"></canvas>
-    <div id="status" role="status" aria-live="polite">読み込み中…</div>
-    <div id="glErr">この端末では 3D を表示できませんでした。判定の表は下に出ます。</div>
-    <div id="hlBar" class="hidden"><span id="hlTxt"></span> <button type="button" class="small" id="hlBack">一覧に戻る</button> <button type="button" class="small" id="hlClear">強調を消す</button></div>
-  </div>
-  <div class="legend gl-only">
-    <span><i class="sw" style="background:#4a87e8"></i>固定側（キャビティ）</span>
-    <span><i class="sw" style="background:#f3a3c6"></i>可動側（コア）</span>
-    <span><i class="sw" style="background:#8c61d1"></i>スライドで作る面</span>
-    <span><i class="sw" style="background:#26a39a"></i>傾斜ピン・置き駒・無理抜き</span>
-    <span><i class="sw" style="background:#f6d03f"></i>勾配が足りない</span>
-    <span><i class="sw" style="background:#fa9e34"></i>勾配 0（垂直）</span>
-    <span><i class="sw" style="background:#9e001e"></i>抜けない（アンダーカット）</span>
-    <span><i class="sw line" style="background:#16233f"></i>パーティングライン</span>
-    <span><i class="sw line" style="background:#a855f7"></i>穴・窓のふち（突き当て）</span>
-    <span><i class="sw line" style="background:#d91a8c"></i>大事な面のふち</span>
-    <span><i class="sw" style="background:#fff;border-color:#0f9d48;border-radius:50%"></i>エジェクトピンの候補</span>
-  </div>
-  <p class="note gl-only">ドラッグで回す・ホイールかピンチで寄る・右ドラッグか Shift＋ドラッグ（2本指）で動かす。3D を選んで矢印キーで回す・＋−で寄る。<b>面をクリックすると</b>、その面の勾配と型の側が出て、型の側を変えたり、大事な面にしたりできます。青い矢印は固定側がある向きです。</p>
-  <div id="pickInfo" aria-live="polite"></div>
-
-  <h2>4. 判定</h2>
-  <p class="note">見落としに気づくための目安で、正しさは保証しません。最終の判断は金型メーカー・成形メーカーと確かめてください。</p>
-  <div id="verdict" class="verdict hidden"></div>
-  <div id="results"></div>
+  <h2>部品の種類ごとの判定（見本で確かめた結果）</h2>
+  <p class="note">上の「見本の部品を開く」で同じ形を開けます。どれもページの自己試験で毎回確かめています。ただし見本も試験も作り手が作ったもので、右の列は作り手の見立てです（金型の専門家はまだ確かめていません）。</p>
+  <div class="tblwrap"><table>
+    <tr><th>部品の種類</th><th>この道具の判定</th><th>現場のやり方と合うか（作り手の見立て・金型の専門家は未確認）</th></tr>
+    <tr><td>箱もの（リブ・ボス・勾配なし）</td><td>リブ・ボス・壁を勾配 0 として出す。部品は可動側に残る</td><td>合う。リブは 0.5° など小さめの勾配にすることもあるので、必要な勾配を下げて見る</td></tr>
+    <tr><td>横の窓・横の溝</td><td>その向きのスライド。ストロークは突き出しで当たらない所まで</td><td>合う</td></tr>
+    <tr><td>内側の爪（スナップ）</td><td>傾斜ピン。横に動く量・突き出し量の目安・横の空き（リブに当たらないか）を出す</td><td>合う。空きが深さより狭ければ「抜けない」</td></tr>
+    <tr><td>外側のスナップ（爪の下に板）</td><td>外向きのスライド。板の端まで下がる長いストローク</td><td>合う。爪の下に抜き穴をあければ型の動きなしで抜ける（見本あり）。抜き穴の壁は型どうしが擦れ合う突き当てなので、3° 以上で見る</td></tr>
+    <tr><td>斜めの穴</td><td>横の 8 方向では抜けず、穴の向き（水平から 30°）を見つけて角度付きスライド</td><td>合う。角度付きスライドは型が込み入る</td></tr>
+    <tr><td>円柱のまわりの溝</td><td>左右割り（2つ割りのスライド）。外向きなので無理抜きにはしない</td><td>合う。開く向きを横（円柱の軸に直角）にすれば 2 枚の型で抜ける手も、現場でよく使う</td></tr>
+    <tr><td>おねじ（軸が開く向き）</td><td>割り型か回転コア。割り型の文に「2つ割りにして合わせ目のねじ山を平らにすれば 2 方向で足りる・ねじの軸を寝かせれば型の動き無し」を添える</td><td>条件つき。この道具は全部の山を覆う 4 方向を出すが、型代が大きい。現場の主流は 2つ割り（合わせ目のねじ山を平らに）か、ねじの軸を寝かせる形</td></tr>
+    <tr><td>めねじ（ナット）</td><td>傾斜ピンにはせず、回転コア・折りたたみコアの候補を言う。V 形のねじは無理抜きにしない（丸ねじに直せば候補と言う）</td><td>合う</td></tr>
+    <tr><td>キャップの内側のビード</td><td>一周する内側の引っかかり・段差と率（直径の %）を出す。真円に近く、周りが可動側で、樹脂の目安未満なら無理抜き</td><td>合う（DuPont の目安: アセタール 5%・ナイロン 6〜10%・ガラス強化 1〜2%）</td></tr>
+    <tr><td>曲面の筐体（だ円の殻）</td><td>アンダーカット 0・下のふちの立った所の勾配を出す</td><td>条件つき。赤道で終わる殻の下のふちは実形では 0° だが、STL の帯の向きで約 2.4° と出て、必要 1° では知らせない（曲面の端は帯 1 段の半分ほど甘く見積もる）</td></tr>
+    <tr><td>赤道より下まで続く殻</td><td>内側を一周するアンダーカット（段差 2 mm・径の 6.6%）。だ円で真円ではないので、丸い形の目安（無理抜き・折りたたみコア）は使わず「抜けない」</td><td>合う（ふつうは形を見直す）</td></tr>
+    <tr><td>内側の角の立った段（面取りが小さい）</td><td>段と面取りを合わせて段差を測る。丸くても無理抜きにはしない</td><td>合う（角の立った段は無理抜きで割れやすい）</td></tr>
+    <tr><td>穴のある板</td><td>穴のふちを突き当て（シャットオフ）として出す。平らな面どうしが当たる突き当てなので勾配は要らない</td><td>合う。開く向きに沿って型どうしが擦れ合う突き当て（爪の下の抜き穴の壁など）は 3° 以上で見る</td></tr>
+    <tr><td>CAD の STL（大きな三角形）</td><td>長い辺を割ってから調べるので、面の一部だけ隠れる所も分かる</td><td>合う（三角形が 12 万枚を超える大きな STL は割らない）</td></tr>
+  </table></div>
 
   <h2>ことば</h2>
   <dl class="words">
     <dt>固定側（キャビティ）</dt><dd>成形機に固定された側の型。外観面を作ることが多い。</dd>
     <dt>可動側（コア）</dt><dd>型を開くときに動く側。エジェクトピンで部品を押し出すので、部品はこちらに残るように作るのが基本。</dd>
-    <dt>抜き方向</dt><dd>型が開いて部品から離れる向き。ここでは「部品から見て固定側がある向き」で選びます。</dd>
-    <dt>抜き勾配</dt><dd>型から抜けやすくするために壁に付ける傾き。抜き方向に平行な壁（0°）は抜けにくい。</dd>
-    <dt>アンダーカット</dt><dd>型を開く向きにまっすぐ抜けない引っかかり（横穴・爪・溝など）。</dd>
-    <dt>スライド（横抜き）</dt><dd>型が開くのに合わせて横に動き、外側のアンダーカットを抜く部品。</dd>
-    <dt>傾斜ピン（ルーズコア）</dt><dd>突き出しの動きで斜めに動き、内側のアンダーカットを抜く部品。可動側に付ける。</dd>
+    <dt>型の開く向き（抜き方向）</dt><dd>型が開いて部品から離れる向き。上下・前後・左右の 3 つの軸と、固定側がどちら側かで決めます（部品の向き: X が右・Y が奥・Z が上）。</dd>
+    <dt>抜き勾配</dt><dd>型から抜けやすくするために壁に付ける傾き。開く向きに平行な壁（0°）は抜けにくい。</dd>
+    <dt>アンダーカット</dt><dd>型を開く向きにまっすぐ抜けない引っかかり（横穴・爪・溝・ねじなど）。</dd>
+    <dt>スライド（横抜き）</dt><dd>型が開くのに合わせて横に動き、外側のアンダーカットを抜く部品。開く向きが上下なら、左右・前後に動きます。</dd>
+    <dt>角度付きスライド</dt><dd>型の合わせ面から傾いた向きに動くスライド。斜めの穴などに使う。機構が込み入る。</dd>
+    <dt>割り型（左右割り・前後割り）</dt><dd>部品の外側を、向かい合う 2 つ以上のスライドで挟んで作る型。合わせ目に線が残る。</dd>
+    <dt>傾斜ピン（傾斜コア・ルーズコア）</dt><dd>突き出しの動きで斜めに動き、内側のアンダーカットを抜く部品。可動側に付ける。横に動く量＝突き出し量 × tan（角度）。</dd>
+    <dt>回転コア（ねじ抜き）</dt><dd>型の中でコアを回して、ねじを外す仕組み。ねじにだけ使える。</dd>
+    <dt>折りたたみコア</dt><dd>内側へ縮んで、内側を一周する溝やねじから外れるコア。大きさに合う市販品を使う。</dd>
     <dt>置き駒</dt><dd>部品と一緒に取り出し、手で外す入れ子。型は安いが手間がかかる。</dd>
-    <dt>無理抜き</dt><dd>浅いアンダーカットを、樹脂のたわみで無理に抜くこと。</dd>
+    <dt>無理抜き</dt><dd>浅いアンダーカットを、樹脂のたわみで無理に抜くこと。可動側のコアから部品を押し広げて抜く、内向きの真円に近い形（丸ねじを含む・V 形のねじは除く）で、率（直径の %）が樹脂ごとの目安より小さいときだけ。</dd>
     <dt>パーティングライン（PL）</dt><dd>固定側と可動側の合わせ目。部品にうっすら線（バリ）が残る。</dd>
-    <dt>突き当て（シャットオフ）</dt><dd>穴や窓のところで、固定側と可動側が直接当たる面。</dd>
+    <dt>突き当て（シャットオフ）</dt><dd>穴や窓のところで、固定側と可動側が直接当たる面。平らに当たる所は勾配が要らないが、開く向きに沿って擦れ合う所は 3° 以上が目安（Protolabs）。</dd>
     <dt>エジェクトピン</dt><dd>可動側から部品を押し出すピン。平らな所に当て、跡が残る。</dd>
     <dt>シボ</dt><dd>表面の模様。深いほど大きな勾配が要る。</dd>
   </dl>
 
   <h2>判定のしかた（前提と初期値）</h2>
   <ul class="tight">
-    <li><b>抜き勾配</b>: 面の向き（法線）と抜き方向から、壁が抜き方向から何度傾いているかを三角形ごとに出します。初期値 1.0°（Protolabs「どの垂直な面にも 0.5° を強く勧める・たいていは 1〜2° でうまくいく」）。±0.1° 以内は「勾配 0（垂直）」。リブ・ボスは小さい勾配で設計することもあるので、必要なら値を下げて見てください。</li>
-    <li><b>シボ</b>: 深さ 0.025 mm ごとに 1° を足します（DuPont の設計ガイド）。シボは外観面に付けることが多いので、固定側の面だけに足します。Fictiv は 1.5° としていて、厳しめに見るなら必要な勾配を上げてください。</li>
-    <li><b>固定側／可動側</b>: 抜き方向を向く面は固定側、反対を向く面は可動側。ただし、その向きに光線を飛ばして部品の別の所に当たる（被さっている）面は、その型では抜けません。両方の向きで抜けない面をアンダーカットとします（SOLIDWORKS のアンダーカット解析の「上下どちらからも見えない面」を参考にした考え方）。1つの三角形につき4点で調べます。</li>
-    <li><b>アンダーカットの抜き方</b>: まとまりごとに、抜き方向に直角な 8 方向（45° おき）へ抜けるかを同じ光線で調べ、「使える型の動き」の中から選びます。1方向で抜ければスライド（いちばんストロークの短い向き）、方向が分かれれば割り型（複数のスライド）、横に抜けなければ傾斜ピン（周りが可動側のときだけ）・置き駒の順。ほぼ垂直な壁だけのまとまりは「逆勾配」として出します。ストロークの目安は、アンダーカットの奥から部品の外の端までの長さで、実際は数 mm の余裕を足します。</li>
+    <li><b>下ごしらえ</b>: 面の向きが一部だけ裏返っているデータは、となりに合わせてそろえます。閉じた形は、長い辺（部品の対角の 1/50 より長いもの）を割ってから調べます（割っても閉じたまま。三角形が 12 万枚に届いたら止める）。CAD の STL の大きな三角形の一部だけが隠れる所を見落とさないためです。単位は mm として計算します。</li>
+    <li><b>抜き勾配</b>: 面の向き（法線）と開く向きから、壁が何度傾いているかを三角形ごとに出します。初期値 1.0°（Protolabs「どの垂直な面にも 0.5° を強く勧める・たいていは 1〜2° でうまくいく」）。±0.1° 以内は「勾配 0（垂直）」。</li>
+    <li><b>シボ</b>: 深さ 0.025 mm ごとに 1° を足します（DuPont の設計ガイド）。シボは外観面に付けることが多いので、固定側の面だけに足します。シボ屋（Mold-Tech）は 1.5〜2° としていて、厳しめに見るなら必要な勾配を上げてください。</li>
+    <li><b>固定側／可動側</b>: 固定側を向く面は固定側、反対を向く面は可動側。ただし、その向きに光線を飛ばして部品の別の所に当たる（被さっている）面は、その型では抜けません。両方の向きで抜けない面をアンダーカットとします（SOLIDWORKS のアンダーカット解析の「上下どちらからも見えない面」を参考にした考え方）。1つの三角形につき4点で調べます。</li>
+    <li><b>アンダーカットの抜き方</b>: まとまりごとに、次の順に「使える型の動き」の中から選びます。① 無理抜き（許したときだけ。丸い引っかかりは率、爪は深さで比べる）② 横に動くスライド（開く向きに直角な 8 方向で抜けるか。いちばんストロークの短い向き）③ 斜め・角度付きのスライド（まとまりの面の向きの平均と、どの面にも直角な向き＝穴の通る向き、を候補にして、全部の面が抜けるかを光線で調べる）④ 割り型（向きの違う複数のスライドで覆えるか）⑤ 回転コア（軸のまわりを一周し、回しながら進むと面がずれない＝ねじのとき）⑥ 折りたたみコア（内側を一周するとき）⑦ 傾斜ピン（横に抜けない内側で、周りが可動側・横に逃げる空きが深さより広いとき）⑧ 置き駒。ほぼ垂直な壁だけのまとまりは「逆勾配」として出します。</li>
+    <li><b>ストローク</b>: 型の部品は面の外側から動く向きの奥まで続く塊とみて、その塊を下げていき、部品を突き出したとき（部品が固定側の向きに動く）に当たらなくなるまでの長さです。実際は数 mm の余裕を足します（MONOist「金型設計の基本」: 移動量＝アンダーカット量＋余裕）。</li>
+    <li><b>傾斜ピン</b>: 横に動く量は引っかかりの深さ＋余裕。突き出し量の目安は、角度 15°（好ましい 15〜20°・最大 25° の目安）で 横の移動 ÷ tan15°。横の空き（爪の向きに、部品の別の所までの距離）が深さより狭ければ使えません。深さ＋3 mm より狭ければ「窮屈」と出します（3 mm は傾斜ピンの太さの仮の目安で、出典はありません）。</li>
+    <li><b>丸い引っかかり・ねじ</b>: まとまりの面の向きが開く向きの軸のまわりを一周していれば「一周する」とみます。率は（大きい半径 − 小さい半径）÷ 小さい半径（DuPont の Undercuts の式・径の比と同じ）。ねじは、軸のまわりに回しながら進む動きで面がずれないかを最小二乗で確かめ、進み（リード）を出します。</li>
     <li><b>パーティングライン</b>: 固定側の面と可動側の面の境目の辺をつないだものです。いちばん外側の輪をパーティングライン、穴や窓の内側の輪を突き当て（シャットオフ）として分けます。実際の PL は外観・バリ・型の作りやすさで決めるので、候補として見てください。</li>
-    <li><b>部品が可動側に残るか</b>: 内側の壁（樹脂が縮んで抱きつく壁）のうち、可動側にある割合を出します（Protolabs「部品は突き出しのある可動側に残るようにする・外側は固定側、内側は可動側」）。半分より少なければ知らせます。</li>
-    <li><b>エジェクトピン</b>: 可動側の面のうち、抜き方向にほぼ直角（2° 以内）で平らな所に、ピンの半径＋0.5 mm の円が入るかで選びます（Protolabs「ピンは可動側の、ピンの向きに直角な平らな面に、外観でない側に置く」）。1つの平らな所に 3 本まで・全体で 40 本まで。</li>
-    <li>面の向きが一部だけ裏返っているデータは、となりの三角形に合わせて向きをそろえてから計算します（そろえた数を表に出します）。単位は mm として計算します。</li>
+    <li><b>部品が可動側に残るか</b>: 内側の壁（壁の面の向きを横に向けた光線が部品に当たる壁＝樹脂が縮んで抱きつく壁）のうち、可動側にある割合を出します（Protolabs「部品は突き出しのある可動側に残るようにする」）。半分より少なければ知らせます。</li>
+    <li><b>エジェクトピン</b>: 可動側の面のうち、開く向きにほぼ直角（2° 以内）で平らな所に、ピンの半径＋0.5 mm の円が入るかで選びます（Protolabs）。1つの平らな所に 3 本まで・全体で 40 本まで。</li>
   </ul>
 
   <h2>できないこと・誤ること</h2>
   <ul class="tight">
-    <li>見るのは形の向きと被さりだけです。肉厚・ヒケ・ウェルド・流れ・冷却・ゲートの位置・突き出しの力のつり合いは見ません。</li>
-    <li>STL は曲面を三角形で近似するので、荒い STL では曲面の勾配が段々に出ます。CAD の STL は平らな面を大きな三角形にするので、一部だけ被さっていても全体を赤にしたり、隅の小さな被さりを見落としたりします。</li>
-    <li>閉じていないメッシュ（穴あき）・重なった複数の部品は誤ります（表に「閉じているか」を出します）。</li>
-    <li>抜き方向は ±X・±Y・±Z と数値で決めた向きだけ。部品が軸から傾いて書き出されているときは「数値で決める」か、面をクリックして「この面に直角な向きを抜き方向にする」を使ってください。</li>
-    <li>スライドは抜き方向に直角な面の中の 45° おきの 8 方向だけを調べます。それ以外の角度・抜き方向に対して傾いたスライド・回転するコア・スライドで作る面の勾配・無理抜きできるか（樹脂の伸び）・傾斜ピンの角度とストロークは判定しません。</li>
-    <li>外観面がどこかは STL からは分からないので、ピンの候補が外観面に出ることがあります。リブ・ボスの根元のような「置くべき所」も選んでいません。</li>
+    <li>見るのは形の向きと被さりだけです。肉厚・ヒケ・ウェルド・流れ・冷却・ゲートの位置・反り・突き出しの力は見ません（リブの厚さは壁の 40〜67% が目安）。</li>
+    <li>擦れ合う突き当ては、突き当ての継ぎ目の両側が立った面（傾き 15° 未満）の所だけを 3° で見ます。継ぎ目から離れた所の同じ壁や、型の鋼どうしだけが当たる所（部品の面に出ない所）は見ていません。</li>
+    <li>曲面の端が垂直に近づく所（赤道で終わる殻の下のふちなど）は、STL の帯 1 段の半分ほど勾配を大きく見積もります。端は 0° に近い可能性があります。</li>
+    <li>シボは固定側の面にだけ足します。スライドで作る面のシボ（スライドの動く向きに対する勾配）は見ていません。</li>
+    <li>無理抜きの率は、DuPont の 1 冊の資料の目安（面取りした丸い形）だけで、内向き・真円に近い（角度ごとの外側の半径の比 1.1 以下）・周りが可動側・ねじでないものにだけ使います。丸ねじかどうかは見分けられないので、ねじは無理抜きにしません。外向きの引っかかりは無理抜きにしません（薄い筒が内へたわめる形でもそう出ます）。爪など丸くない形の深さ（mm）に出典の目安は無く、入れた値で比べるだけです。樹脂・肉厚・型の温度で変わります。</li>
+    <li>形を詳しく見る（丸い形・ねじ・斜めの向き・引っかかりの深さ・傾斜ピンの空き）のは、アンダーカットの面積の大きい 40 か所までです。41 か所目からは、横の 8 方向のスライド・割り型・置き駒だけで判定します。</li>
+    <li>傾斜ピンの空きは、引っかかりの向きに部品の別の所までの距離だけを見ます。傾斜ピンの太さ・突き出し量が部品の高さで足りるか・ストロークの余裕は見ていません。肉厚・ひけも見ていません。</li>
+    <li>傾斜ピンの太さ・角度、スライドの機構（アンギュラピンの角度など）・型の大きさや費用は見ません。斜め・角度付きのスライドは、形から作った向きの候補だけを調べるので、ほかの向きで抜ける形を見落とすことがあります。</li>
+    <li>ねじは、軸が開く向きと同じものだけを見分けます。横向きのねじ・途中で切れたねじ・ねじ山の小さなものは、ねじと分からないことがあります。</li>
+    <li>STL は曲面を三角形で近似するので、荒い STL では曲面の勾配が段々に出ます。12 万枚を超える STL は割らないので、大きな三角形の一部だけ隠れる所を見落とすことがあります。</li>
+    <li>閉じていないメッシュ（穴あき）・重なった複数の部品は誤ります（「形と面積の内訳」に「閉じているか」を出します）。</li>
+    <li>外観面がどこかは STL からは分からないので、ピンの候補が外観面に出ることがあります。</li>
     <li>この判定は見落としに気づくための目安で、正しさは保証しません。型と部品の最終の判断は、金型メーカー・成形メーカーと確かめてください。</li>
   </ul>
-  <p class="note">出典: <a href="https://www.protolabs.com/injection-molding/fundamentals-of-molding/draft" target="_blank" rel="noopener">Protolabs 抜き勾配</a>・<a href="https://www.protolabs.com/en-gb/resources/design-tips/choosing-core-and-cavity-placement-for-moulded-parts/" target="_blank" rel="noopener">Protolabs コアとキャビティ</a>・<a href="https://www.protolabs.com/resources/design-tips/using-ejector-pins-properly-on-molded-parts/" target="_blank" rel="noopener">Protolabs エジェクトピン</a>・DuPont「General Design Principles for DuPont Engineering Polymers – Module I」（Table 3.01・無理抜きの節）・<a href="https://www.fictiv.com/articles/draft-and-texture-in-plastic-injection-molded-parts" target="_blank" rel="noopener">Fictiv シボと勾配</a>・<a href="https://www.hubs.com/knowledge-base/undercuts-for-injection-molding/" target="_blank" rel="noopener">Hubs（Protolabs のサービス）アンダーカット</a>・<a href="https://help.solidworks.com/2021/English/SolidWorks/sldworks/c_mold_tools_undercut_analysis.htm" target="_blank" rel="noopener">SOLIDWORKS アンダーカット解析</a>・<a href="https://mcmains.me.berkeley.edu/pubs/DETC07ChenMcMains.pdf" target="_blank" rel="noopener">Chen &amp; McMains（2007）</a>。「 」の中は英語の資料を訳した要旨です。SOLIDWORKS は Dassault Systèmes の登録商標です。Protolabs・Hubs・Fictiv・DuPont などの会社名・製品名は各社の商標です。このページはどの会社とも関係がなく、どの会社の推奨も受けていません。</p>
+  <p class="note">出典: <a href="https://www.protolabs.com/injection-molding/fundamentals-of-molding/draft" target="_blank" rel="noopener">Protolabs 抜き勾配</a>・<a href="https://www.protolabs.com/services/injection-molding/plastic-injection-molding/design-guidelines/" target="_blank" rel="noopener">Protolabs 設計ガイドライン（シャットオフ 3°）</a>・<a href="https://www.protolabs.com/en-gb/resources/design-tips/choosing-core-and-cavity-placement-for-moulded-parts/" target="_blank" rel="noopener">Protolabs コアとキャビティ</a>・<a href="https://www.protolabs.com/resources/design-tips/using-ejector-pins-properly-on-molded-parts/" target="_blank" rel="noopener">Protolabs エジェクトピン</a>・DuPont「General Design Principles for DuPont Engineering Polymers – Module I」（Table 3.01・シボ・Undercuts）・<a href="https://monoist.itmedia.co.jp/mn/articles/1304/17/news019.html" target="_blank" rel="noopener">MONOist 金型設計の基本 (6) スライドコア</a>・<a href="https://monoist.itmedia.co.jp/mn/articles/1307/05/news010.html" target="_blank" rel="noopener">同 (7) スライドで処理できないアンダーカット</a>・<a href="https://moldmakingtechnology.com/articles/the-designers-edge-more-on-lifters" target="_blank" rel="noopener">MoldMaking Technology 傾斜ピン（角度）</a>・<a href="https://www.hubs.com/knowledge-base/undercuts-for-injection-molding/" target="_blank" rel="noopener">Hubs アンダーカット</a>・<a href="https://help.solidworks.com/2021/English/SolidWorks/sldworks/c_mold_tools_undercut_analysis.htm" target="_blank" rel="noopener">SOLIDWORKS アンダーカット解析</a>・<a href="https://mcmains.me.berkeley.edu/pubs/DETC07ChenMcMains.pdf" target="_blank" rel="noopener">Chen &amp; McMains（2007）</a>。「 」の中は英語の資料を訳した要旨です。SOLIDWORKS は Dassault Systèmes の登録商標です。Protolabs・Hubs・DuPont・Mold-Tech などの会社名・製品名は各社の商標です。このページはどの会社とも関係がなく、どの会社の推奨も受けていません。</p>
   <p class="note">このページのコードと説明文は、生成 AI（Claude）を使って作り、作者が試して確かめました。</p>
 
   <details id="testBox">
@@ -266,7 +390,20 @@ const CANCEL = { cancel: true };
 const SW = [[1/3, 1/3, 1/3], [2/3, 1/6, 1/6], [1/6, 2/3, 1/6], [1/6, 1/6, 2/3]]; // 三角形の中の見本の点
 const COL = { fix: [0.29, 0.53, 0.91], mov: [0.953, 0.639, 0.776], low: [0.965, 0.816, 0.247], zero: [0.98, 0.62, 0.20], uc: [0.62, 0.0, 0.12],
   slide: [0.55, 0.38, 0.82], lift: [0.15, 0.64, 0.60] };
-const TR = { NONE: 0, SLIDE: 1, LIFTER: 2, PICK: 3, FORCED: 4, REVERSE: 8, UNRES: 9 };
+// 抜き方: スライド（横・斜め・傾いた向き）・傾斜ピン・置き駒・無理抜き・回転コア（ねじ）・折りたたみコア
+const TR = { NONE: 0, SLIDE: 1, LIFTER: 2, PICK: 3, FORCED: 4, UNSCREW: 5, COLLAPSE: 6, REVERSE: 8, UNRES: 9 };
+const isSlideCode = c => c === TR.SLIDE;
+const isOtherAction = c => c === TR.LIFTER || c === TR.PICK || c === TR.FORCED || c === TR.UNSCREW || c === TR.COLLAPSE;
+const REFINE_DIV = 50;     // 長い辺を「部品の対角の 1/50」まで割る（大きな三角形の一部だけが隠れる所を見落とさない）
+const REFINE_MAX = 120000; // 割ったあとの三角形の上限
+const LIFTER_DEG = 15;     // 傾斜ピンの角度の目安（好ましい 15〜20°・最大 25° の下の端。突き出し量の目安を出すため）
+const LIFTER_MAX = 25;     // 傾斜ピン・アンギュラピンの角度の上限の目安
+const COLLAPSE_PCT = 5;    // 折りたたみコアで縮む量の目安。DME の DT シリーズの案内「片側 5〜7%」の下の端。「片側」が何に対する % かは資料に無い（未確認）。この道具の率（大きい径−小さい径）÷小さい径 で比べるので、「片側の縮み÷直径」の意味なら約 2 倍まで許せる＝厳しめの側
+const SHUT_DEG = 3;        // 擦れ合う突き当ての勾配の目安（Protolabs のシャットオフ最小 3°）
+const SHUT_WALL = 15;      // 立った面とみなす傾き（°）。継ぎ目の両側がこれより立っていれば擦れ合う突き当て
+const ROUND_MAX = 1.1;     // 真円に近いとみなす、角度ごとの外側の半径の 最大÷最小（だ円・角丸の四角に、丸い形の率の目安を当てない）
+// 無理抜きの目安（丸いアンダーカットの率 =（大きい径 − 小さい径）／小さい径・DuPont Module I の Undercuts）
+const RESINS = { pom: ["アセタール（POM）", 5], pa: ["ナイロン（PA）", 6], gf: ["ガラス強化の樹脂", 1], none: ["使わない", 0] };
 const tick = () => new Promise(r => setTimeout(r, 0));
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
@@ -417,13 +554,55 @@ function compFlip(P, g) { // つながった部品ごとに、体積が負なら
   }
   return { flipped, comps: comps.length };
 }
-function buildMesh(raw, scale = 1) {
-  const P = prepTris(raw, scale), T = P.length / 9, bb = bboxOf(P);
+// 長い辺を2つに割る。割った辺を持つ三角形はすべて割るので、T 字のつなぎ目ができず閉じたまま。面の向きも変えない
+function refineTris(P, g, target, maxTris, diag) {
+  let cur = P, gg = g, changed = false;
+  for (let it = 0; it < 8; it++) {
+    const T = cur.length / 9, NV = gg.NV, W = gg.W, tv = gg.tv;
+    if (T >= maxTris) break;
+    const len = new Map();
+    for (let i = 0; i < T; i++) for (let k = 0; k < 3; k++) {
+      const a = tv[i * 3 + k], b = tv[i * 3 + (k + 1) % 3], key = a < b ? a * NV + b : b * NV + a;
+      if (len.has(key)) continue;
+      const l = Math.hypot(W[a * 3] - W[b * 3], W[a * 3 + 1] - W[b * 3 + 1], W[a * 3 + 2] - W[b * 3 + 2]);
+      if (l > target) len.set(key, l);
+    }
+    if (!len.size) break;
+    let keys = [...len.keys()];
+    const room = Math.floor((maxTris - T) / 2); // 1本割ると三角形が 2 枚増える
+    if (keys.length > room) { keys.sort((x, y) => len.get(y) - len.get(x)); keys = keys.slice(0, Math.max(0, room)); }
+    if (!keys.length) break;
+    const mid = new Map(), V = Array.from(W);
+    for (const key of keys) { const a = Math.floor(key / NV), b = key % NV; mid.set(key, V.length / 3); V.push((W[a * 3] + W[b * 3]) / 2, (W[a * 3 + 1] + W[b * 3 + 1]) / 2, (W[a * 3 + 2] + W[b * 3 + 2]) / 2); }
+    const out = [], put = (...ids) => { for (const v of ids) out.push(V[v * 3], V[v * 3 + 1], V[v * 3 + 2]); };
+    for (let i = 0; i < T; i++) {
+      const v = [tv[i * 3], tv[i * 3 + 1], tv[i * 3 + 2]], m = [0, 1, 2].map(k => { const a = v[k], b = v[(k + 1) % 3], key = a < b ? a * NV + b : b * NV + a; const x = mid.get(key); return x === undefined ? -1 : x; });
+      const n = m.filter(x => x >= 0).length;
+      if (n === 0) { put(v[0], v[1], v[2]); continue; }
+      if (n === 3) { put(v[0], m[0], m[2]); put(m[0], v[1], m[1]); put(m[2], m[1], v[2]); put(m[0], m[1], m[2]); continue; }
+      // 1本・2本: 割った辺が先に来るように回す
+      let r = 0; if (n === 1) r = m.findIndex(x => x >= 0); else r = m.findIndex((x, k) => x >= 0 && m[(k + 1) % 3] >= 0);
+      const A = v[r], B = v[(r + 1) % 3], C = v[(r + 2) % 3], mAB = m[r], mBC = m[(r + 1) % 3];
+      if (n === 1) { put(A, mAB, C); put(mAB, B, C); }
+      else { put(mAB, B, mBC); put(A, mAB, mBC); put(A, mBC, C); }
+    }
+    cur = new Float32Array(out); changed = true;
+    gg = weldAdj(cur, diag);
+  }
+  return changed ? cur : P;
+}
+function buildMesh(raw, scale = 1, opt = {}) {
+  let P = prepTris(raw, scale), T = P.length / 9; const bb = bboxOf(P), dropped = P.dropped || 0;
   let g = weldAdj(P, bb.diag);
   const bad0 = g.bad; let orientFixed = 0, conflicts = 0;
   if (bad0 > 0) { const r = orientFix(P, g); orientFixed = r.flips; conflicts = r.conflicts; g = weldAdj(P, bb.diag); }
   const cf = compFlip(P, g);
   if (cf.flipped) g = weldAdj(P, bb.diag);
+  const T0 = T;
+  if (opt.refine !== false && g.boundary === 0 && g.nonManifold === 0) { // 閉じた形だけ割る（割っても閉じたまま）
+    const P2 = refineTris(P, g, bb.diag / REFINE_DIV, opt.refineMax || REFINE_MAX, bb.diag);
+    if (P2 !== P) { P = P2; T = P.length / 9; g = weldAdj(P, bb.diag); }
+  }
   const N = new Float32Array(T * 3), A = new Float32Array(T), C = new Float32Array(T * 3); let vol = 0;
   for (let i = 0; i < T; i++) {
     const o = i * 9;
@@ -440,7 +619,7 @@ function buildMesh(raw, scale = 1) {
   const vtList = new Uint32Array(T * 3), fill = cnt.slice(0, g.NV);
   for (let i = 0; i < T * 3; i++) vtList[fill[g.tv[i]]++] = (i / 3) | 0;
   return { T, P, N, A, C, W: g.W, NV: g.NV, tv: g.tv, adj: g.adj, vtOff: cnt, vtList, boundary: g.boundary, nonManifold: g.nonManifold,
-    badEdges: g.bad, dropped: P.dropped || 0, orientFixed, conflicts, flipped: cf.flipped > 0, comps: cf.comps, bmin: bb.bmin, bmax: bb.bmax, diag: bb.diag, vol };
+    badEdges: g.bad, dropped, T0, orientFixed, conflicts, flipped: cf.flipped > 0, comps: cf.comps, bmin: bb.bmin, bmax: bb.bmax, diag: bb.diag, vol };
 }
 function forNeighbors(M, t, fn) { // 頂点を共有する三角形
   for (let k = 0; k < 3; k++) { const v = M.tv[t * 3 + k]; for (let x = M.vtOff[v]; x < M.vtOff[v + 1]; x++) { const j = M.vtList[x]; if (j !== t) fn(j); } }
@@ -582,21 +761,129 @@ function regionInfo(M, R) {
   for (const t of R) { a += M.A[t]; for (let k = 0; k < 3; k++) { c[k] += M.C[t * 3 + k] * M.A[t]; n[k] += M.N[t * 3 + k] * M.A[t]; } }
   return { area: a, center: c.map(v => v / (a || 1)), nrm: norm3(n), nlen: Math.hypot(n[0], n[1], n[2]) / (a || 1) };
 }
-function strokeFor(M, R, s, d) { // まとまりの奥の端から、同じ高さ・幅の範囲にある部品の外の端まで
-  const t = cross(d, s);
-  let a0 = Infinity, a1 = -Infinity, b0 = Infinity, b1 = -Infinity, smin = Infinity;
-  for (const tri of R) for (let k = 0; k < 3; k++) {
-    const o = tri * 9 + k * 3, p = [M.P[o], M.P[o + 1], M.P[o + 2]];
-    const a = dot(p, d), b = dot(p, t), sp = dot(p, s);
-    if (a < a0) a0 = a; if (a > a1) a1 = a; if (b < b0) b0 = b; if (b > b1) b1 = b; if (sp < smin) smin = sp;
+const thin = (R, n) => R.length <= n ? R : Array.from({ length: n }, (_, i) => R[Math.floor(i * R.length / n)]); // 等間隔に間引く
+// ストローク: 型の部品（スライドなど）が向き s へ下がって、部品を突き出しても当たらない所までの長さ。
+// 型の部品は面の外側から s の向きの奥まで続く塊とみる。部品は突き出しで +d へ動くので、
+// 面の外の点から s の線の上で「そこから −d を見ると部品がある」最後の位置までが要る長さ
+// 三角形の中の見本の点（真ん中と、3つの角の少し内側）を、面の外へ少し出したもの
+function samplePts(M, i, eps) {
+  const o = i * 9, P = M.P, n = [M.N[i * 3] * eps, M.N[i * 3 + 1] * eps, M.N[i * 3 + 2] * eps], c = [M.C[i * 3], M.C[i * 3 + 1], M.C[i * 3 + 2]], out = [[c[0] + n[0], c[1] + n[1], c[2] + n[2]]];
+  for (let k = 0; k < 3; k++) out.push([0, 1, 2].map(j => P[o + k * 3 + j] * 0.98 + c[j] * 0.02 + n[j]));
+  return out;
+}
+function strokeAlong(M, B, tris, s, d) {
+  const eps = M.diag * 1e-4, P = M.P, md = [-d[0], -d[1], -d[2]], step = M.diag / 120;
+  let smax = -Infinity; for (let v = 0; v < M.NV; v++) { const x = M.W[v * 3] * s[0] + M.W[v * 3 + 1] * s[1] + M.W[v * 3 + 2] * s[2]; if (x > smax) smax = x; }
+  let worst = 0, span0 = Infinity, span1 = -Infinity;
+  for (const i of thin(tris, 60)) for (const q of samplePts(M, i, eps)) {
+    const q0 = dot(q, s); span0 = Math.min(span0, q0); span1 = Math.max(span1, q0);
+    const hit = t => rayAny(B, P, q[0] + s[0] * t, q[1] + s[1] * t, q[2] + s[2] * t, md[0], md[1], md[2], -1);
+    const tEnd = smax - q0 + step; let last = -1;
+    for (let t = 0; t <= tEnd; t += step) if (hit(t)) last = t;
+    if (last < 0) continue;
+    let lo = last, hi = last + step;
+    for (let k = 0; k < 10; k++) { const m = (lo + hi) / 2; if (hit(m)) lo = m; else hi = m; }
+    worst = Math.max(worst, hi);
   }
-  const tol = M.diag * 1e-6; let smax = smin;
-  for (let v = 0; v < M.NV; v++) {
-    const p = [M.W[v * 3], M.W[v * 3 + 1], M.W[v * 3 + 2]];
-    const a = dot(p, d), b = dot(p, t);
-    if (a >= a0 - tol && a <= a1 + tol && b >= b0 - tol && b <= b1 + tol) { const sp = dot(p, s); if (sp > smax) smax = sp; }
+  return worst > 0 ? worst : Math.max(0, span1 - span0);
+}
+// 引っかかりの深さ: 面の外の点を横の向き s へずらしていき、抜き方向（＋か−）にまっすぐ抜けるようになるまでの長さのいちばん大きいもの
+// （傾斜ピン・無理抜きで、型の部品が横にどれだけ逃げれば外れるか）
+function releaseAlong(M, B, tris, s, d, maxT) {
+  const eps = M.diag * 1e-4, P = M.P, step = M.diag / 200; let worst = 0;
+  const free = q => !rayAny(B, P, q[0], q[1], q[2], d[0], d[1], d[2], -1) || !rayAny(B, P, q[0], q[1], q[2], -d[0], -d[1], -d[2], -1);
+  for (const i of thin(tris, 60)) for (const q of samplePts(M, i, eps)) {
+    const at = t => [q[0] + s[0] * t, q[1] + s[1] * t, q[2] + s[2] * t];
+    if (free(q)) continue;
+    let t = step; while (t <= maxT && !free(at(t))) t += step;
+    if (t > maxT) { worst = Math.max(worst, maxT); continue; }
+    let lo = t - step, hi = t;
+    for (let k = 0; k < 10; k++) { const m = (lo + hi) / 2; if (free(at(m))) hi = m; else lo = m; }
+    worst = Math.max(worst, hi);
   }
-  return smax - smin;
+  return worst;
+}
+// まとまりが抜き方向の軸のまわりを一周しているか（丸い溝・ビード・ねじ）。ねじなら進み（リード）も出す
+function ringOf(M, R, ax, theta) {
+  // 軸は、まとまりを抜き方向に直角な面に写した外形の箱の中心を通る（一周しているなら、面積の重心より偏らない）
+  const d = ax.v; let u0 = Infinity, u1 = -Infinity, w0 = Infinity, w1 = -Infinity, h = 0, A = 0;
+  for (const t of R) for (let j = 0; j < 3; j++) { const o = t * 9 + j * 3, p = [M.P[o], M.P[o + 1], M.P[o + 2]], x = dot(p, ax.u), y = dot(p, ax.w); u0 = Math.min(u0, x); u1 = Math.max(u1, x); w0 = Math.min(w0, y); w1 = Math.max(w1, y); }
+  for (const t of R) { A += M.A[t]; h += M.A[t] * (M.C[t * 3] * d[0] + M.C[t * 3 + 1] * d[1] + M.C[t * 3 + 2] * d[2]); }
+  h /= A || 1; const cu = (u0 + u1) / 2, cw = (w0 + w1) / 2, c = [0, 1, 2].map(k => cu * ax.u[k] + cw * ax.w[k] + h * d[k]);
+  const bins = new Float64Array(12); let al = 0, aw = 0, inw = 0, sab = 0, sbb = 0, sA = 0;
+  const rows = [];
+  for (const t of R) {
+    const a = M.A[t], n = [M.N[t * 3], M.N[t * 3 + 1], M.N[t * 3 + 2]], q = [M.C[t * 3] - c[0], M.C[t * 3 + 1] - c[1], M.C[t * 3 + 2] - c[2]];
+    const qd = dot(q, d), qh = [q[0] - qd * d[0], q[1] - qd * d[1], q[2] - qd * d[2]], r = Math.hypot(...qh);
+    const nd = dot(n, d), nh = [n[0] - nd * d[0], n[1] - nd * d[1], n[2] - nd * d[2]], nl = Math.hypot(...nh);
+    if (nl > 0.2 && r > 1e-6) {
+      const ang = Math.atan2(dot(nh, ax.w), dot(nh, ax.u));
+      bins[Math.min(11, Math.floor((ang + Math.PI) / (2 * Math.PI) * 12))] += a;
+      const cs = dot(nh, qh) / (nl * r); al += a * Math.abs(cs); aw += a; if (cs < 0) inw += a;
+    }
+    const av = dot(n, cross(d, qh)); // 軸まわりに回したときの、面の向きの成分
+    rows.push([a, av, nd]); sab += a * av * nd; sbb += a * nd * nd; sA += a;
+  }
+  const cover = [...bins].filter(x => x > aw * 0.01).length, align = al / (aw || 1);
+  if (cover < 11 || align < 0.85) return null;
+  // ねじ: 軸まわりに回しながら進む動き（進み k×2π）で面がずれないこと。n·(d×r) + k (n·d) = 0 を最小二乗で
+  const k = sbb > 1e-12 ? -sab / sbb : 0; let res = 0;
+  for (const [a, av, nd] of rows) res += a * (av + k * nd) ** 2;
+  const rel = sbb > 1e-12 && Math.abs(k) > 1e-9 ? Math.sqrt(res / (k * k * sbb)) : Infinity, lead = 2 * Math.PI * k;
+  // 引っかかりの半径の幅（垂直でない斜めの面）。だ円でも測れるように、軸のまわりの角度ごと（5° おき）に幅を取り、いちばん大きいもの
+  const NB = 72, rb0 = new Array(NB).fill(Infinity), rb1 = new Array(NB).fill(-Infinity);
+  for (const t of R) {
+    if (Math.abs(theta[t]) < Z0 || Math.abs(theta[t]) > 89) continue; // 垂直な壁・抜き方向に直角な面は除く
+    for (let j = 0; j < 3; j++) {
+      const o = t * 9 + j * 3, q = [M.P[o] - c[0], M.P[o + 1] - c[1], M.P[o + 2] - c[2]], x = dot(q, ax.u), y = dot(q, ax.w), r = Math.hypot(x, y);
+      const b = Math.min(NB - 1, Math.floor((Math.atan2(y, x) + Math.PI) / (2 * Math.PI) * NB)); rb0[b] = Math.min(rb0[b], r); rb1[b] = Math.max(rb1[b], r);
+    }
+  }
+  // 抜き方向に直角な平らな段（角の立った段）も、角度ごとに半径の幅を取る。面取りより段のほうが深ければ「角の立った段」
+  // 天井のように、まとまりの外へ同じ平らな面が続くもの（陰の輪だけがまとまりに入る）は段ではないので除く（向きの符号ごと）
+  const inR = new Set(R), cut = [false, false];
+  for (const t of R) {
+    if (Math.abs(theta[t]) <= 89) continue;
+    const sg = theta[t] > 0 ? 1 : 0;
+    if (!cut[sg]) forNeighbors(M, t, j => { if (!inR.has(j) && Math.abs(theta[j]) > 89 && (theta[j] > 0 ? 1 : 0) === sg) cut[sg] = true; });
+  }
+  const fb0 = new Array(NB).fill(Infinity), fb1 = new Array(NB).fill(-Infinity);
+  for (const t of R) {
+    if (Math.abs(theta[t]) <= 89 || cut[theta[t] > 0 ? 1 : 0]) continue;
+    for (let j = 0; j < 3; j++) {
+      const o = t * 9 + j * 3, q = [M.P[o] - c[0], M.P[o + 1] - c[1], M.P[o + 2] - c[2]], x = dot(q, ax.u), y = dot(q, ax.w), r = Math.hypot(x, y);
+      const b = Math.min(NB - 1, Math.floor((Math.atan2(y, x) + Math.PI) / (2 * Math.PI) * NB)); fb0[b] = Math.min(fb0[b], r); fb1[b] = Math.max(fb1[b], r);
+    }
+  }
+  let depth = 0, pct = 0, r0 = Infinity, r1 = -Infinity, fdepth = 0, fpct = 0;
+  for (let b = 0; b < NB; b++) if (isFinite(rb0[b])) { depth = Math.max(depth, rb1[b] - rb0[b]); pct = Math.max(pct, 100 * (rb1[b] - rb0[b]) / Math.max(rb0[b], 1e-9)); r0 = Math.min(r0, rb0[b]); r1 = Math.max(r1, rb1[b]); }
+  for (let b = 0; b < NB; b++) if (isFinite(fb0[b])) { fdepth = Math.max(fdepth, fb1[b] - fb0[b]); fpct = Math.max(fpct, 100 * (fb1[b] - fb0[b]) / Math.max(fb0[b], 1e-9)); }
+  const sharp = fdepth > depth + 0.05;
+  if (sharp) { // 段と面取りを合わせた半径の幅
+    depth = 0; pct = 0;
+    for (let b = 0; b < NB; b++) {
+      const lo = Math.min(rb0[b], fb0[b]), hi = Math.max(rb1[b], fb1[b]);
+      if (isFinite(lo) && isFinite(hi)) { depth = Math.max(depth, hi - lo); pct = Math.max(pct, 100 * (hi - lo) / Math.max(lo, 1e-9)); r0 = Math.min(r0, lo); r1 = Math.max(r1, hi); }
+    }
+  }
+  if (!isFinite(r0) && !sharp) return null;
+  // 真円に近いか: 角度ごとの外側の半径の 最大÷最小（だ円・角丸の四角は、丸い形の率の目安を使えない）
+  let hiMax = 0, hiMin = Infinity;
+  for (let b = 0; b < NB; b++) { const hi = Math.max(rb1[b], sharp ? fb1[b] : -Infinity); if (isFinite(hi) && hi > 0) { hiMax = Math.max(hiMax, hi); hiMin = Math.min(hiMin, hi); } }
+  const oval = hiMin > 0 && isFinite(hiMin) ? hiMax / hiMin : Infinity;
+  return { axis: c, inner: inw > aw * 0.5, helix: Math.abs(lead) >= 0.2 && rel < 0.7, lead: Math.abs(lead), rel, rmin: r0, rmax: r1, depth, pct, sharp, oval, round: oval <= ROUND_MAX };
+}
+// 横の 8 方向のほかに、まとまりの形から抜ける向きの候補を作る（面の向きの平均・穴の通る向き）
+function extraDirs(M, R, ax) {
+  const d = ax.v, cand = []; let A = 0; const n = [0, 0, 0], C = [0, 0, 0, 0, 0, 0, 0, 0, 0];
+  for (const t of R) { const a = M.A[t], v = [M.N[t * 3], M.N[t * 3 + 1], M.N[t * 3 + 2]]; A += a; for (let i = 0; i < 3; i++) { n[i] += a * v[i]; for (let j = 0; j < 3; j++) C[i * 3 + j] += a * v[i] * v[j]; } }
+  const nl = Math.hypot(...n) / (A || 1); if (nl > 0.25) cand.push(norm3(n));
+  // いちばん小さい固有値の向き（どの面の向きにも直角な向き＝穴や溝が通る向き）: (tr·I − C) のべき乗法
+  const tr = C[0] + C[4] + C[8], Bm = C.map((x, i) => (i % 4 === 0 ? tr : 0) - x); let e = [0.31, 0.53, 0.79];
+  for (let it = 0; it < 60; it++) e = norm3([Bm[0] * e[0] + Bm[1] * e[1] + Bm[2] * e[2], Bm[3] * e[0] + Bm[4] * e[1] + Bm[5] * e[2], Bm[6] * e[0] + Bm[7] * e[1] + Bm[8] * e[2]]);
+  const ce = [0, 1, 2].map(i => C[i * 3] * e[0] + C[i * 3 + 1] * e[1] + C[i * 3 + 2] * e[2]);
+  if (tr > 0 && dot(e, ce) / tr < 0.03) cand.push(e, [-e[0], -e[1], -e[2]]);
+  return cand.filter(s => Math.abs(dot(s, d)) < Math.cos(10 / DEG)); // 抜き方向そのものに近いものは除く
 }
 async function stage1(M, B, ax, alive, progress) {
   const d = ax.v, T = M.T;
@@ -611,7 +898,16 @@ async function stage1(M, B, ax, alive, progress) {
     if (th < Z0) dn[i] = freeAlong(M, B, i, mdn, off) ? 1 : 0;
     const ok = (th >= Z0 && up[i]) || (th <= -Z0 && dn[i]) || (Math.abs(th) < Z0 && (up[i] || dn[i]));
     uc[i] = ok ? 0 : 1;
-    await check(i, 0.8 * i / T);
+    await check(i, 0.75 * i / T);
+  }
+  // 内側の壁（樹脂が縮んで抱きつく壁）: 壁の面の向きを抜き方向に直角な面に写した向きへ光線を出して、部品に当たる面。
+  // 面の向きそのままだと、下が開いた曲面の殻では光線が開いた口から外へ出てしまう
+  const inner = new Uint8Array(T);
+  for (let i = 0; i < T; i++) {
+    if (Math.abs(theta[i]) >= WALL_DEG) { inner[i] = M.inner ? M.inner[i] : 0; continue; }
+    const n = [M.N[i * 3], M.N[i * 3 + 1], M.N[i * 3 + 2]], nd = dot(n, d), h = norm3([n[0] - nd * d[0], n[1] - nd * d[1], n[2] - nd * d[2]]);
+    inner[i] = rayAny(B, M.P, M.C[i * 3] + h[0] * eps, M.C[i * 3 + 1] + h[1] * eps, M.C[i * 3 + 2] + h[2] * eps, h[0], h[1], h[2], i) ? 1 : 0;
+    await check(i, 0.75);
   }
   const dirs = [];
   for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4, c = Math.cos(a), s = Math.sin(a); dirs.push(norm3([c * ax.u[0] + s * ax.w[0], c * ax.u[1] + s * ax.w[1], c * ax.u[2] + s * ax.w[2]])); }
@@ -621,7 +917,7 @@ async function stage1(M, B, ax, alive, progress) {
     let m = 0; const n = [M.N[i * 3], M.N[i * 3 + 1], M.N[i * 3 + 2]];
     for (let k = 0; k < 8; k++) if (dot(n, dirs[k]) > -1e-3 && freeAlong(M, B, i, dirs[k], eps)) m |= 1 << k;
     lat[i] = m;
-    await check(i, 0.8 + 0.15 * i / T);
+    await check(i, 0.75 + 0.1 * i / T);
   }
   const regs = regionsOf(M, uc, true).map(R => {
     const info = regionInfo(M, R); let maxAbs = 0, minAbs = 90, and = 255, anyA = 0, noneA = 0;
@@ -639,19 +935,47 @@ async function stage1(M, B, ax, alive, progress) {
       const hooks = R.filter(t => Math.abs(theta[t]) >= Z0), use = hooks.length ? hooks : R;
       let a0 = Infinity, a1 = -Infinity;
       for (const t of use) for (let k = 0; k < 3; k++) { const o = t * 9 + k * 3, x = M.P[o] * latDir[0] + M.P[o + 1] * latDir[1] + M.P[o + 2] * latDir[2]; if (x < a0) a0 = x; if (x > a1) a1 = x; }
-      depth = a1 - a0;
       let b0 = Infinity, b1 = -Infinity;
       for (let v = 0; v < M.NV; v++) { const x = M.W[v * 3] * latDir[0] + M.W[v * 3 + 1] * latDir[1] + M.W[v * 3 + 2] * latDir[2]; if (x < b0) b0 = x; if (x > b1) b1 = x; }
       partW = b1 - b0;
+      depth = a1 - a0; // 下の 40 か所では、横へずらして抜けるまでの長さで測り直す
     }
-    return { tris: R, area: info.area, center: info.center, nrm: info.nrm, nlen: info.nlen, maxAbs, minAbs, and, anyA, noneA, areaK, stroke: new Array(8).fill(NaN), depth, partW, latDir };
+    return { tris: R, area: info.area, center: info.center, nrm: info.nrm, nlen: info.nlen, maxAbs, minAbs, and, anyA, noneA, areaK, depth, partW, latDir, sk: {}, ring: null, extra: [], room: null, shaped: false };
   }).sort((a, b) => b.area - a.area);
-  for (let ri = 0; ri < regs.length && ri < 40; ri++) { // ストロークの目安（大きい順に 40 か所まで）
+  for (let ri = 0; ri < regs.length && ri < 40; ri++) { // 形の見方（大きい順に 40 か所まで）
     const r = regs[ri];
-    for (let k = 0; k < 8; k++) if (r.areaK[k] > 0) r.stroke[k] = strokeFor(M, r.tris.filter(t => lat[t] & (1 << k)), dirs[k], d);
+    r.shaped = true; // 形を見た（41 番目からは見ないので、傾斜ピン・無理抜き・丸い形の判定は使わない）
+    r.ring = ringOf(M, r.tris, ax, theta);
+    // 横の 8 方向で抜けないものは、形から作った向き（斜め・傾いた向き）を試す
+    if (r.and === 0) for (const s of extraDirs(M, r.tris, ax)) {
+      if (dirs.some(q => dot(q, s) > Math.cos(3 / DEG))) continue;
+      if (r.tris.every(t => freeAlong(M, B, t, s, eps))) r.extra.push({ s, tilt: Math.asin(Math.max(-1, Math.min(1, dot(s, d)))) * DEG });
+    }
+    // 引っかかりの深さ: 横へずらして抜けるまでの長さ（三角形の大きさに左右されない）
+    if (r.latDir) { const rel = releaseAlong(M, B, r.tris, r.latDir, d, r.partW); if (rel > 0) r.depth = rel; }
+    // 傾斜ピンが横に動ける空き: 引っかかりの向きの面から、その向きに部品の別の所までの距離
+    if (r.latDir) {
+      let room = Infinity;
+      for (const t of thin(r.tris.filter(t => M.N[t * 3] * r.latDir[0] + M.N[t * 3 + 1] * r.latDir[1] + M.N[t * 3 + 2] * r.latDir[2] > 0.3), 300)) {
+        const h = rayClosest(B, M.P, M.C[t * 3] + M.N[t * 3] * eps, M.C[t * 3 + 1] + M.N[t * 3 + 1] * eps, M.C[t * 3 + 2] + M.N[t * 3 + 2] * eps, ...r.latDir);
+        if (h && h.t < room) room = h.t;
+      }
+      r.room = room;
+    }
     if (alive && !alive()) throw CANCEL;
+    if (progress) progress(0.85 + 0.15 * ri / Math.min(regs.length, 40));
+    await tick();
   }
-  return { ax, d, theta, up, dn, uc, lat, dirs, ucRegions: regs };
+  return { ax, d, theta, up, dn, uc, lat, dirs, ucRegions: regs, B, inner };
+}
+// 向き（横の 8 方向は番号 k・ほかは向きそのもの）のストロークを、要るときに1回だけ計算する
+function strokeOf(M, S, r, k) {
+  const key = typeof k === "number" ? "k" + k : k.map(v => fmt(v, 4)).join(",");
+  if (r.sk[key] === undefined) {
+    const s = typeof k === "number" ? S.dirs[k] : k, tris = typeof k === "number" ? r.tris.filter(t => S.lat[t] & (1 << k)) : r.tris;
+    r.sk[key] = strokeAlong(M, S.B, tris.length ? tris : r.tris, s, S.d);
+  }
+  return r.sk[key];
 }
 
 // ============ 判定の第2段（条件で変わる部分・軽い） ============
@@ -661,16 +985,29 @@ function regionNbSide(M, R, side) { // まとまりの周りの面が、どち�
   return s > 0 ? 1 : s < 0 ? -1 : 0;
 }
 function resolveRegion(M, S, r, nb, al) {
-  const ok = k => (al.slides >> k) & 1, nm = k => dirName(S.dirs[k]);
+  const ok = k => (al.slides >> k) & 1, nm = k => dirName(S.dirs[k]), ring = r.ring;
   const rev = r.maxAbs < 5 && r.minAbs >= Z0; // 逆勾配の疑い（勾配を直せば型の動きが要らない）
-  let minStroke = Infinity; for (let k = 0; k < 8; k++) if (isFinite(r.stroke[k])) minStroke = Math.min(minStroke, r.stroke[k]);
-  const depth = isFinite(r.depth) ? (isFinite(minStroke) ? Math.min(r.depth, minStroke) : r.depth) : minStroke;
-  // 無理抜きを許したときは、浅いものを先に無理抜きにする（スライドより型が安い）
-  // 引っかかりの横向きが定まらないもの（突き抜けた窓・一周する溝など）は深さが測れないので、無理抜きの候補にしない（安全な側）
-  if (al.forced && r.latDir && depth <= al.forceDepth) return { code: TR.FORCED, depth, rev };
+  const depth = r.depth;
+  // 無理抜き（型がいちばん安い）: 丸いものは率（直径の %・樹脂ごと）、爪のように一方向のものは深さ（mm）
+  // 突き抜けた窓のように、横向きが定まらず丸くもないものは深さが測れないので候補にしない（安全な側）
+  // 角の立った段（面取りより段が深い）は丸くても無理抜きにしない。ガラス強化は爪の無理抜きも出さない（伸びが小さい）
+  // 丸い形の率（DuPont）は、可動側のコアから部品を押し広げて抜く内向きの、真円に近い、丸ねじ以外の引っかかりの目安。外向き・だ円・角丸・V ねじには使わない。
+  // 爪も、突き出しで部品がたわんで外れる可動側のものだけ。目安ちょうどは「未満」に入れない（DuPont は 5% 未満）
+  const glass = al.resin === "gf" || (al.resin === "own" && al.forcePct <= 1);
+  const ringForceOk = ring && ring.inner && nb < 0 && ring.round && !ring.sharp && !ring.helix;
+  if (al.forced && r.shaped) {
+    if (ringForceOk && al.forcePct > 0 && ring.pct < al.forcePct) return { code: TR.FORCED, ring: true, pct: ring.pct, depth: ring.depth, rev };
+    if (!ring && r.latDir && nb < 0 && !glass && depth <= al.forceDepth) return { code: TR.FORCED, depth, rev };
+  }
   const single = []; for (let k = 0; k < 8; k++) if ((r.and >> k) & 1) single.push(k);
-  const okSingle = single.filter(ok).sort((a, b) => (r.stroke[a] || 1e9) - (r.stroke[b] || 1e9));
-  if (okSingle.length) return { code: TR.SLIDE, dirs: [okSingle[0]], others: okSingle.slice(1), rev };
+  const okSingle = single.filter(ok).map(k => [k, strokeOf(M, S, r, k)]).sort((a, b) => a[1] - b[1]);
+  if (okSingle.length) return { code: TR.SLIDE, dirs: [okSingle[0][0]], strokes: [okSingle[0][1]], others: okSingle.slice(1).map(x => x[0]), rev };
+  // 形から作った向き: 横の 45° おき以外の角度・抜き方向に対して傾いた向き
+  const exOk = r.extra.filter(e => Math.abs(e.tilt) < 3 ? al.anyLat : al.tilted);
+  if (exOk.length) {
+    const e = exOk.map(e => ({ ...e, st: strokeOf(M, S, r, e.s) })).sort((a, b) => a.st - b.st)[0];
+    return { code: TR.SLIDE, vec: e.s, tilt: e.tilt, strokes: [e.st], rev };
+  }
   if (r.noneA === 0) { // 割り型: 使える向きで全部を覆えるか
     const left = new Set(r.tris), pick = [];
     while (left.size && pick.length < 4) {
@@ -679,21 +1016,38 @@ function resolveRegion(M, S, r, nb, al) {
       if (bk < 0) break;
       pick.push(bk); for (const t of [...left]) if (S.lat[t] & (1 << bk)) left.delete(t);
     }
-    if (!left.size) return { code: TR.SLIDE, dirs: pick, split: true, rev };
+    if (!left.size) return { code: TR.SLIDE, dirs: pick, strokes: pick.map(k => strokeOf(M, S, r, k)), split: true, rev };
   }
+  if (ring && ring.helix && al.unscrew) return { code: TR.UNSCREW, lead: ring.lead, rev };
+  const collapseOver = ring && ring.inner && al.collapse && ring.pct > (al.collapsePct ?? COLLAPSE_PCT);
+  if (ring && ring.inner && ring.round && al.collapse && !collapseOver) return { code: TR.COLLAPSE, pct: ring.pct, rev };
   const inner = r.anyA < r.area * 0.5;
-  // 傾斜ピンは1つの向きに斜めに動いて外す。引っかかりの横向きが定まらない（穴の内側を一周する溝など）ものは傾斜ピンにしない
-  if (inner && al.lifter && nb < 0 && r.latDir) return { code: TR.LIFTER, depth, rev };
+  // 傾斜ピンは1つの向きに斜めに動いて外す。引っかかりの横向きが定まらない（穴の内側を一周する溝など）ものには使わない。
+  // 動く先に向かいの壁・リブがあって、引っかかりの深さより空きが狭いときも使えない
+  let blocked = false;
+  if (inner && al.lifter && nb < 0 && r.latDir && r.shaped && r.room !== null) {
+    if (r.room < depth + 0.05) blocked = true;
+    else return { code: TR.LIFTER, depth, room: r.room, rev };
+  }
   if (al.pick) return { code: TR.PICK, rev };
   if (rev) return { code: TR.REVERSE };
+  const exAll = r.extra.map(e => Math.abs(e.tilt) < 3 ? `横の ${dirName(e.s)} 向き（45° おきでない角度）のスライド` : `型の合わせ面から ${fmt(Math.abs(e.tilt), 0)}° ${e.tilt > 0 ? "固定側" : "可動側"}へ傾いた向き ${dirName(e.s)} に動くスライド（角度付きスライド）`);
   let hint;
   if (single.length) hint = `${single.map(nm).join("・")} のスライドを「使える型の動き」に入れれば抜けます`;
+  else if (exAll.length) hint = `${exAll[0]}なら抜けます。「使える型の動き」に入れるか、形を見直してください`;
+  else if (ring && ring.helix) hint = `ねじです（進み ${fmt(ring.lead, 2)} mm）。回転コア（ねじ抜き）を使える動きに入れるか、${ring.inner ? "折りたたみコア、または丸ねじ（山と谷が R＝ピッチの 0.33 倍）に直して無理抜き（径と肉厚の比 20:1 より大きいとき・DuPont）" : "ねじの軸で割る割り型（2つ割りにして合わせ目のねじ山を平らにする）・ねじの軸を型の開く向きに直角に寝かせる（固定側と可動側で作れる）"}を検討してください。V 形のねじは無理抜きにしません`;
+  else if (ring && ring.inner && !ring.round) hint = `内側を一周する引っかかりです（段差 ${fmt(ring.depth, 2)} mm）。ただし真円ではない（だ円・角丸の四角など・半径の比 ${fmt(ring.oval, 2)}）ので、丸い形の目安（無理抜きの率・折りたたみコア）は使えません。置き駒・割れる入れ子・形の見直しを検討してください`;
+  else if (ring && ring.inner) hint = `内側を一周する引っかかりです（段差 ${fmt(ring.depth, 2)} mm・直径の ${fmt(ring.pct, 1)}%${ring.sharp ? "・角の立った段なので無理抜きはできない" : ""}${nb > 0 ? "・周りが固定側なので無理抜きの目安は使えない" : ""}）。${collapseOver ? `折りたたみコアで縮む量の目安 ${fmt(al.collapsePct ?? COLLAPSE_PCT, 1)}% を超えています（大きく縮む市販品があるかをメーカーに確かめる）。` : ""}${ring.sharp || nb > 0 ? "" : "無理抜き（樹脂しだい）・"}${collapseOver ? "" : "折りたたみコア・"}置き駒・形の見直しを検討してください`;
+  else if (ring && !ring.sharp) hint = `外側を一周する引っかかりです（段差 ${fmt(ring.depth, 2)} mm）。外側の無理抜きは、部品が内側へたわめる形（薄い筒など）のときだけで、中実の軸ではできません。割り型（2つ割りのスライド）・形の見直しを検討してください`;
+  else if (ring && ring.sharp) hint = `一周する角の立った段です（段差 ${fmt(ring.depth, 2)} mm）。面取り・丸みを付けても無理抜きは段差しだい。割り型（2つ割りのスライド）・置き駒・形の見直しを検討してください`;
+  else if (inner && al.lifter && nb < 0 && r.latDir && !r.shaped) hint = "形を詳しく見るのは面積の大きい 40 か所までで、ここは見ていません（傾斜ピンの空きを測っていない）。形を分けて調べるか、置き駒・形の見直しを検討してください";
+  else if (blocked) hint = `傾斜ピンが横に動ける空きが ${fmt(r.room, 2)} mm しかなく、引っかかりの深さ ${fmt(depth, 2)} mm より狭いので、向かいの壁やリブに当たります。爪の前を空けるか、置き駒・形の見直しを検討してください`;
   else if (r.noneA === 0) hint = "1方向では抜けません。斜めを含めた複数のスライド（割り型）を使える動きに入れるか、形を見直してください";
   else if (inner && nb > 0) hint = "固定側の内側のアンダーカットです。傾斜ピンは突き出しで動くので可動側にしか付けにくい。抜き方向を逆にするか、置き駒・形の見直しを検討してください";
-  else if (inner && !r.latDir) hint = "横にも抜けない内側のアンダーカットで、引っかかりが一周しています（穴の内側の溝など）。傾斜ピン1本では抜けません。置き駒・折りたたみコア・形の見直しを検討してください";
+  else if (inner && !r.latDir) hint = "横にも抜けない内側のアンダーカットで、引っかかりの向きが定まりません。置き駒・形の見直しを検討してください";
   else if (inner) hint = "横にも抜けない内側のアンダーカットです。傾斜ピン（ルーズコア）・置き駒・浅ければ無理抜きを使える動きに入れるか、形を見直してください";
   else hint = "一部が横にも抜けません。傾斜ピン・置き駒・形の見直しを検討してください";
-  return { code: TR.UNRES, hint, inner, nb };
+  return { code: TR.UNRES, hint, inner, nb, blocked };
 }
 function stage2(M, S, o) {
   const T = M.T, d = S.d, side = new Int8Array(T), flag = new Uint8Array(T), treat = new Uint8Array(T), bad = new Uint8Array(T);
@@ -701,7 +1055,7 @@ function stage2(M, S, o) {
     if (S.uc[i]) continue;
     const th = S.theta[i]; let s;
     if (th >= Z0) s = 1; else if (th <= -Z0) s = -1;
-    else if (S.up[i] && S.dn[i]) s = M.inner && M.inner[i] ? -1 // 穴の壁など内側の垂直な面は可動側（ピンで抜くのがふつう）
+    else if (S.up[i] && S.dn[i]) s = S.inner[i] ? -1 // 穴の壁など内側の垂直な面は可動側（ピンで抜くのがふつう）
       : (M.C[i * 3] * d[0] + M.C[i * 3 + 1] * d[1] + M.C[i * 3 + 2] * d[2]) >= o.plH ? 1 : -1;
     else s = S.up[i] ? 1 : -1;
     if (o.force && o.force[i]) { // 人が決めた側
@@ -738,6 +1092,18 @@ function stage2(M, S, o) {
     arr.push(M.W[a * 3], M.W[a * 3 + 1], M.W[a * 3 + 2], M.W[b * 3], M.W[b * 3 + 1], M.W[b * 3 + 2]);
   }
   const nLoops = box.size, nShut = Math.max(0, nLoops - 1);
+  // 擦れ合う突き当て: 内側の輪（突き当て）の継ぎ目が、両側とも開く向きに沿った（立った）面の上を通る所は、型どうしが擦れ合うので 3° 以上
+  // （平らな面どうしが当たる突き当ては勾配が要らない）
+  const slideShut = new Uint8Array(T);
+  for (let i = 0; i < T; i++) for (let k = 0; k < 3; k++) {
+    const j = M.adj[i * 3 + k];
+    if (j > i && side[i] * side[j] === -1 && find(M.tv[i * 3 + k]) !== outer && Math.abs(S.theta[i]) < SHUT_WALL && Math.abs(S.theta[j]) < SHUT_WALL) { slideShut[i] = 1; slideShut[j] = 1; }
+  }
+  let nSlideShut = 0;
+  for (let i = 0; i < T; i++) if (slideShut[i]) {
+    nSlideShut++; const thr = Math.max(SHUT_DEG, side[i] > 0 ? o.base + o.tex : o.base), a = Math.abs(S.theta[i]);
+    flag[i] = a < Z0 ? 2 : a < thr ? 1 : 0;
+  }
   // 勾配が足りないまとまり
   const lowMask = new Uint8Array(T); for (let i = 0; i < T; i++) lowMask[i] = !S.uc[i] && (flag[i] === 1 || flag[i] === 2) ? 1 : 0;
   const lowRegions = regionsOf(M, lowMask, false).map(R => {
@@ -750,7 +1116,7 @@ function stage2(M, S, o) {
   const pins = pinCandidates(M, S, side, o.pinD);
   // 部品が可動側に残るか: 内側の壁のうち可動側にある割合
   let wallAll = 0, wallMov = 0;
-  if (M.inner) for (let i = 0; i < T; i++) if (!S.uc[i] && M.inner[i] && Math.abs(S.theta[i]) < WALL_DEG) { wallAll += M.A[i]; if (side[i] < 0) wallMov += M.A[i]; }
+  for (let i = 0; i < T; i++) if (!S.uc[i] && S.inner[i] && Math.abs(S.theta[i]) < WALL_DEG) { wallAll += M.A[i]; if (side[i] < 0) wallMov += M.A[i]; }
   const coreRatio = wallAll > 0 ? wallMov / wallAll : null;
   // 大事な面
   const imp = [];
@@ -758,7 +1124,7 @@ function stage2(M, S, o) {
     const mask = new Uint8Array(T); for (const t of o.important) if (t < T) mask[t] = 1;
     for (const R of regionsOf(M, mask, false)) {
       const g = { fix: 0, mov: 0, slide: 0, other: 0, area: 0 };
-      for (const t of R) { const a = M.A[t]; g.area += a; if (S.uc[t]) { if (treat[t] === TR.SLIDE) g.slide += a; else g.other += a; } else if (bad[t]) g.other += a; else if (side[t] > 0) g.fix += a; else g.mov += a; }
+      for (const t of R) { const a = M.A[t]; g.area += a; if (S.uc[t]) { if (isSlideCode(treat[t])) g.slide += a; else g.other += a; } else if (bad[t]) g.other += a; else if (side[t] > 0) g.fix += a; else g.mov += a; }
       const parts = [["固定側", g.fix], ["可動側", g.mov], ["スライド", g.slide], ["傾斜ピンなど・抜けない所", g.other]].filter(x => x[1] > g.area * 0.02);
       parts.sort((a, b) => b[1] - a[1]);
       imp.push({ tris: R, ...regionInfo(M, R), parts, mixed: parts.length > 1 });
@@ -770,11 +1136,11 @@ function stage2(M, S, o) {
   const areas = { fix: 0, mov: 0, low: 0, zero: 0, uc: 0, slide: 0, lift: 0, bad: 0, all: 0 };
   for (let i = 0; i < T; i++) {
     const a = M.A[i]; areas.all += a;
-    if (S.uc[i]) { const c = treat[i]; if (c === TR.SLIDE) areas.slide += a; else if (c === TR.LIFTER || c === TR.PICK || c === TR.FORCED) areas.lift += a; else areas.uc += a; continue; }
+    if (S.uc[i]) { const c = treat[i]; if (isSlideCode(c)) areas.slide += a; else if (isOtherAction(c)) areas.lift += a; else areas.uc += a; continue; }
     if (side[i] > 0) areas.fix += a; else areas.mov += a;
     if (flag[i] === 1 || flag[i] === 2) areas.low += a; if (flag[i] === 2) areas.zero += a; if (bad[i]) areas.bad += a;
   }
-  return { side, flag, treat, bad, res, pl: new Float32Array(pl), so: new Float32Array(so), nLoops, nShut, lowRegions, badRegions, pins, coreRatio, imp, impCross, areas, o };
+  return { side, flag, treat, bad, res, pl: new Float32Array(pl), so: new Float32Array(so), nLoops, nShut, slideShut, nSlideShut, lowRegions, badRegions, pins, coreRatio, imp, impCross, areas, o };
 }
 function pinCandidates(M, S, side, pinD) {
   const T = M.T, d = S.d, u = S.ax.u, w = S.ax.w, cosF = Math.cos(PIN_FLAT / DEG);
@@ -901,7 +1267,79 @@ function sampleHousing() {
 }
 // 穴のある板: 40×30×4 に 6 mm 角の貫通穴 2 つ
 const samplePlate = () => voxelMesh((x, y, z) => !((x > 8 && x < 14 || x > 26 && x < 32) && y > 12 && y < 18), 40, 30, 4, 1);
-const SAMPLES = { housing: sampleHousing, cover: () => sampleCover(1.5, false), cover0: () => sampleCover(0, false), groove: sampleGroove, snap: () => sampleCover(1.5, true), cyl: sampleCyl, plate: samplePlate };
+// 輪 A から輪 B へ帯を張る（同じ点数）。flip で面の向きを逆に
+function band(t, A, B, flip) {
+  const m = A.length;
+  for (let k = 0; k < m; k++) { const a = A[k], b = A[(k + 1) % m], c = B[(k + 1) % m], e = B[k]; if (!flip) t.push(...a, ...b, ...c, ...a, ...c, ...e); else t.push(...a, ...c, ...b, ...a, ...e, ...c); }
+}
+function fan(t, c, L, flip) { const m = L.length; for (let k = 0; k < m; k++) flip ? t.push(...c, ...L[(k + 1) % m], ...L[k]) : t.push(...c, ...L[k], ...L[(k + 1) % m]); }
+// 外の輪と内の輪（下から上へ）で作る、中が空いた形。上は点でふさぐ（topO・topI）か、輪どうしをつなぐ
+function hollow(outer, inner, topO, topI) {
+  const t = [], n = outer.length - 1;
+  for (let i = 0; i < n; i++) band(t, outer[i], outer[i + 1], false);
+  for (let i = 0; i < inner.length - 1; i++) band(t, inner[i], inner[i + 1], true);
+  band(t, outer[0], inner[0], true);
+  if (topO) { fan(t, topO, outer[n], false); fan(t, topI, inner[inner.length - 1], true); } else band(t, outer[n], inner[inner.length - 1], false);
+  return new Float32Array(t);
+}
+// 多角形（反時計回り）を耳で切って三角形に
+function earClip(poly) {
+  const idx = poly.map((_, i) => i), out = [], ar = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+  for (let guard = 0; idx.length > 3 && guard < 10000; guard++) {
+    let cut = false;
+    for (let i = 0; i < idx.length && !cut; i++) {
+      const ia = idx[(i + idx.length - 1) % idx.length], ib = idx[i], ic = idx[(i + 1) % idx.length], a = poly[ia], b = poly[ib], c = poly[ic];
+      if (ar(a, b, c) <= 1e-12) continue;
+      if (idx.some(j => j !== ia && j !== ib && j !== ic && ar(a, b, poly[j]) >= 0 && ar(b, c, poly[j]) >= 0 && ar(c, a, poly[j]) >= 0)) continue;
+      out.push([ia, ib, ic]); idx.splice(i, 1); cut = true;
+    }
+    if (!cut) break;
+  }
+  if (idx.length === 3) out.push([...idx]);
+  return out;
+}
+// XZ の断面（反時計回り）を Y の向きに押し出す。CAD の書き出しのように大きな三角形になる
+function extrudeXZ(poly, y0, y1) {
+  const t = [], P = (p, y) => [p[0], y, p[1]];
+  for (const [a, b, c] of earClip(poly)) { t.push(...P(poly[a], y0), ...P(poly[b], y0), ...P(poly[c], y0)); t.push(...P(poly[a], y1), ...P(poly[c], y1), ...P(poly[b], y1)); }
+  for (let i = 0; i < poly.length; i++) { const p = poly[i], q = poly[(i + 1) % poly.length]; t.push(...P(p, y0), ...P(q, y1), ...P(q, y0), ...P(p, y0), ...P(p, y1), ...P(q, y1)); }
+  return new Float32Array(t);
+}
+// 外側のスナップフィット（板の上の片持ちの爪・爪の下に板がある・大きな三角形）
+const sampleSnapOut = () => extrudeXZ([[0, 0], [30, 0], [30, 3], [22, 3], [22, 12], [23.5, 12], [23.5, 13.5], [22, 15], [20, 15], [20, 3], [0, 3]], 0, 10);
+// 爪の下に抜き穴をあけたスナップフィット（爪の下を可動側から作る・型の動きが要らない）
+const sampleSnapHole = () => voxelMesh((x, y, z) => (z < 3 && !(x > 22 && x < 24.5 && y > 6 && y < 14)) || (x > 20 && x < 22 && y > 6 && y < 14 && z < 15) || (x > 22 && x < 23.5 && y > 6 && y < 14 && z > 12 && z < 14), 60, 40, 30, 0.5);
+// ねじ（三角の山・軸は Z）。r(θ, z) は谷の半径 R0 から高さ h の山
+const thR = (R0, h, p, sgn) => (a, z) => { const u = (((z - p * a / (2 * Math.PI)) / p) % 1 + 1) % 1; return R0 + sgn * h * (1 - Math.abs(2 * u - 1)); };
+function ringsOf(fr, z0, z1, nz, n) { const L = []; for (let j = 0; j <= nz; j++) { const z = z0 + (z1 - z0) * j / nz, R = []; for (let k = 0; k < n; k++) { const a = 2 * Math.PI * k / n, r = fr(a, z); R.push([r * Math.cos(a), r * Math.sin(a), z]); } L.push(R); } return L; }
+const sampleThreadOut = () => loft(ringsOf(thR(5, 1, 2.5, 1), 0, 10, 64, 72));      // おねじの軸（M12 くらい）
+const sampleNut = () => hollow(ringsOf(() => 9, 0, 10, 64, 72), ringsOf(thR(6, 1, 2.5, -1), 0, 10, 64, 72)); // めねじのナット
+// 内側にビードのあるキャップ（Ø30・下が開いている・ビードの段差 0.5 mm）
+const sampleCap = () => lathe([[0, 11], [13.5, 11], [13.5, 2.4], [13, 1.9], [13, 1.4], [13.5, 0.9], [13.5, 0], [15, 0], [15, 12], [0, 12]], 72);
+// 曲面の筐体（だ円の殻・肉厚 2・下が開いている）。lo は下の端の角度（負なら赤道より下まで続く）
+function sampleShell(lo) {
+  const ring = (a, b, c, ph, n = 64) => { const R = []; for (let k = 0; k < n; k++) { const t = 2 * Math.PI * k / n; R.push([a * Math.cos(ph) * Math.cos(t), b * Math.cos(ph) * Math.sin(t), c * Math.sin(ph)]); } return R; };
+  const O = [], I = [], m = 18;
+  for (let j = 0; j < m; j++) { const ph = lo + (Math.PI / 2 - 0.12 - lo) * j / (m - 1); O.push(ring(40, 25, 15, ph)); I.push(ring(38, 23, 13, ph)); }
+  return hollow(O, I, [0, 0, 15], [0, 0, 13]);
+}
+// 斜めの穴がある壁（厚さ 8・穴は水平から 30° 下がる）
+function sampleAngled() {
+  const s = [8, 0, -8 * Math.tan(30 / DEG)], O = [[0, 0, 0], [0, 20, 0], [0, 20, 16], [0, 0, 16]], H = [[0, 7, 6], [0, 13, 6], [0, 13, 9], [0, 7, 9]];
+  const mv = p => [p[0] + s[0], p[1] + s[1], p[2] + s[2]], t = [];
+  const quad = (a, b, c, d) => t.push(...a, ...b, ...c, ...a, ...c, ...d);
+  for (let k = 0; k < 4; k++) { const k1 = (k + 1) % 4; quad(O[k], O[k1], H[k1], H[k]); quad(mv(O[k]), mv(H[k]), mv(H[k1]), mv(O[k1])); quad(O[k], mv(O[k]), mv(O[k1]), O[k1]); quad(H[k], H[k1], mv(H[k1]), mv(H[k])); }
+  return new Float32Array(t);
+}
+// 内側の爪の前にリブがある箱（傾斜ピンが動ける空きが狭い）
+const sampleClawRib = (g = 2) => voxelMesh((x, y, z) => {
+  let s = !(x > 2 && x < 38 && y > 2 && y < 28 && z < 13);
+  if (x > 2 && x < 3.5 && y > 10 && y < 20 && z > 2 && z < 3) s = true; // 爪（深さ 1.5）
+  if (x > 2 + g && x < 4 + g && y > 8 && y < 22 && z > 4) s = true;     // 爪の前のリブ（壁から g mm・見本は 2 mm・爪の深さは 1.5 mm）
+  return s;
+}, 80, 60, 30, 0.5);
+const SAMPLES = { housing: sampleHousing, cover: () => sampleCover(1.5, false), cover0: () => sampleCover(0, false), groove: sampleGroove, snap: () => sampleCover(1.5, true), cyl: sampleCyl, plate: samplePlate,
+  snapOut: sampleSnapOut, snapHole: sampleSnapHole, threadOut: sampleThreadOut, nut: sampleNut, cap: sampleCap, shell: () => sampleShell(0), shellDeep: () => sampleShell(-12 / DEG), angled: sampleAngled, clawRib: () => sampleClawRib(2) };
 
 // ============ 3D の表示（WebGL） ============
 const R = { gl: null, nTri: 0, nLine: 0, nHl: 0 };
@@ -1026,10 +1464,12 @@ function curAllow(dirs) {
   let slides = 0;
   if (dirs) for (let k = 0; k < 8; k++) {
     const diag = k % 2 === 1;
-    if (diag) { if ($("alDiag").checked) slides |= 1 << k; }
+    if (diag) { if ($("alDiag").checked) slides |= 1 << k; } // 斜め 45° は「斜めの向きのスライド」で入る
     else { const cb = document.querySelector(`#slideBox input[data-k="${k}"]`); if (!cb || cb.checked) slides |= 1 << k; }
   }
-  return { slides, lifter: $("alLifter").checked, pick: $("alPick").checked, forced: $("alForce").checked, forceDepth: Math.max(0, +$("forceDepth").value || 0) };
+  const on = id => !!($(id) && $(id).checked);
+  return { slides, anyLat: on("alDiag"), tilted: on("alTilt"), lifter: on("alLifter"), pick: on("alPick"), unscrew: on("alUnscrew"), collapse: on("alCollapse"),
+    forced: on("alForce"), forceDepth: Math.max(0, +$("forceDepth").value || 0), forcePct: $("resin") ? Math.max(0, +$("forcePct").value || 0) : 0, resin: $("resin") ? $("resin").value : "", collapsePct: COLLAPSE_PCT };
 }
 function buildSlideBox(S) { // スライドの向きのチェック（抜き方向に直角な 4 方向）
   const box = $("slideBox"), keep = {};
@@ -1038,9 +1478,33 @@ function buildSlideBox(S) { // スライドの向きのチェック（抜き方�
   for (const k of [0, 2, 4, 6]) {
     const name = dirName(S.dirs[k]), lab = document.createElement("label");
     lab.className = "chk";
-    lab.innerHTML = `<input type="checkbox" data-k="${k}" data-name="${esc(name)}" ${keep[name] === false ? "" : "checked"}>${esc(name)}`;
+    lab.innerHTML = `<input type="checkbox" data-k="${k}" data-name="${esc(name)}" ${keep[name] === false ? "" : "checked"}>${esc(dirJa(S.dirs[k]))}`;
     box.appendChild(lab);
   }
+  // 開く向きと同じ軸のスライドは選べない
+  const axis = n => n.replace(/[+−-]/g, ""), lat = [0, 2, 4, 6].map(k => axis(dirName(S.dirs[k])));
+  for (const [v, a] of [["lr", "X"], ["fb", "Y"], ["ud", "Z"]]) { const o = $("preset").querySelector(`option[value="${v}"]`); o.disabled = !lat.includes(a); }
+  if ($("preset").selectedOptions[0].disabled) $("preset").value = "std";
+  if ($("preset").value !== "custom") applyPreset(false);
+}
+// 型の作り（よくある組み合わせ）を、型の動きのチェックに写す
+function applyPreset(run = true) {
+  const p = $("preset").value; if (p === "custom") return;
+  const want = { lr: "X", fb: "Y", ud: "Z" }[p], on = (id, v) => { $(id).checked = v; };
+  document.querySelectorAll("#slideBox input[data-k]").forEach(cb => { cb.checked = p === "none" ? false : want ? cb.dataset.name.replace(/[+−-]/g, "") === want : true; });
+  on("alDiag", p === "all"); on("alTilt", p === "all"); on("alLifter", p === "std" || p === "all" || p === "low");
+  on("alUnscrew", p === "all"); on("alCollapse", p === "all"); on("alPick", p === "low"); on("alForce", p === "low");
+  $("forceBox").classList.toggle("dim", !$("alForce").checked);
+  if (run) runStage2();
+}
+// 開く向きのボタンを、隠した選択（#dir）に合わせる
+function syncDirUI() {
+  const v = $("dir").value, ax = v === "custom" ? "C" : v[1], sg = v === "custom" ? "+" : v[0];
+  document.querySelectorAll("#axSeg button").forEach(b => b.setAttribute("aria-checked", String(b.dataset.ax === ax)));
+  const words = { Z: ["上", "下"], Y: ["奥", "手前"], X: ["右", "左"] }[ax];
+  $("sgSeg").classList.toggle("hidden", !words); $("sgLbl").classList.toggle("hidden", !words);
+  if (words) $("sgSeg").querySelectorAll("button").forEach((b, i) => { b.textContent = words[i]; b.setAttribute("aria-checked", String(b.dataset.sg === sg)); });
+  $("customBox").classList.toggle("on", ax === "C");
 }
 function plRange(M, d) {
   let a = Infinity, b = -Infinity;
@@ -1054,7 +1518,7 @@ function curPL() {
 }
 function triColor(i) {
   const S2 = st.S2, show = $("showIssues").checked, t = S2.treat[i];
-  if (st.S1.uc[i]) return t === TR.SLIDE ? COL.slide : (t === TR.LIFTER || t === TR.PICK || t === TR.FORCED) ? COL.lift : COL.uc;
+  if (st.S1.uc[i]) return isSlideCode(t) ? COL.slide : isOtherAction(t) ? COL.lift : COL.uc;
   if (S2.bad[i]) return COL.uc;
   if (show && S2.flag[i] === 2 && !(st.force && st.force[i])) return COL.zero;
   if (show && S2.flag[i] === 1 && !(st.force && st.force[i])) return COL.low;
@@ -1127,18 +1591,38 @@ const posTxt = c => `(${fmt(c[0])}, ${fmt(c[1])}, ${fmt(c[2])})`;
 const sideTxt = s => s > 0 ? "固定側" : s < 0 ? "可動側" : "両方";
 function treatTxt(r, x, S) {
   const base = treatTxt0(r, x, S);
-  const dep = isFinite(r.depth) && x.code !== TR.FORCED ? `。引っかかりの深さの目安 ${fmt(r.depth, 2)} mm${isFinite(r.partW) && r.partW > 0 ? `（その向きの部品の幅の ${fmt(100 * r.depth / r.partW)}%）` : ""}` : "";
+  const dep = isFinite(r.depth) && x.code !== TR.FORCED && x.code !== TR.LIFTER ? `。引っかかりの深さの目安 ${fmt(r.depth, 2)} mm${isFinite(r.partW) && r.partW > 0 ? `（その向きの部品の幅の ${fmt(100 * r.depth / r.partW)}%）` : ""}` : "";
   return base + (x.code === TR.REVERSE || x.code === TR.UNRES ? "" : dep) + (x.rev ? `。<span class="ng">逆勾配の疑い</span>（傾き ${fmt(r.maxAbs)}° 未満の被さり。勾配を逆向きに直せば型の動きが要らないことが多い）` : "");
 }
 function treatTxt0(r, x, S) {
-  const nm = k => dirName(S.dirs[k]);
+  const nm = k => dirJa(S.dirs[k]), mmTxt = v => isFinite(v) ? fmt(v) + " mm" : "—";
   if (x.code === TR.REVERSE) return `<span class="ng">逆勾配の疑い</span>: 壁の傾きが抜く向きと逆（いちばん大きい傾き ${fmt(r.maxAbs)}°）。勾配を逆向きに付け直すと解消することが多い`;
-  if (x.code === TR.SLIDE && !x.split) { const k = x.dirs[0], more = (x.others || []).slice(0, 3).map(nm).join("・"); return `<span class="mid">スライドで抜く</span>: ${nm(k)} 向き・ストロークの目安 ${isFinite(r.stroke[k]) ? fmt(r.stroke[k]) + " mm" : "（省略）"}（実際は数 mm の余裕を足す）${more ? `。ほかに使える向き: ${more}` : ""}`; }
-  if (x.code === TR.SLIDE) return `<span class="mid">割り型（${x.dirs.length} 方向のスライド）で抜く</span>: ${x.dirs.map(k => `${nm(k)}（${isFinite(r.stroke[k]) ? fmt(r.stroke[k]) + " mm" : "—"}）`).join("・")}（ストロークは目安で、大きめに出ます）`;
-  if (x.code === TR.FORCED) return `<span class="mid">無理抜きの候補</span>: 引っかかりの深さの目安 ${fmt(x.depth, 2)} mm${isFinite(r.partW) && r.partW > 0 ? `（その向きの部品の幅の ${fmt(100 * x.depth / r.partW)}%）` : ""}・許した深さ ${fmt(st.S2.o.allow.forceDepth, 2)} mm 以下。樹脂と形で抜けるかを確かめる`;
-  if (x.code === TR.LIFTER) return `<span class="mid">傾斜ピン（ルーズコア）で抜く</span>: 横に抜けない内側のアンダーカット。周りは可動側`;
-  if (x.code === TR.PICK) return `<span class="mid">置き駒で抜く</span>: 部品と一緒に取り出して手で外す`;
+  if (x.code === TR.SLIDE && x.vec) return Math.abs(x.tilt) < 3
+    ? `<span class="mid">斜めの向きのスライドで抜く</span>: ${esc(dirJa(x.vec))} 向き（45° おきでない角度）・ストロークの目安 ${mmTxt(x.strokes[0])}（＋余裕）`
+    : `<span class="mid">角度付きスライドで抜く</span>: ${esc(dirJa(x.vec))} 向き（型の合わせ面から ${fmt(Math.abs(x.tilt), 0)}° ${x.tilt > 0 ? "固定側" : "可動側"}へ傾いて動く）・ストロークの目安 ${mmTxt(x.strokes[0])}（＋余裕）。ふつうのスライドより機構が込み入る`;
+  if (x.code === TR.SLIDE && !x.split) { const more = (x.others || []).slice(0, 3).map(nm).join("・"); return `<span class="mid">スライドで抜く</span>: ${esc(nm(x.dirs[0]))} 向き・ストロークの目安 ${mmTxt(x.strokes[0])}（突き出しで部品に当たらない所まで。実際は数 mm の余裕を足す）${more ? `。ほかに使える向き: ${esc(more)}` : ""}`; }
+  if (x.code === TR.SLIDE) return `<span class="mid">${splitName(x.dirs, S)}で抜く</span>: ${x.dirs.map((k, i) => `${esc(nm(k))}（${mmTxt(x.strokes[i])}）`).join("・")}（スライドの合わせ目に線が残る）${r.ring && r.ring.helix && !r.ring.inner ? "。ねじは、2つ割りにして合わせ目のねじ山を平らにすれば左右の 2 方向で足りる。ねじの軸を型の開く向きに直角に寝かせれば、固定側と可動側だけで作れる" : ""}`;
+  if (x.code === TR.FORCED && x.ring) return `<span class="mid">無理抜きの候補（丸い引っかかり）</span>: 段差 ${fmt(x.depth, 2)} mm・率 ${fmt(x.pct, 1)}%（（大きい径−小さい径）÷小さい径）・許した率 ${fmt(st.S2 ? st.S2.o.allow.forcePct : 0, 1)}% 未満（内向き・真円に近い・周りは可動側）。面取り・丸みがあること、抜くときに部品が逃げられること（ストリッパーなど）を確かめる`;
+  if (x.code === TR.FORCED) return `<span class="mid">無理抜きの候補（爪など）</span>: 引っかかりの深さの目安 ${fmt(x.depth, 2)} mm${isFinite(r.partW) && r.partW > 0 ? `（その向きの部品の幅の ${fmt(100 * x.depth / r.partW)}%）` : ""}・許した深さ ${fmt(st.S2 ? st.S2.o.allow.forceDepth : 0, 2)} mm 以下。爪がたわんで外れるか（樹脂と形）を確かめる。角のある形は丸い形より抜けにくい`;
+  if (x.code === TR.LIFTER) { const need = (x.depth + 1) / Math.tan(LIFTER_DEG / DEG); return `<span class="mid">傾斜ピン（ルーズコア）で抜く</span>: 横に抜けない内側のアンダーカット・周りは可動側。横に動く量は深さ ${fmt(x.depth, 2)} mm＋余裕で、余裕を 1 mm（仮の値）とすると角度 ${LIFTER_DEG}° で突き出し量 ${fmt(need)} mm くらい（出典では余裕 5〜10 mm とするものもある）（tanθ＝横の移動÷突き出し量・角度は 15〜20° が好まれ 25° まで）。横の空き ${isFinite(x.room) ? fmt(x.room, 1) + " mm" : "十分"}${isFinite(x.room) && x.room < x.depth + 3 ? ' <span class="mid">← 傾斜ピンの太さを入れると窮屈</span>' : ""}`; }
+  if (x.code === TR.UNSCREW) return `<span class="mid">回転コア（ねじ抜き）で抜く</span>: ねじ（進み ${fmt(x.lead, 2)} mm）。${r.ring && !r.ring.inner ? "型の中で、ねじを作る回るリング（入れ子）を回して外す" : "型の中でコアを回して外す"}。型は高く、サイクルも延びる`;
+  if (x.code === TR.COLLAPSE) return `<span class="mid">折りたたみコアで抜く</span>: 内側を一周する引っかかり。コアが内側へ縮んで外れる。引っかかりは径の ${fmt(x.pct, 1)}%（目安 ${COLLAPSE_PCT}% 以下）。大きさに合う市販品があるかを確かめる`;
+  if (x.code === TR.PICK) return `<span class="mid">置き駒で抜く</span>: 部品と一緒に取り出して手で外す（少ない数の生産向け）`;
   return `<span class="ng">抜けない</span>: ${esc(x.hint)}`;
+}
+// 向きの呼び方（部品の向き: X が右・Y が奥・Z が上）
+function dirJa(s) {
+  const nm = dirName(s); if (nm.startsWith("(")) return nm;
+  const w = { "+X": "右", "−X": "左", "+Y": "奥", "−Y": "手前", "+Z": "上", "−Z": "下" };
+  const parts = nm.match(/[+−][XYZ]/g) || [];
+  return parts.map(p => w[p]).join("") + "（" + nm + "）";
+}
+function splitName(dirs, S) {
+  if (dirs.length === 2) {
+    const a = S.dirs[dirs[0]], b = S.dirs[dirs[1]];
+    if (dot(a, b) < -0.99) { const ax = [0, 1, 2].find(i => Math.abs(a[i]) > 0.99); if (ax !== undefined) return ["左右割り", "前後割り", "上下割り"][ax] + "（2つ割りのスライド）"; }
+  }
+  return `割り型（${dirs.length} 方向のスライド）`;
 }
 function renderResults() {
   const M = st.M, S1 = st.S1, S2 = st.S2; if (!M || !S2) return;
@@ -1146,7 +1630,7 @@ function renderResults() {
   const nUnres = S2.res.filter(x => x.code === TR.UNRES || x.code === TR.REVERSE).length, nAct = S2.res.length - nUnres;
   const nLow = S2.lowRegions.length, nPin = S2.pins.length, nBad = S2.badRegions.length;
   const warns = [];
-  if (S2.coreRatio !== null && S2.coreRatio < 0.5) warns.push(`内側の壁の ${fmt(100 * S2.coreRatio, 0)}% しか可動側にありません。部品が固定側に残るおそれがあります（抜き方向を逆にすると直ることが多い）`);
+  if (S2.coreRatio !== null && S2.coreRatio < 0.5) warns.push(`内側の壁の ${fmt(100 * S2.coreRatio, 0)}% しか可動側にありません。部品が固定側に残るおそれがあります（固定側の向きを逆にすると直ることが多い）`);
   if (nBad) warns.push(`面ごとに決めた側で抜けない所が ${nBad} か所あります（赤）`);
   if (S2.impCross) warns.push(`大事な面どうしが別の型（${S2.impCross.join("・")}）で作られます。この面の間の寸法は型をまたぐので、型の合わせのずれが加わります`);
   if (M.boundary || M.nonManifold) warns.push(`形が閉じていません（ふちの辺 ${M.boundary}・3枚以上が付く辺 ${M.nonManifold}）。被さりの判定が誤ることがあります`);
@@ -1154,40 +1638,51 @@ function renderResults() {
   for (const g of S2.imp) if (g.mixed) warns.push(`大事な面が ${g.parts.map(p => p[0]).join("と")}にまたがっています。型の合わせ目やスライドをまたぐ寸法は、型の合わせのずれが加わります`);
   if (M.badEdges > 0) warns.push(`面の向きがそろえきれなかった辺が ${M.badEdges} 本あります。判定は信用しにくいです`);
   const v = $("verdict"); v.classList.remove("hidden", "v-ok", "v-mid", "v-ng");
-  v.classList.add(nUnres || nBad ? "v-ng" : (nLow || nAct || warns.length) ? "v-mid" : "v-ok");
-  const head = `抜けない所 ${nUnres} か所・スライドなどで抜く所 ${nAct} か所・勾配が足りない所 ${nLow} か所・エジェクトピンの候補 ${nPin} 点`;
-  v.innerHTML = esc(head) + (warns.length ? "<ul>" + warns.map(w => `<li>${esc(w)}</li>`).join("") + "</ul>" : "");
-  $("quick").classList.remove("hidden");
-  $("quick").innerHTML = `<b>判定:</b> ${esc(head)}。<a href="#verdict">判定の詳しい表へ</a>`;
+  const cls = nUnres || nBad ? "v-ng" : (nLow || nAct || warns.length) ? "v-mid" : "v-ok";
+  v.classList.add(cls);
+  const acts = {}; for (const x of S2.res) if (x.code !== TR.UNRES && x.code !== TR.REVERSE) { const k = x.code === TR.SLIDE ? (x.split ? "割り型" : x.vec ? (Math.abs(x.tilt) < 3 ? "斜めのスライド" : "角度付きスライド") : "スライド") : { [TR.LIFTER]: "傾斜ピン", [TR.PICK]: "置き駒", [TR.FORCED]: "無理抜き", [TR.UNSCREW]: "回転コア", [TR.COLLAPSE]: "折りたたみコア" }[x.code]; acts[k] = (acts[k] || 0) + 1; }
+  const actTxt = Object.entries(acts).map(([k, n]) => `${k} ${n}`).join("・");
+  const vh = cls === "v-ng" ? `この道具の判定では、このままでは型から抜けない所が ${nUnres + nBad} か所あります`
+    : nAct ? `この道具の判定では、型の動きを使えば抜けます（型の動きが ${nAct} か所: ${actTxt}）`
+    : `この道具の判定では、固定側と可動側の 2 枚の型だけで抜けます`;
+  const vCaution = `見落とし・誤りがありえます。型を発注する前に、金型メーカーと確かめてください。`;
+  const items = [
+    nUnres ? `抜けない所 ${nUnres} か所（濃い赤）→ 下の「アンダーカット」で、どの動きを許せば抜けるかを見る` : "",
+    nAct && cls === "v-ng" ? `型の動きで抜ける所 ${nAct} か所（${actTxt}）` : "",
+    nLow ? `勾配が足りない所 ${nLow} か所（黄・オレンジ）` : `勾配は足りています（必要 ${fmt(S2.o.base, 2)}°）`,
+    S2.nSlideShut ? `型どうしが擦れ合う突き当ての面 ${S2.nSlideShut} 枚は ${SHUT_DEG}° 以上で見ています` : "",
+    `エジェクトピンの候補 ${nPin} 点`,
+  ].filter(Boolean);
+  $("miniVTxt").textContent = vh; $("miniV").className = "miniV " + cls;
+  v.innerHTML = `<div class="vh">${esc(vh)}</div><div class="vh vcaution">${esc(vCaution)}</div><ul>${items.map(x => `<li>${esc(x)}</li>`).join("")}${warns.map(w => `<li class="ng">${esc(w)}</li>`).join("")}</ul>`;
   const size = [0, 1, 2].map(k => fmt(M.bmax[k] - M.bmin[k])).join(" × ");
   const closed = M.boundary === 0 && M.nonManifold === 0;
   const fixTxt = [M.orientFixed ? `向きが食い違っていた三角形 ${M.orientFixed} 枚をそろえました` : "", M.flipped ? "面の向きが裏返っていた部品を直しました" : "", M.badEdges ? `<span class="ng">そろえきれない辺 ${M.badEdges} 本</span>` : ""].filter(Boolean).join("。");
-  let h = `<h3>形状</h3><div class="tblwrap"><table>
-    <tr><th>ファイル</th><td>${esc(st.name)}</td></tr>
-    <tr><th>大きさ（X × Y × Z）</th><td>${size} mm</td></tr>
-    <tr><th>三角形の数</th><td>${M.T.toLocaleString()}${M.comps > 1 ? `（つながった部品 ${M.comps} 個）` : ""}</td></tr>
-    <tr><th>閉じているか</th><td>${closed ? '<span class="ok">閉じている</span>' : `<span class="ng">閉じていない</span>（ふちの辺 ${M.boundary}・3枚以上が付く辺 ${M.nonManifold}）。判定が誤ることがあります`}${fixTxt ? "。" + fixTxt : ""}</td></tr>
-    <tr><th>抜き方向</th><td>${esc(dirName(S1.d))}（部品から見て固定側がある向き）・垂直な面の分け目 ${fmt(S2.o.plH)} mm</td></tr>
-    <tr><th>部品が可動側に残るか</th><td>${S2.coreRatio === null ? "判定できない（内側の壁が無い）" : `内側の壁の ${fmt(100 * S2.coreRatio, 0)}% が可動側 → ${S2.coreRatio >= 0.5 ? '<span class="ok">可動側に残りやすい</span>' : '<span class="ng">固定側に残るおそれ</span>'}`}</td></tr>
-    <tr><th>パーティングライン</th><td>外側の輪 ${S2.nLoops ? 1 : 0} 本・穴や窓のふち（突き当て） ${S2.nShut} か所</td></tr>
-  </table></div>
-  <h3>面積の内訳</h3><div class="tblwrap"><table>
-    <tr><th>固定側（キャビティ）</th><td class="num">${pct(a.fix)}</td><th>可動側（コア）</th><td class="num">${pct(a.mov)}</td></tr>
-    <tr><th>勾配が足りない（0° を含む）</th><td class="num">${pct(a.low)}</td><th>うち勾配 0（垂直）</th><td class="num">${pct(a.zero)}</td></tr>
-    <tr><th>スライドで作る</th><td class="num">${pct(a.slide)}</td><th>傾斜ピン・置き駒・無理抜き</th><td class="num">${pct(a.lift)}</td></tr>
-    <tr><th>抜けない</th><td class="num">${pct(a.uc + a.bad)}</td><th>表面積の合計</th><td class="num">${fmt(a.all, 0)} mm²</td></tr>
-  </table></div>`;
-  h += `<h3>アンダーカット（${S2.res.length} か所・面積の大きい順）</h3>`;
+  const go = (attr, i, lab) => `<td class="go"><button class="small" ${attr}="${i}" aria-label="${lab} を 3D で見る">3D で見る</button></td>`;
+  let h = `<h3>アンダーカット（${S2.res.length} か所・面積の大きい順）</h3>`;
   if (!S2.res.length) h += `<p class="ok">ありません（この向きで、固定側か可動側のどちらかから抜けます）。</p>`;
-  else h += `<div class="tblwrap"><table><tr><th>#</th><th>どこ（中心 mm）</th><th class="num">面積</th><th>周りの型</th><th>抜き方</th><th></th></tr>` + S1.ucRegions.slice(0, 30).map((r, i) => `<tr><td data-label="U${i + 1}">U${i + 1}</td><td>${posTxt(r.center)}</td><td class="num">${fmt(r.area)} mm²</td><td>${sideTxt(S2.res[i].nb)}</td><td>${treatTxt(r, S2.res[i], S1)}</td><td><button class="small" data-uc="${i}" aria-label="U${i + 1} を 3D で見る">見る</button></td></tr>`).join("") + `</table></div>` + (S2.res.length > 30 ? `<p class="note">ほか ${S2.res.length - 30} か所は省きました。</p>` : "");
-  if (nBad) h += `<h3>面ごとに決めた側で抜けない所（${nBad} か所）</h3><div class="tblwrap"><table><tr><th>#</th><th>どこ</th><th class="num">面積</th><th></th></tr>` + S2.badRegions.slice(0, 20).map((r, i) => `<tr><td data-label="F${i + 1}">F${i + 1}</td><td>${posTxt(r.center)}</td><td class="num">${fmt(r.area)} mm²</td><td><button class="small" data-bad="${i}" aria-label="F${i + 1} を 3D で見る">見る</button></td></tr>`).join("") + `</table></div><p class="note">決めた側に対して勾配が逆か、被さりがあります。指定を戻すか、形を見直してください。</p>`;
-  if (S2.imp.length) h += `<h3>大事な面（${S2.imp.length} か所）</h3><div class="tblwrap"><table><tr><th>#</th><th>どこ</th><th>どの型で作るか</th><th></th></tr>` + S2.imp.map((g, i) => `<tr><td data-label="K${i + 1}">K${i + 1}</td><td>${posTxt(g.center)}</td><td>${g.parts.map(p => p[0]).join("・")}${g.mixed ? ' <span class="ng">← またがる</span>' : ' <span class="ok">← 1つの型の中</span>'}</td><td><button class="small" data-imp="${i}" aria-label="K${i + 1} を 3D で見る">見る</button></td></tr>`).join("") + `</table></div>`;
+  else h += `<table class="list">` + S1.ucRegions.slice(0, 30).map((r, i) => `<tr><td data-label="U${i + 1}">U${i + 1}　<span class="note">面積 ${fmt(r.area)} mm²・中心 ${posTxt(r.center)}・周りは${sideTxt(S2.res[i].nb)}</span></td><td>${treatTxt(r, S2.res[i], S1)}</td>${go("data-uc", i, "U" + (i + 1))}</tr>`).join("") + `</table>` + (S2.res.length > 30 ? `<p class="note">ほか ${S2.res.length - 30} か所は省きました。</p>` : "");
+  if (nBad) h += `<h3>面ごとに決めた側で抜けない所（${nBad} か所）</h3><table class="list">` + S2.badRegions.slice(0, 20).map((r, i) => `<tr><td data-label="F${i + 1}">F${i + 1}　<span class="note">面積 ${fmt(r.area)} mm²・中心 ${posTxt(r.center)}</span></td>${go("data-bad", i, "F" + (i + 1))}</tr>`).join("") + `</table><p class="note">決めた側に対して勾配が逆か、被さりがあります。指定を戻すか、形を見直してください。</p>`;
+  if (S2.imp.length) h += `<h3>大事な面（${S2.imp.length} か所）</h3><table class="list">` + S2.imp.map((g, i) => `<tr><td data-label="K${i + 1}">K${i + 1}　<span class="note">中心 ${posTxt(g.center)}</span></td><td>${g.parts.map(p => p[0]).join("・")} で作る${g.mixed ? ' <span class="ng">← またがる</span>' : ' <span class="ok">← 1つの型の中</span>'}</td>${go("data-imp", i, "K" + (i + 1))}</tr>`).join("") + `</table>`;
   h += `<h3>勾配が足りない所（${nLow} か所・必要 ${fmt(S2.o.base, 2)}°${S2.o.tex ? `／固定側はシボ込みで ${fmt(S2.o.base + S2.o.tex, 2)}°` : ""}）</h3>`;
   if (!nLow) h += `<p class="ok">ありません。</p>`;
-  else h += `<div class="tblwrap"><table><tr><th>#</th><th>どこ（中心 mm）</th><th>型の側</th><th class="num">いちばん小さい勾配</th><th class="num">面積</th><th></th></tr>` + S2.lowRegions.slice(0, 30).map((r, i) => `<tr><td data-label="D${i + 1}">D${i + 1}</td><td>${posTxt(r.center)}</td><td>${sideTxt(r.side)}</td><td class="num">${r.minA < Z0 ? "0°（垂直）" : fmt(r.minA, 2) + "°"}</td><td class="num">${fmt(r.area)} mm²</td><td><button class="small" data-low="${i}" aria-label="D${i + 1} を 3D で見る">見る</button></td></tr>`).join("") + `</table></div>` + (nLow > 30 ? `<p class="note">ほか ${nLow - 30} か所は省きました。</p>` : "");
+  else h += `<table class="list">` + S2.lowRegions.slice(0, 30).map((r, i) => `<tr><td data-label="D${i + 1}">D${i + 1}　<span class="note">面積 ${fmt(r.area)} mm²・中心 ${posTxt(r.center)}</span></td><td>${sideTxt(r.side)}・いちばん小さい勾配 ${r.minA < Z0 ? '<span class="mid">0°（垂直）</span>' : fmt(r.minA, 2) + "°"}</td>${go("data-low", i, "D" + (i + 1))}</tr>`).join("") + `</table>` + (nLow > 30 ? `<p class="note">ほか ${nLow - 30} か所は省きました。</p>` : "");
   h += `<h3>エジェクトピンの候補（${nPin} 点・径 ${fmt(S2.o.pinD)} mm）</h3>`;
   if (!nPin) h += `<p class="mid">径 ${fmt(S2.o.pinD)} mm のピン（＋余裕 ${PIN_CLR} mm）が入る、可動側の平らな所が見つかりませんでした。ピン径を小さくするか、ピンを当てる台（ボス）を足すことを検討してください。</p>`;
-  else h += `<div class="tblwrap"><table><tr><th>#</th><th>位置（mm）</th><th class="num">入る円の半径</th><th class="num">その平らな所の面積</th><th></th></tr>` + S2.pins.map((p, i) => `<tr><td data-label="E${i + 1}">E${i + 1}</td><td>${posTxt(p.p)}</td><td class="num">${fmt(p.r)} mm</td><td class="num">${fmt(p.area)} mm²</td><td><button class="small" data-pin="${i}" aria-label="E${i + 1} を 3D で見る">見る</button></td></tr>`).join("") + `</table></div><p class="note">平らで広い所だけを選んでいます。リブ・ボスの根元や、離れにくい所の近くに置くのが基本です。外観面かどうかは見ていません。</p>`;
+  else h += `<details><summary>${nPin} 点の位置を見る</summary><table class="list">` + S2.pins.map((p, i) => `<tr><td data-label="E${i + 1}">E${i + 1}　<span class="note">位置 ${posTxt(p.p)}・入る円の半径 ${fmt(p.r)} mm・平らな所 ${fmt(p.area)} mm²</span></td>${go("data-pin", i, "E" + (i + 1))}</tr>`).join("") + `</table></details><p class="note">平らで広い所だけを選んでいます。リブ・ボスの根元や、離れにくい所の近くに置くのが基本です。外観面かどうかは見ていません。</p>`;
+  h += `<details><summary>形と面積の内訳</summary><div class="tblwrap"><table>
+    <tr><th>ファイル</th><td>${esc(st.name)}</td></tr>
+    <tr><th>大きさ（X × Y × Z）</th><td>${size} mm</td></tr>
+    <tr><th>三角形の数</th><td>${M.T.toLocaleString()}${M.T > M.T0 ? `（元の ${M.T0.toLocaleString()} 枚の長い辺を割った）` : ""}${M.comps > 1 ? `・つながった部品 ${M.comps} 個` : ""}</td></tr>
+    <tr><th>閉じているか</th><td>${closed ? '<span class="ok">閉じている</span>' : `<span class="ng">閉じていない</span>（ふちの辺 ${M.boundary}・3枚以上が付く辺 ${M.nonManifold}）。判定が誤ることがあります`}${fixTxt ? "。" + fixTxt : ""}</td></tr>
+    <tr><th>固定側がある向き</th><td>${esc(dirJa(S1.d))}・垂直な面の分け目 ${fmt(S2.o.plH)} mm</td></tr>
+    <tr><th>部品が可動側に残るか</th><td>${S2.coreRatio === null ? "判定できない（内側の壁が無い）" : `内側の壁の ${fmt(100 * S2.coreRatio, 0)}% が可動側 → ${S2.coreRatio >= 0.5 ? '<span class="ok">可動側に残りやすい</span>' : '<span class="ng">固定側に残るおそれ</span>'}`}</td></tr>
+    <tr><th>パーティングライン</th><td>外側の輪 ${S2.nLoops ? 1 : 0} 本・穴や窓のふち（突き当て） ${S2.nShut} か所</td></tr>
+    <tr><th>固定側／可動側</th><td>${pct(a.fix)}／${pct(a.mov)}</td></tr>
+    <tr><th>勾配が足りない（うち 0°）</th><td>${pct(a.low)}（${pct(a.zero)}）</td></tr>
+    <tr><th>スライド／ほかの型の動き／抜けない</th><td>${pct(a.slide)}／${pct(a.lift)}／${pct(a.uc + a.bad)}</td></tr>
+    <tr><th>表面積の合計</th><td>${fmt(a.all, 0)} mm²</td></tr>
+  </table></div></details>`;
   $("results").innerHTML = h;
 }
 async function runAll(resetPL) {
@@ -1197,7 +1692,7 @@ async function runAll(resetPL) {
   try {
     const t0 = performance.now();
     const ax = curAxis();
-    if (!ax) { st.S1 = null; st.S2 = null; $("results").innerHTML = ""; $("verdict").classList.add("hidden"); $("quick").classList.add("hidden"); R.nLine = 0; setStatus("数値で決める抜き方向が (0, 0, 0) です。X・Y・Z のどれかに 0 でない数を入れてください。"); return; }
+    if (!ax) { st.S1 = null; st.S2 = null; $("results").innerHTML = ""; $("verdict").classList.add("hidden"); $("miniV").classList.add("hidden"); $("quick").classList.add("hidden"); R.nLine = 0; setStatus("数値で決める抜き方向が (0, 0, 0) です。X・Y・Z のどれかに 0 でない数を入れてください。"); return; }
     setStatus("計算中… 0%");
     const S1 = await stage1(st.M, st.B, ax, alive, f => setStatus(`計算中… ${Math.round(f * 100)}%`));
     if (!alive()) return;
@@ -1207,7 +1702,7 @@ async function runAll(resetPL) {
     setStatus(`${st.name}・三角形 ${st.M.T.toLocaleString()}・${fmt((performance.now() - t0) / 1000)} 秒`);
   } catch (e) { if (e === CANCEL) return; setStatus("計算できませんでした: " + e.message); console.error(e); }
 }
-const lastGood = { thr: 1, tex: 0, pin: 3, forceDepth: 0.3 };
+const lastGood = { thr: 1, tex: 0, pin: 3, forceDepth: 0 };
 function numIn(id, min, max) { // 使えない値は欄を赤くして、前の使える値で計算する
   const el = $(id), s = el.value.trim(), v = +s, ok = s !== "" && isFinite(v) && v >= min && v <= max;
   el.style.borderColor = ok ? "" : "var(--bad)"; el.setAttribute("aria-invalid", ok ? "false" : "true");
@@ -1227,13 +1722,13 @@ function runStage2() {
 }
 function clearResults(msg) {
   st.job++; st.M = null; st.S1 = null; st.S2 = null; R.nTri = 0; R.nLine = 0; R.nHl = 0; requestDraw();
-  $("results").innerHTML = ""; $("verdict").classList.add("hidden"); $("quick").classList.add("hidden"); $("pickInfo").style.display = "none";
+  $("results").innerHTML = ""; $("verdict").classList.add("hidden"); $("miniV").classList.add("hidden"); $("quick").classList.add("hidden"); $("pickInfo").style.display = "none";
   setStatus(msg);
 }
 async function loadRaw(raw, name) {
   const job = ++st.job;
   st.raw = raw; st.name = name; $("cmpOut").innerHTML = ""; st.S1 = null; st.S2 = null;
-  $("results").innerHTML = ""; $("verdict").classList.add("hidden"); $("quick").classList.add("hidden"); $("pickInfo").style.display = "none";
+  $("results").innerHTML = ""; $("verdict").classList.add("hidden"); $("miniV").classList.add("hidden"); $("quick").classList.add("hidden"); $("pickInfo").style.display = "none";
   setStatus("読み込み中…"); await tick(); if (job !== st.job) return;
   const M = buildMesh(raw, +$("unit").value), B = buildBVH(M);
   if (job !== st.job) return;
@@ -1263,7 +1758,7 @@ async function compareAxes() {
         const a = st.M.A[i];
         if (S.uc[i]) { ua += a; continue; }
         if (Math.abs(S.theta[i]) < thr) la += a;
-        if (st.M.inner && st.M.inner[i] && Math.abs(S.theta[i]) < WALL_DEG) {
+        if (S.inner[i] && Math.abs(S.theta[i]) < WALL_DEG) {
           // ＋向きで開いたとき、この壁がどちらの型になるか（本体の判定と同じ。どちらからも抜ける垂直な壁は分け目しだいなので数えない）
           const th = S.theta[i]; let s = 0;
           if (th >= Z0) s = 1; else if (th <= -Z0) s = -1; else if (S.up[i] && !S.dn[i]) s = 1; else if (S.dn[i] && !S.up[i]) s = -1;
@@ -1318,13 +1813,20 @@ function smoothRegion(M, seed, maxDeg = 20) { // なめらかにつながった�
 // ============ 操作 ============
 function bindUI() {
   $("file").addEventListener("change", e => { const f = e.target.files[0]; if (f) loadFile(f); });
-  $("sample").addEventListener("change", e => { const k = e.target.value; if (!k) return; $("fileMsg").textContent = ""; $("dir").value = "+Z"; $("customBox").classList.remove("on"); loadRaw(SAMPLES[k](), "見本: " + e.target.selectedOptions[0].text); });
+  $("sample").addEventListener("change", e => { const k = e.target.value; if (!k) return; $("fileMsg").textContent = ""; $("dir").value = "+Z"; syncDirUI(); loadRaw(SAMPLES[k](), "見本: " + e.target.selectedOptions[0].text); });
+  const drop = $("drop");
+  drop.addEventListener("dragover", e => { e.preventDefault(); drop.classList.add("over"); });
+  drop.addEventListener("dragleave", () => drop.classList.remove("over"));
+  drop.addEventListener("drop", e => { e.preventDefault(); drop.classList.remove("over"); const f = e.dataTransfer.files[0]; if (f) loadFile(f); });
+  $("axSeg").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; const cur = $("dir").value; $("dir").value = b.dataset.ax === "C" ? "custom" : (cur === "custom" ? "+" : cur[0]) + b.dataset.ax; syncDirUI(); runAll(true); });
+  $("sgSeg").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; const cur = $("dir").value; if (cur === "custom") return; $("dir").value = b.dataset.sg + cur[1]; syncDirUI(); runAll(true); });
+  $("preset").addEventListener("change", () => applyPreset(true));
+  $("moveBox").addEventListener("change", e => { if (e.target.closest("#forceBox")) return; $("preset").value = "custom"; $("forceBox").classList.toggle("dim", !$("alForce").checked); runStage2(); });
+  $("resin").addEventListener("change", () => { const r = RESINS[$("resin").value]; if (r) $("forcePct").value = r[1]; runStage2(); });
+  $("forcePct").addEventListener("input", () => { const v = +$("forcePct").value, m = Object.entries(RESINS).find(([, r]) => r[1] === v && r[1] > 0); $("resin").value = m ? m[0] : "own"; runStage2(); });
   $("unit").addEventListener("change", () => { if (st.raw) loadRaw(st.raw, st.name); });
-  $("dir").addEventListener("change", () => { $("customBox").classList.toggle("on", $("dir").value === "custom"); runAll(true); });
   for (const id of ["cx", "cy", "cz"]) $(id).addEventListener("change", () => runAll(true));
   for (const id of ["thr", "tex", "pin", "pl", "forceDepth"]) $(id).addEventListener("input", runStage2);
-  for (const id of ["alDiag", "alLifter", "alPick", "alForce"]) $(id).addEventListener("change", runStage2);
-  $("slideBox").addEventListener("change", runStage2);
   for (const id of ["showIssues", "showPL", "showPins"]) $(id).addEventListener("change", colorize);
   $("cmp").addEventListener("click", compareAxes);
   const clearHl = () => { st.hl = null; showHlBar(null); colorize(); };
@@ -1339,10 +1841,10 @@ function bindUI() {
     if (b.dataset.bad) focusOn(st.S2.badRegions[+b.dataset.bad], "F" + (+b.dataset.bad + 1));
     if (b.dataset.imp) focusOn(st.S2.imp[+b.dataset.imp], "K" + (+b.dataset.imp + 1));
     if (b.dataset.pin) { const p = st.S2.pins[+b.dataset.pin]; st.hl = null; st.hlFrom = "E" + (+b.dataset.pin + 1); showHlBar(`${st.hlFrom} の位置を表示中（緑の輪）`); cam.target = p.p.slice(); cam.dist = Math.max(st.M.diag * 0.8, 1); const d = st.S1.d; cam.yaw = Math.atan2(-d[1], -d[0]) || -Math.PI / 2; cam.pitch = Math.max(-1.35, Math.min(1.35, Math.asin(-d[2]))); colorize(); smoothScroll($("viewWrap")); }
-    if (b.dataset.axis) { $("dir").value = b.dataset.axis; $("customBox").classList.remove("on"); runAll(true); }
+    if (b.dataset.axis) { $("dir").value = b.dataset.axis; syncDirUI(); runAll(true); }
     if (b.dataset.force !== undefined && st.pick >= 0) { const v = +b.dataset.force; for (const t of smoothRegion(st.M, st.pick)) if (!st.S1.uc[t]) st.force[t] = v; runStage2(); showPick(st.pick); }
     if (b.dataset.impt && st.pick >= 0) { const reg = smoothRegion(st.M, st.pick), on = !st.imp.has(st.pick); for (const t of reg) on ? st.imp.add(t) : st.imp.delete(t); runStage2(); showPick(st.pick); }
-    if (b.dataset.usedir && st.pick >= 0) { const i = st.pick; $("dir").value = "custom"; $("customBox").classList.add("on"); $("cx").value = fmt(st.M.N[i * 3], 4); $("cy").value = fmt(st.M.N[i * 3 + 1], 4); $("cz").value = fmt(st.M.N[i * 3 + 2], 4); runAll(true); }
+    if (b.dataset.usedir && st.pick >= 0) { const i = st.pick; $("dir").value = "custom"; syncDirUI(); $("cx").value = fmt(st.M.N[i * 3], 4); $("cy").value = fmt(st.M.N[i * 3 + 1], 4); $("cz").value = fmt(st.M.N[i * 3 + 2], 4); runAll(true); }
   });
   const cv = $("view"), wrap = $("viewWrap");
   wrap.addEventListener("dragover", e => e.preventDefault());
@@ -1395,7 +1897,7 @@ function pick(e) {
 // ============ 自己試験 ============
 async function selfTest() {
   const res = [], t = (name, ok, info = "") => res.push({ name, ok: !!ok, info });
-  const allowAll = { slides: 255, lifter: true, pick: false, forced: false, forceDepth: 0 };
+  const allowAll = { slides: 255, anyLat: false, tilted: false, lifter: true, pick: false, unscrew: false, collapse: false, forced: false, forceDepth: 0, forcePct: 0 };
   const run = async (raw, dir = "+Z", o = {}) => {
     const M = buildMesh(raw, 1), B = buildBVH(M); M.inner = await computeInner(M, B);
     const ax = Array.isArray(dir) ? makeAxis(dir) : makeAxis(AXKEY[dir]);
@@ -1413,7 +1915,7 @@ async function selfTest() {
   t("STL でないファイルは読めないと言う", threw);
   // 2. 見本はすべて閉じている
   const open = Object.entries(SAMPLES).filter(([, f]) => { const M = buildMesh(f(), 1); return M.boundary || M.nonManifold || M.badEdges; }).map(([k]) => k);
-  t("見本 7 種はすべて閉じていて、面の向きもそろっている", open.length === 0, open.join(","));
+  t(`見本 ${Object.keys(SAMPLES).length} 種はすべて閉じていて、面の向きもそろっている`, open.length === 0, open.join(","));
   // 3. ふた（勾配 1.5°）
   const A = await run(cv);
   const vExp = (60 * 40 * 20) - (56 * 36 * 18);
@@ -1441,7 +1943,9 @@ async function selfTest() {
   const rev = cv.slice(); for (let i = 0; i < rev.length / 9; i++) flipTri(rev, i);
   const Mr = buildMesh(rev, 1);
   t("面の向きが全部裏返ったデータを直す", Mr.flipped && Mr.vol > 0);
-  const mix = cv.slice(); flipTri(mix, ow); flipTri(mix, iw);
+  const M0 = buildMesh(cv, 1, { refine: false }); // 元の三角形の番号で探す（細かく割ると番号が変わる）
+  const ow0r = findTri(M0, (n, c) => n[1] < -0.9 && c[1] < 1), iw0r = findTri(M0, (n, c) => n[1] > 0.9 && c[1] < 5 && c[2] < 17);
+  const mix = cv.slice(); flipTri(mix, ow0r); flipTri(mix, iw0r);
   const X = await run(mix);
   t("一部（2枚）だけ裏返ったデータは、となりに合わせてそろえ、判定は元と同じ", X.M.orientFixed === 2 && X.M.badEdges === 0 && X.S1.ucRegions.length === 0 && X.S2.lowRegions.length === 0, `そろえた ${X.M.orientFixed}`);
   // 6. 勾配なし
@@ -1450,7 +1954,8 @@ async function selfTest() {
   t("勾配なしのふた: 外の壁は勾配 0（垂直）", Z.S2.flag[ow0] === 2);
   t("勾配なしのふた: 内の壁は可動側（固定側の向きは天井に当たる）", Z.S2.side[iw0] === -1 && Z.S2.flag[iw0] === 2);
   const Zhi = stage2(Z.M, Z.S1, { ...Z.opt, plH: 10 });
-  t("分け目の高さを 10 にすると外の壁が上下に分かれ、内の壁は可動側のまま", Zhi.side[iw0] === -1 && Zhi.pl.length > Z.S2.pl.length);
+  const plZ = a => { const z = [...a].filter((v, i) => i % 3 === 2); return z.reduce((s, v) => s + v, 0) / (z.length || 1); };
+  t("分け目の高さを 10 にすると外の壁が上下に分かれ（PL が高さ 10 付近）、内の壁は可動側のまま", Zhi.side[iw0] === -1 && Math.abs(plZ(Zhi.pl) - 10) < 1 && Math.abs(plZ(Z.S2.pl)) < 0.5, fmt(plZ(Zhi.pl), 2));
   // 7. 面ごとに側を決める・大事な面
   const fz = new Int8Array(A.M.T); for (const i of smoothRegion(A.M, ow)) fz[i] = -1;
   const Af = stage2(A.M, A.S1, { ...A.opt, force: fz });
@@ -1465,16 +1970,16 @@ async function selfTest() {
   const G = await run(sampleGroove());
   const g0 = G.S1.ucRegions[0], gx = G.S2.res[0];
   t("横の溝: アンダーカット 1 か所（つなぎ目で分かれない）", G.S1.ucRegions.length === 1);
-  t("横の溝: スライドで抜け、いちばん短いのは +X 向き・約 5 mm", gx && gx.code === TR.SLIDE && dirName(G.S1.dirs[gx.dirs[0]]) === "+X" && g0.stroke[gx.dirs[0]] > 4.8 && g0.stroke[gx.dirs[0]] < 5.6, gx && gx.dirs ? `${dirName(G.S1.dirs[gx.dirs[0]])} ${fmt(g0.stroke[gx.dirs[0]], 2)}` : "");
+  t("横の溝: スライドで抜け、いちばん短いのは +X 向き・約 5 mm", gx && gx.code === TR.SLIDE && dirName(G.S1.dirs[gx.dirs[0]]) === "+X" && gx.strokes[0] > 4.8 && gx.strokes[0] < 5.6, gx && gx.dirs ? `${dirName(G.S1.dirs[gx.dirs[0]])} ${fmt(gx.strokes[0], 2)}` : "");
   const Gn = stage2(G.M, G.S1, { ...G.opt, allow: { ...allowAll, slides: 255 & ~1 } });
   t("+X のスライドを使えなくすると、ほかの向き（±Y 方向を含む）で抜く", Gn.res[0].code === TR.SLIDE && dirName(G.S1.dirs[Gn.res[0].dirs[0]]) !== "+X");
   const G0 = stage2(G.M, G.S1, { ...G.opt, allow: { ...allowAll, slides: 0 } });
   t("スライドを全部使えなくすると「抜けない」と出て、+X を入れれば抜けると言う", G0.res[0].code === TR.UNRES && /\+X/.test(G0.res[0].hint));
   const Gf = stage2(G.M, G.S1, { ...G.opt, allow: { ...allowAll, slides: 0, forced: true, forceDepth: 6 } });
-  t("無理抜きを深さ 6 mm まで許すと無理抜きの候補になる", Gf.res[0].code === TR.FORCED);
+  t("外側の横の溝（周りは固定側）は、深さ 6 mm まで許しても無理抜きにしない（部品がたわんで外れる形ではない）", Gf.res[0].code === TR.UNRES && Gf.res[0].nb > 0);
   t("横の溝: 引っかかりの深さは約 5 mm（+X 向き）", Math.abs(g0.depth - 5) < 0.4 && g0.latDir && g0.latDir[0] > 0.9, fmt(g0.depth, 2));
   const Gf2 = stage2(G.M, G.S1, { ...G.opt, allow: { ...allowAll, forced: true, forceDepth: 6 } });
-  t("無理抜きを許すと、スライドが使えても浅いものは無理抜きを先に出す", Gf2.res[0].code === TR.FORCED);
+  t("外側の横の溝は、無理抜きを許してもスライドで抜く（無理抜きは可動側の爪・内側の丸い形だけ）", Gf2.res[0].code === TR.SLIDE);
   t("横の溝: ピンの候補は底面", G.S2.pins.length >= 1 && G.S2.pins.every(p => Math.abs(p.p[2]) < 1e-3));
   // 9. 傾いた部品（数値の抜き方向）
   const rot = sampleGroove().slice(), ca = Math.cos(20 / DEG), sa = Math.sin(20 / DEG);
@@ -1504,7 +2009,7 @@ async function selfTest() {
   const Hs = await run(sampleHousing());
   const wi = Hs.S1.ucRegions.findIndex(r => r.center[1] > 28), si = Hs.S1.ucRegions.findIndex(r => r.center[0] < 3);
   t("筐体: アンダーカットは窓と爪の 2 か所", Hs.S1.ucRegions.length === 2 && wi >= 0 && si >= 0, Hs.S1.ucRegions.map(r => posTxt(r.center)).join(" "));
-  t("筐体: 窓は +Y のスライド・ストローク 2 mm（肉厚）", wi >= 0 && Hs.S2.res[wi].code === TR.SLIDE && dirName(Hs.S1.dirs[Hs.S2.res[wi].dirs[0]]) === "+Y" && Math.abs(Hs.S1.ucRegions[wi].stroke[Hs.S2.res[wi].dirs[0]] - 2) < 0.01);
+  t("筐体: 窓は +Y のスライド・ストローク約 2 mm（肉厚）", wi >= 0 && Hs.S2.res[wi].code === TR.SLIDE && dirName(Hs.S1.dirs[Hs.S2.res[wi].dirs[0]]) === "+Y" && Math.abs(Hs.S2.res[wi].strokes[0] - 2) < 0.1, wi >= 0 && Hs.S2.res[wi].strokes ? fmt(Hs.S2.res[wi].strokes[0], 2) : "");
   t("筐体: 内側の爪は傾斜ピン", si >= 0 && Hs.S2.res[si].code === TR.LIFTER);
   const Hf = stage2(Hs.M, Hs.S1, { ...Hs.opt, allow: { ...allowAll, forced: true, forceDepth: 2.5 } });
   t("筐体: 壁を突き抜けた窓は、無理抜きを深く許しても無理抜きにしない", wi >= 0 && Hf.res[wi].code === TR.SLIDE);
@@ -1526,12 +2031,77 @@ async function selfTest() {
     if (a === b) same++;
   }
   t("光線の当たり: 木（BVH）と総当たりが 300 本すべて同じ", same === 300, `${same}/300`);
+  // 17. 現実の部品の型（2026-12-08 足した見本）
+  const So = await run(sampleSnapOut());
+  t("外側のスナップ（大きな三角形の CAD 風）: 三角形を細かく割って、爪の陰だけ（120 mm²±10%）をアンダーカットにする", So.M.T > So.M.T0 && So.S1.ucRegions.length === 1 && Math.abs(So.S1.ucRegions[0].area - 120) < 12, `${So.M.T0}→${So.M.T} 枚・${So.S1.ucRegions.length ? fmt(So.S1.ucRegions[0].area) : "—"} mm²`);
+  t("外側のスナップ: +X のスライド。爪の下に板があるので、ストロークは板の端まで（約 8 mm）", So.S2.res[0] && So.S2.res[0].code === TR.SLIDE && dirName(So.S1.dirs[So.S2.res[0].dirs[0]]) === "+X" && Math.abs(So.S2.res[0].strokes[0] - 8) < 0.3, So.S2.res[0] && So.S2.res[0].strokes ? fmt(So.S2.res[0].strokes[0], 2) : "");
+  const Mraw = buildMesh(sampleSnapOut(), 1, { refine: false }), Braw = buildBVH(Mraw), Sraw = await stage1(Mraw, Braw, makeAxis([0, 0, 1]));
+  t("（比べ）細かく割らないと、陰の面積が合わない（割る理由）", Sraw.ucRegions.length !== 1 || Math.abs(Sraw.ucRegions[0].area - 120) >= 12, Sraw.ucRegions.map(r => fmt(r.area)).join(","));
+  const Sh = await run(sampleSnapHole());
+  t("爪の下に抜き穴をあけたスナップ: アンダーカット 0（可動側で爪の下を作れる）", Sh.S1.ucRegions.length === 0);
+  const Th = await run(sampleThreadOut());
+  t("おねじ（軸が抜き方向）: 一周するねじと分かり、進みは約 2.5 mm", Th.S1.ucRegions.length === 1 && Th.S1.ucRegions[0].ring && Th.S1.ucRegions[0].ring.helix && !Th.S1.ucRegions[0].ring.inner && Math.abs(Th.S1.ucRegions[0].ring.lead - 2.5) < 0.15, Th.S1.ucRegions[0] && Th.S1.ucRegions[0].ring ? fmt(Th.S1.ucRegions[0].ring.lead, 2) : "");
+  t("おねじ: スライドを使えれば割り型、スライドなしで回転コアを許せば回転コア", Th.S2.res[0].code === TR.SLIDE && Th.S2.res[0].split && stage2(Th.M, Th.S1, { ...Th.opt, allow: { ...allowAll, slides: 0, unscrew: true } }).res[0].code === TR.UNSCREW);
+  const Nu = await run(sampleNut());
+  t("めねじ（ナット）: 内側のねじ。傾斜ピンにはせず「抜けない」でねじと言い、回転コアを許せば回転コア", Nu.S1.ucRegions.length === 1 && Nu.S2.res[0].code === TR.UNRES && /ねじ/.test(Nu.S2.res[0].hint) && stage2(Nu.M, Nu.S1, { ...Nu.opt, allow: { ...allowAll, unscrew: true } }).res[0].code === TR.UNSCREW, Nu.S2.res.map(x => x.code).join(","));
+  const Cp = await run(sampleCap());
+  const cr = Cp.S1.ucRegions[0] && Cp.S1.ucRegions[0].ring;
+  t("キャップの内側のビード: 一周する内側の引っかかり・ねじではない・段差 0.5 mm・率 約 3.8%", cr && cr.inner && !cr.helix && Math.abs(cr.depth - 0.5) < 0.05 && Math.abs(cr.pct - 3.85) < 0.4, cr ? `${fmt(cr.depth, 2)} mm・${fmt(cr.pct, 2)}%` : "");
+  const cpA = pct => stage2(Cp.M, Cp.S1, { ...Cp.opt, allow: { ...allowAll, forced: true, forcePct: pct } }).res[0].code;
+  t("キャップ: 無理抜きの率 5%（POM）なら無理抜き・1%（ガラス強化）なら抜けない", cpA(5) === TR.FORCED && cpA(1) === TR.UNRES);
+  t("キャップ: 折りたたみコアを許せば折りたたみコア", stage2(Cp.M, Cp.S1, { ...Cp.opt, allow: { ...allowAll, collapse: true } }).res[0].code === TR.COLLAPSE);
+  const Se = await run(sampleShell(0));
+  t("曲面の筐体（だ円の殻・赤道まで）: アンダーカット 0・部品は可動側に残る", Se.S1.ucRegions.length === 0 && Se.S2.coreRatio > 0.9, fmt(Se.S2.coreRatio || 0, 2));
+  const seLow = r => { let m = 90; for (let i = 0; i < Se.M.T; i++) if (!Se.S1.uc[i]) m = Math.min(m, Math.abs(Se.S1.theta[i])); return m; };
+  const seMin = seLow();
+  t("曲面の筐体: いちばん立った所（下のふち）の勾配を境に、必要な勾配を上げると勾配不足に出て、下げると出ない", seMin > 2 && stage2(Se.M, Se.S1, { ...Se.opt, base: seMin + 0.5 }).lowRegions.length >= 1 && stage2(Se.M, Se.S1, { ...Se.opt, base: seMin - 0.5 }).lowRegions.length === 0, fmt(seMin, 2) + "°");
+  const Sd = await run(sampleShell(-12 / DEG));
+  t("赤道より下まで続く殻: 内側を一周するアンダーカット（傾斜ピンにしない）", Sd.S1.ucRegions.length >= 1 && Sd.S1.ucRegions[0].ring && Sd.S1.ucRegions[0].ring.inner && Sd.S2.res[0].code === TR.UNRES);
+  const An = await run(sampleAngled());
+  t("斜めの穴の壁: 横の 8 方向では抜けず、穴の向き（水平から 30°）を見つける", An.S1.ucRegions.length === 1 && An.S2.res[0].code === TR.UNRES && An.S1.ucRegions[0].extra.some(e => Math.abs(Math.abs(e.tilt) - 30) < 1), An.S1.ucRegions[0] ? An.S1.ucRegions[0].extra.map(e => fmt(e.tilt, 1)).join(",") : "");
+  t("斜めの穴の壁: 角度付きスライドを許すと、角度付きスライドで抜く", stage2(An.M, An.S1, { ...An.opt, allow: { ...allowAll, tilted: true } }).res[0].vec !== undefined);
+  const Cr = await run(sampleClawRib());
+  const crx = Cr.S2.res[0];
+  t("爪の前 2 mm にリブ: 傾斜ピンで抜けるが、横の空き約 2 mm（深さ 1.5 mm）を出す", Cr.S1.ucRegions.length === 1 && crx.code === TR.LIFTER && Math.abs(crx.room - 2) < 0.1 && Math.abs(crx.depth - 1.5) < 0.1, crx.room !== undefined ? fmt(crx.room, 2) : "");
+  // 空きが狭い形は 0.5 mm の格子では爪の先とリブの面が重なって作れないので、測った空きを差し替えて判定の分かれ目だけを見る
+  const Crb = stage2(Cr.M, Cr.S1, { ...Cr.opt }); Cr.S1.ucRegions[0].room = 1; const Crc = stage2(Cr.M, Cr.S1, { ...Cr.opt }); Cr.S1.ucRegions[0].room = crx.room;
+  t("横の空きが深さより狭いと、傾斜ピンを使わず「抜けない」で空きを言う（判定の分かれ目）", Crb.res[0].code === TR.LIFTER && Crc.res[0].code === TR.UNRES && /空き/.test(Crc.res[0].hint));
+  // 2026-12-08 見る役（金型設計士・QA）の指摘で足した試験
+  const Sk = await run(lathe([[0, 11], [13.5, 11], [13.5, 2.4], [12.6, 2.4], [12.5, 2.3], [12.5, 1.5], [12.6, 1.4], [13.5, 1.4], [13.5, 0], [15, 0], [15, 12], [0, 12]], 72));
+  const skr = Sk.S1.ucRegions[0] && Sk.S1.ucRegions[0].ring;
+  t("角の立った段（段差 1.0 mm・面取り 0.1 mm）: 段差を 1.0 mm と測り、率 10% を許しても無理抜きにしない", skr && skr.sharp && Math.abs(skr.depth - 1.0) < 0.05 && stage2(Sk.M, Sk.S1, { ...Sk.opt, allow: { ...allowAll, forced: true, forcePct: 10 } }).res[0].code !== TR.FORCED, skr ? `${fmt(skr.depth, 2)} mm・${fmt(skr.pct, 1)}%` : "");
+  const Cb = await run(lathe([[0, 11], [13.5, 11], [13.5, 2.9], [12.5, 2.4], [12.5, 1.4], [13.5, 0.9], [13.5, 0], [15, 0], [15, 12], [0, 12]], 72));
+  const cbA = stage2(Cb.M, Cb.S1, { ...Cb.opt, allow: { ...allowAll, forced: true, forcePct: 5 } }).res[0];
+  t("POM（5%）の対: 率 約 3.9% のキャップは無理抜き・率 約 8% のビードは抜けない", cpA(5) === TR.FORCED && Cb.S1.ucRegions[0].ring && Math.abs(Cb.S1.ucRegions[0].ring.pct - 8) < 0.6 && cbA.code !== TR.FORCED, Cb.S1.ucRegions[0].ring ? fmt(Cb.S1.ucRegions[0].ring.pct, 1) + "%" : "");
+  const sdC = stage2(Sd.M, Sd.S1, { ...Sd.opt, allow: { ...allowAll, collapse: true, forced: true, forcePct: 10 } }).res[0];
+  t("だ円の殻（赤道より下）: 真円ではない（半径の比 約 1.65）ので、折りたたみコア・無理抜きを許しても使わず、真円でないと言う", Sd.S1.ucRegions[0].ring && !Sd.S1.ucRegions[0].ring.round && Cp.S1.ucRegions[0].ring.round && sdC.code === TR.UNRES && /真円/.test(sdC.hint), Sd.S1.ucRegions[0].ring ? fmt(Sd.S1.ucRegions[0].ring.oval, 2) : "");
+  // 2026-12-09 金型設計士の指摘で足した試験
+  const Gs = await run(lathe([[0, 0], [10, 0], [10, 4], [9.7, 4.3], [9.7, 5.7], [10, 6], [10, 10], [0, 10]], 72)), gsr = Gs.S1.ucRegions[0] && Gs.S1.ucRegions[0].ring;
+  t("中実の軸の外側の浅い溝（率 約 3%）: 外向きなので、率 5% を許しても無理抜きにしない", gsr && !gsr.inner && gsr.pct < 5 && stage2(Gs.M, Gs.S1, { ...Gs.opt, allow: { ...allowAll, slides: 0, forced: true, forcePct: 5 } }).res[0].code !== TR.FORCED, gsr ? fmt(gsr.pct, 1) + "%" : "");
+  t("めねじ（V 形）: 率を大きく許しても無理抜きにしない", stage2(Nu.M, Nu.S1, { ...Nu.opt, allow: { ...allowAll, forced: true, forcePct: 50 } }).res[0].code !== TR.FORCED);
+  t("無理抜きの率は「未満」: キャップの率ちょうどを許しても無理抜きにしない", stage2(Cp.M, Cp.S1, { ...Cp.opt, allow: { ...allowAll, forced: true, forcePct: Cp.S1.ucRegions[0].ring.pct } }).res[0].code !== TR.FORCED);
+  t("「自分で入れる」で率 1% 以下にすると、ガラス強化と同じく爪の無理抜きを出さない", stage2(Cr.M, Cr.S1, { ...Cr.opt, allow: { ...allowAll, lifter: false, forced: true, forceDepth: 5, resin: "own", forcePct: 1 } }).res[0].code !== TR.FORCED);
+  const Shs = Sh.S2, Pls = Pl.S2;
+  t("擦れ合う突き当て: 爪の下の抜き穴の壁は 3° で見る（勾配不足に出る）・穴のある板の平らに当たる突き当ては見ない", Shs.nSlideShut > 0 && Pls.nSlideShut === 0 && [...Shs.slideShut].every((v, i) => !v || Shs.flag[i] > 0), `${Shs.nSlideShut}・${Pls.nSlideShut}`);
+  t("ガラス強化を選ぶと、爪の無理抜きは深さを許しても出さない", stage2(Cr.M, Cr.S1, { ...Cr.opt, allow: { ...allowAll, lifter: false, forced: true, forceDepth: 5 } }).res[0].code === TR.FORCED && stage2(Cr.M, Cr.S1, { ...Cr.opt, allow: { ...allowAll, lifter: false, forced: true, forceDepth: 5, resin: "gf" } }).res[0].code !== TR.FORCED);
+  const r41 = { ...Cr.S1.ucRegions[0], shaped: false, room: null, ring: null, extra: [], sk: {} };
+  t("41 番目からのまとまり（形を見ていない）は、傾斜ピン・無理抜きにしない", resolveRegion(Cr.M, Cr.S1, r41, -1, { ...allowAll, forced: true, forceDepth: 5 }).code === TR.UNRES);
+  // 画面の「型の作り」から、使える動きが組み立てられるか（画面の部品を一時的に使い、あとで戻す）
+  const keepUI = { preset: $("preset").value, chk: [...document.querySelectorAll("#moveBox input[type=checkbox]")].map(cb => [cb, cb.checked]) };
+  buildSlideBox(So.S1); $("preset").value = "lr"; applyPreset(false);
+  const aLR = curAllow(So.S1.dirs), wantLR = [0, 2, 4, 6].filter(k => /X/.test(dirName(So.S1.dirs[k]))).reduce((m, k) => m | 1 << k, 0);
+  $("preset").value = "none"; applyPreset(false); const aNone = curAllow(So.S1.dirs);
+  $("preset").value = "all"; applyPreset(false); const aAll = curAllow(So.S1.dirs);
+  $("preset").value = keepUI.preset; if (st.S1) buildSlideBox(st.S1); if (keepUI.preset === "custom") for (const [cb, v] of keepUI.chk) cb.checked = v; else applyPreset(false);
+  t("画面の型の作り: 左右だけ → ±X のスライドだけ・2 枚だけ → 型の動きなし・なんでも → 8 方向と全部の動き", aLR.slides === wantLR && !aLR.anyLat && aNone.slides === 0 && !aNone.lifter && aAll.slides === 255 && aAll.tilted && aAll.collapse && aAll.unscrew, `${aLR.slides}/${wantLR}・${aNone.slides}・${aAll.slides}`);
+  const Ar = await run(sampleSnapOut(), "+X");
+  t("外側のスナップを左右（±X）に開くと、アンダーカット 0（爪は型の開く向きに抜ける）", Ar.S1.ucRegions.length === 0);
   // 16. 単位
   const Mi = buildMesh(cv, 25.4);
   t("インチを選ぶと 25.4 倍になる", Math.abs((Mi.bmax[0] - Mi.bmin[0]) - 60 * 25.4) < 1e-2);
   return res;
 }
-const TEST_COUNT = 56; // 試験の数（途中で止まったり、数が変わったりしたら×にする）
+const TEST_COUNT = 85; // 試験の数（途中で止まったり、数が変わったりしたら×にする）
 async function showSelfTest() {
   let res;
   try { res = await selfTest(); }
@@ -1545,7 +2115,7 @@ async function showSelfTest() {
   return res;
 }
 
-initGL(); bindUI(); requestDraw();
+initGL(); bindUI(); syncDirUI(); requestDraw();
 // 最初から見本（筐体）を開いておく（空の画面にしない）
 loadRaw(SAMPLES.housing(), "見本: 筐体（リブ・ボス・横の窓・内側の爪・勾配なし）").then(() => showSelfTest());
 </script>
