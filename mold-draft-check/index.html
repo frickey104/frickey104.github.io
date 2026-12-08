@@ -1,0 +1,1555 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>抜き勾配とアンダーカットのチェック（射出成形・STL）</title>
+<meta name="description" content="樹脂の成形部品の STL を入れると、面を固定側（青）と可動側（ピンク）に塗り分け、抜き勾配の足りない所・アンダーカットとその抜き方（スライド・傾斜ピンなど、使える型の動きから選ぶ）・パーティングライン・エジェクトピンの候補を示します。ファイルはどこにも送りません。">
+<link rel="canonical" href="https://frickey104.github.io/mold-draft-check/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="frickey の工房">
+<meta property="og:title" content="抜き勾配とアンダーカットのチェック（射出成形・STL）">
+<meta property="og:description" content="樹脂の成形部品の STL を入れると、面を固定側（青）と可動側（ピンク）に塗り分け、抜き勾配の足りない所・アンダーカットとその抜き方（スライド・傾斜ピンなど、使える型の動きから選ぶ）・パーティングライン・エジェクトピンの候補を示します。ファイルはどこにも送りません。">
+<meta property="og:url" content="https://frickey104.github.io/mold-draft-check/">
+<meta property="og:image" content="https://frickey104.github.io/img/og-mold-draft-check.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif}
+img{max-width:100%}
+[hidden]{display:none!important}
+.fk-bar{all:initial;display:flex;align-items:center;justify-content:space-between;gap:12px;box-sizing:border-box;width:100%;min-height:34px;padding:6px max(12px,env(safe-area-inset-right,0px)) 6px max(12px,env(safe-area-inset-left,0px));background:#1c1f24;color:#eceef1;font:600 13px/1.3 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic UI",sans-serif;position:relative;z-index:2147483647}
+.fk-bar a{all:initial;color:#eceef1;font:inherit;cursor:pointer;text-decoration:none}
+.fk-bar a:hover,.fk-bar a:focus-visible{text-decoration:underline;outline:none}
+.fk-bar span{all:initial;color:#a4abb6;font:500 12px/1.3 ui-monospace,Consolas,monospace}
+</style>
+</head>
+<body>
+<nav class="fk-bar" aria-label="作品集"><a href="../">← frickey の工房</a><span>3D の確認ページ / 試作2版</span></nav>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root { --ink:#1f2328; --sub:#59636e; --line:#d0d7de; --bg:#ffffff; --panel:#f6f8fa; --accent:#0969da; --ok:#1a7f37; --warn:#9a6700; --bad:#cf222e; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: "Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif; font-size:16px; color:var(--ink); background:var(--bg); line-height:1.7; }
+  main { max-width: 1040px; margin: 0 auto; padding: 20px 16px 48px; }
+  h1 { font-size: 1.4rem; margin: 0 0 6px; line-height:1.4; }
+  h2 { font-size: 1.15rem; margin: 30px 0 8px; border-bottom: 1px solid var(--line); padding-bottom: 4px; }
+  h3 { font-size: 1rem; margin: 18px 0 6px; }
+  p { margin: 6px 0; }
+  .lead { margin: 0 0 8px; }
+  .note { font-size:.875rem; color: var(--sub); }
+  .steps { display:flex; flex-wrap:wrap; gap:6px 18px; margin:8px 0 4px; padding:0; list-style:none; }
+  .steps li { background:var(--panel); border-radius:6px; padding:4px 10px; }
+  .form { display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; background: var(--panel); padding: 14px; border-radius: 8px; }
+  label, .lbl { display:block; font-size: .9rem; color: var(--sub); margin-bottom: 4px; }
+  input, select, button { font-size:1rem; font-family: inherit; }
+  input[type=number], select { width:100%; padding:8px; border:1px solid var(--line); border-radius:6px; background:#fff; min-height:40px; }
+  input[type=range] { width:100%; min-height:32px; }
+  input[type=file] { width:100%; font-size:.95rem; }
+  input[type=checkbox] { width:18px; height:18px; }
+  button { padding:7px 12px; border:1px solid var(--line); border-radius:6px; background:#fff; cursor:pointer; color:var(--ink); min-height:38px; white-space:nowrap; }
+  button:hover { background: var(--panel); }
+  button.small { padding:4px 10px; font-size:.9rem; min-height:34px; }
+  button.primary { background:var(--accent); color:#fff; border-color:var(--accent); }
+  .row { display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; margin-top:10px; }
+  .chk { display:inline-flex; align-items:center; gap:6px; margin:0; color:var(--ink); font-size:.95rem; min-height:34px; }
+  fieldset { border:1px solid var(--line); border-radius:8px; padding:8px 12px 10px; margin:10px 0 0; background:#fff; }
+  legend { font-weight:600; padding:0 4px; }
+  .custom { display:none; grid-template-columns: repeat(3, 1fr); gap:6px; margin-top:6px; }
+  .custom.on { display:grid; }
+  #viewWrap { position:relative; margin-top:12px; border:1px solid var(--line); border-radius:8px; overflow:hidden; background:#fbfcfd; }
+  #view { display:block; width:100%; height:min(62vh, 560px); touch-action:none; cursor:grab; }
+  #view:focus { outline: 3px solid var(--accent); outline-offset:-3px; }
+  #status { position:absolute; left:10px; top:8px; right:10px; font-size:.9rem; color:var(--sub); background:rgba(255,255,255,.88); padding:2px 8px; border-radius:6px; pointer-events:none; }
+  #hlBar { position:absolute; left:8px; right:8px; bottom:8px; background:rgba(255,255,255,.94); border:1px solid var(--line); border-radius:8px; padding:4px 8px; display:flex; flex-wrap:wrap; gap:6px; align-items:center; font-size:.9rem; }
+  #hlBar.hidden { display:none; }
+  @media (max-width: 600px) { #view { height: 52vh; } .tblwrap table { min-width: 560px; } }
+  #pickInfo { margin-top:8px; padding:8px 10px; border:1px solid var(--line); border-radius:8px; background:var(--panel); display:none; }
+  #pickInfo .row { margin-top:6px; }
+  #glErr { padding:14px; color:var(--bad); display:none; }
+  .nogl #status { position:static; } .nogl .gl-only { display:none !important; } .nogl #glErr { display:block; }
+  .legend { display:flex; flex-wrap:wrap; gap:6px 16px; margin-top:8px; font-size:.9rem; }
+  .sw { display:inline-block; width:16px; height:16px; border-radius:3px; vertical-align:-3px; margin-right:5px; border:1.5px solid #444; }
+  .sw.line { height:4px; vertical-align:3px; border:none; }
+  .verdict { margin-top: 14px; padding: 12px 14px; border-radius: 8px; font-weight: 700; }
+  .verdict ul { margin:6px 0 0; padding-left:1.2em; font-weight:400; }
+  .v-ok { background:#dafbe1; color: var(--ok); }
+  .v-mid { background:#fff8c5; color: var(--warn); }
+  .v-ng { background:#ffebe9; color: var(--bad); }
+  table { border-collapse: collapse; width: 100%; margin-top: 8px; font-size: .95rem; }
+  th, td { border:1px solid var(--line); padding:5px 8px; text-align:left; vertical-align: top; }
+  th { background: var(--panel); font-weight:600; }
+  td.num { text-align:right; white-space:nowrap; }
+  .ok { color: var(--ok); font-weight: 700; } .mid { color: var(--warn); font-weight: 700; } .ng { color: var(--bad); font-weight: 700; }
+  details { margin-top: 12px; }
+  summary { cursor:pointer; color: var(--sub); }
+  ul.tight { margin:6px 0; padding-left: 1.3em; }
+  ul.tight li { margin: 4px 0; }
+  dl.words { display:grid; grid-template-columns: max-content 1fr; gap:4px 14px; margin:8px 0; }
+  dl.words dt { font-weight:600; }
+  dl.words dd { margin:0; }
+  @media (max-width: 600px) { dl.words { grid-template-columns: 1fr; } dl.words dd { margin-bottom:6px; } }
+  .hidden { display:none; }
+  .tblwrap { overflow-x:auto; }
+  .quick { margin-top:10px; padding:8px 12px; border-radius:8px; background:var(--panel); }
+</style>
+</head>
+<body>
+<main>
+  <h1>抜き勾配とアンダーカットのチェック（射出成形・STL）</h1>
+  <p class="lead">樹脂の成形部品の 3D データ（STL）を入れると、面を<b>固定側（キャビティ）は青</b>・<b>可動側（コア）はピンク</b>に塗り分け、抜き勾配が足りない所・アンダーカット（スライド・傾斜ピンが要る所）・パーティングラインの候補・エジェクトピンを置けそうな所を示します。</p>
+  <ol class="steps"><li>① STL を入れる</li><li>② 抜き方向と、使える型の動きを選ぶ</li><li>③ 色と一覧を見る</li></ol>
+  <p class="note"><b>こんなときに:</b> 金型メーカーに出す前に、勾配の付け忘れやアンダーカットの見落としを自分で一度見ておきたいとき／CAD に解析の機能が無い・使い方が分からないとき。<b>入れたファイルはどこにも送りません</b>（計算はこのページの中だけで行い、外への通信を止める設定にしています）。</p>
+
+  <h2>1. 形状を入れる</h2>
+  <div class="form">
+    <div><label for="file">STL ファイル（バイナリ・テキストどちらも）</label><input id="file" type="file" accept=".stl,model/stl,application/sla"><p id="fileMsg" class="ng" role="alert" style="margin:4px 0 0;font-size:.9rem"></p></div>
+    <div><label for="unit">STL の単位</label><select id="unit"><option value="1">mm</option><option value="25.4">インチ</option><option value="10">cm</option></select></div>
+    <div><label for="sample">または見本を開く</label><select id="sample">
+      <option value="housing">筐体（リブ・ボス・横の窓・内側の爪・勾配なし）</option>
+      <option value="cover">ふた（勾配 1.5°）</option>
+      <option value="cover0">ふた（勾配なし）</option>
+      <option value="groove">横に溝があるブロック（スライド）</option>
+      <option value="snap">内側に爪があるふた（傾斜ピン）</option>
+      <option value="cyl">まわりに溝がある円柱（割り型）</option>
+      <option value="plate">穴のある板（突き当て）</option>
+    </select></div>
+  </div>
+  <p class="note">画面の上にファイルを落としても開けます。STL は CAD の書き出し（エクスポート）で形式に STL を選ぶと作れます。細かめの設定のほうが曲面の勾配が正しく出ます。</p>
+  <div id="quick" class="quick hidden" aria-live="polite"></div>
+
+  <h2>2. 型の条件</h2>
+  <div class="form">
+    <div><label for="dir">抜き方向（部品から見て、固定側がある向き）</label><select id="dir">
+      <option value="+Z">+Z（上下に開く・固定側が上）</option><option value="-Z">−Z（上下に開く・固定側が下）</option>
+      <option value="+Y">+Y（前後に開く・固定側が奥）</option><option value="-Y">−Y（前後に開く・固定側が手前）</option>
+      <option value="+X">+X（左右に開く・固定側が右）</option><option value="-X">−X（左右に開く・固定側が左）</option>
+      <option value="custom">数値で決める（部品が傾いているとき）</option>
+    </select>
+      <div class="custom" id="customBox"><input id="cx" type="number" step="0.01" value="0" aria-label="抜き方向の X"><input id="cy" type="number" step="0.01" value="0" aria-label="抜き方向の Y"><input id="cz" type="number" step="0.01" value="1" aria-label="抜き方向の Z"></div>
+    </div>
+    <div><label for="thr">必要な抜き勾配（°・片側）</label><input id="thr" type="number" min="0" max="30" step="0.1" value="1.0"></div>
+    <div><label for="tex">シボ（模様）の深さ（mm・固定側の面だけに足す・無ければ 0）</label><input id="tex" type="number" min="0" max="1" step="0.005" value="0"></div>
+    <div><label for="pin">エジェクトピンの径（mm）</label><input id="pin" type="number" min="0.5" max="30" step="0.5" value="3"></div>
+  </div>
+  <p class="note" id="thrNote"></p>
+
+  <fieldset>
+    <legend>使える型の動き（アンダーカットをどう抜くか）</legend>
+    <div class="row" id="slideBox" style="margin-top:0"><span class="lbl" style="margin:0">スライド（横抜き）の向き:</span></div>
+    <div class="row">
+      <label class="chk"><input type="checkbox" id="alDiag">斜め 45° のスライドも使う</label>
+      <label class="chk"><input type="checkbox" id="alLifter" checked>傾斜ピン（ルーズコア・可動側の内側だけ）</label>
+      <label class="chk"><input type="checkbox" id="alPick">置き駒（手で外す入れ子・少ない数の生産向け）</label>
+    </div>
+    <div class="row">
+      <label class="chk"><input type="checkbox" id="alForce">無理抜き（変形させて抜く）を、深さ</label>
+      <input id="forceDepth" type="number" min="0" max="5" step="0.05" value="0.3" style="width:90px" aria-label="無理抜きで許す深さ（mm）"><span>mm まで許す</span>
+    </div>
+    <p class="note">チェックを外した動きは使わずに判定します（例: 左右のスライドしか付けられない型なら ±X だけ残す）。無理抜きの深さは樹脂と形で大きく変わります（DuPont の資料では、引っかかりの段差が直径の 5% まで〈POM〉・1〜2%〈ガラス強化〉が目安）。</p>
+  </fieldset>
+
+  <fieldset>
+    <legend>型割り（パーティング）</legend>
+    <label for="pl">垂直な面の分け目の高さ（どちらの型からも抜ける垂直な面を、この高さより固定側寄りは固定側・それ以外は可動側に入れる）: <b id="plVal">—</b></label>
+    <input id="pl" type="range" min="0" max="1000" value="0">
+    <p class="note">面ごとに決めたいとき（外観面や、寸法が大事な面を片側にまとめたいとき）は、3D の面をクリックして「固定側にする／可動側にする」「大事な面にする」を押してください。大事な面が両方の型やスライドにまたがると、判定で知らせます。</p>
+    <div class="row"><button type="button" class="small" id="resetForce">面ごとの指定をすべて消す</button></div>
+  </fieldset>
+
+  <div class="row">
+    <button id="cmp" type="button">X・Y・Z の3つの向きで比べる</button>
+    <span class="note">アンダーカットが少なく、部品が可動側に残りやすい向きを探します（大きいデータは数十秒かかります）。</span>
+  </div>
+  <div id="cmpOut"></div>
+
+  <h2>3. 色で見る</h2>
+  <div class="row gl-only">
+    <label class="chk"><input type="checkbox" id="showIssues" checked>問題を重ねる</label>
+    <label class="chk"><input type="checkbox" id="showPL" checked>パーティングライン</label>
+    <label class="chk"><input type="checkbox" id="showPins" checked>エジェクトピン</label>
+    <button type="button" class="small" data-view="iso">斜め</button>
+    <button type="button" class="small" data-view="top">上から</button>
+    <button type="button" class="small" data-view="front">前から</button>
+    <button type="button" class="small" data-view="bottom">下から</button>
+    <button type="button" class="small" id="clearHl">強調を消す</button>
+  </div>
+  <div id="viewWrap">
+    <canvas id="view" tabindex="0" role="img" aria-label="部品の 3D 表示。矢印キーで回す、＋と−で寄る"></canvas>
+    <div id="status" role="status" aria-live="polite">読み込み中…</div>
+    <div id="glErr">この端末では 3D を表示できませんでした。判定の表は下に出ます。</div>
+    <div id="hlBar" class="hidden"><span id="hlTxt"></span> <button type="button" class="small" id="hlBack">一覧に戻る</button> <button type="button" class="small" id="hlClear">強調を消す</button></div>
+  </div>
+  <div class="legend gl-only">
+    <span><i class="sw" style="background:#4a87e8"></i>固定側（キャビティ）</span>
+    <span><i class="sw" style="background:#f3a3c6"></i>可動側（コア）</span>
+    <span><i class="sw" style="background:#8c61d1"></i>スライドで作る面</span>
+    <span><i class="sw" style="background:#26a39a"></i>傾斜ピン・置き駒・無理抜き</span>
+    <span><i class="sw" style="background:#f6d03f"></i>勾配が足りない</span>
+    <span><i class="sw" style="background:#fa9e34"></i>勾配 0（垂直）</span>
+    <span><i class="sw" style="background:#9e001e"></i>抜けない（アンダーカット）</span>
+    <span><i class="sw line" style="background:#16233f"></i>パーティングライン</span>
+    <span><i class="sw line" style="background:#a855f7"></i>穴・窓のふち（突き当て）</span>
+    <span><i class="sw line" style="background:#d91a8c"></i>大事な面のふち</span>
+    <span><i class="sw" style="background:#fff;border-color:#0f9d48;border-radius:50%"></i>エジェクトピンの候補</span>
+  </div>
+  <p class="note gl-only">ドラッグで回す・ホイールかピンチで寄る・右ドラッグか Shift＋ドラッグ（2本指）で動かす。3D を選んで矢印キーで回す・＋−で寄る。<b>面をクリックすると</b>、その面の勾配と型の側が出て、型の側を変えたり、大事な面にしたりできます。青い矢印は固定側がある向きです。</p>
+  <div id="pickInfo" aria-live="polite"></div>
+
+  <h2>4. 判定</h2>
+  <p class="note">見落としに気づくための目安で、正しさは保証しません。最終の判断は金型メーカー・成形メーカーと確かめてください。</p>
+  <div id="verdict" class="verdict hidden"></div>
+  <div id="results"></div>
+
+  <h2>ことば</h2>
+  <dl class="words">
+    <dt>固定側（キャビティ）</dt><dd>成形機に固定された側の型。外観面を作ることが多い。</dd>
+    <dt>可動側（コア）</dt><dd>型を開くときに動く側。エジェクトピンで部品を押し出すので、部品はこちらに残るように作るのが基本。</dd>
+    <dt>抜き方向</dt><dd>型が開いて部品から離れる向き。ここでは「部品から見て固定側がある向き」で選びます。</dd>
+    <dt>抜き勾配</dt><dd>型から抜けやすくするために壁に付ける傾き。抜き方向に平行な壁（0°）は抜けにくい。</dd>
+    <dt>アンダーカット</dt><dd>型を開く向きにまっすぐ抜けない引っかかり（横穴・爪・溝など）。</dd>
+    <dt>スライド（横抜き）</dt><dd>型が開くのに合わせて横に動き、外側のアンダーカットを抜く部品。</dd>
+    <dt>傾斜ピン（ルーズコア）</dt><dd>突き出しの動きで斜めに動き、内側のアンダーカットを抜く部品。可動側に付ける。</dd>
+    <dt>置き駒</dt><dd>部品と一緒に取り出し、手で外す入れ子。型は安いが手間がかかる。</dd>
+    <dt>無理抜き</dt><dd>浅いアンダーカットを、樹脂のたわみで無理に抜くこと。</dd>
+    <dt>パーティングライン（PL）</dt><dd>固定側と可動側の合わせ目。部品にうっすら線（バリ）が残る。</dd>
+    <dt>突き当て（シャットオフ）</dt><dd>穴や窓のところで、固定側と可動側が直接当たる面。</dd>
+    <dt>エジェクトピン</dt><dd>可動側から部品を押し出すピン。平らな所に当て、跡が残る。</dd>
+    <dt>シボ</dt><dd>表面の模様。深いほど大きな勾配が要る。</dd>
+  </dl>
+
+  <h2>判定のしかた（前提と初期値）</h2>
+  <ul class="tight">
+    <li><b>抜き勾配</b>: 面の向き（法線）と抜き方向から、壁が抜き方向から何度傾いているかを三角形ごとに出します。初期値 1.0°（Protolabs「どの垂直な面にも 0.5° を強く勧める・たいていは 1〜2° でうまくいく」）。±0.1° 以内は「勾配 0（垂直）」。リブ・ボスは小さい勾配で設計することもあるので、必要なら値を下げて見てください。</li>
+    <li><b>シボ</b>: 深さ 0.025 mm ごとに 1° を足します（DuPont の設計ガイド）。シボは外観面に付けることが多いので、固定側の面だけに足します。Fictiv は 1.5° としていて、厳しめに見るなら必要な勾配を上げてください。</li>
+    <li><b>固定側／可動側</b>: 抜き方向を向く面は固定側、反対を向く面は可動側。ただし、その向きに光線を飛ばして部品の別の所に当たる（被さっている）面は、その型では抜けません。両方の向きで抜けない面をアンダーカットとします（SOLIDWORKS のアンダーカット解析の「上下どちらからも見えない面」を参考にした考え方）。1つの三角形につき4点で調べます。</li>
+    <li><b>アンダーカットの抜き方</b>: まとまりごとに、抜き方向に直角な 8 方向（45° おき）へ抜けるかを同じ光線で調べ、「使える型の動き」の中から選びます。1方向で抜ければスライド（いちばんストロークの短い向き）、方向が分かれれば割り型（複数のスライド）、横に抜けなければ傾斜ピン（周りが可動側のときだけ）・置き駒の順。ほぼ垂直な壁だけのまとまりは「逆勾配」として出します。ストロークの目安は、アンダーカットの奥から部品の外の端までの長さで、実際は数 mm の余裕を足します。</li>
+    <li><b>パーティングライン</b>: 固定側の面と可動側の面の境目の辺をつないだものです。いちばん外側の輪をパーティングライン、穴や窓の内側の輪を突き当て（シャットオフ）として分けます。実際の PL は外観・バリ・型の作りやすさで決めるので、候補として見てください。</li>
+    <li><b>部品が可動側に残るか</b>: 内側の壁（樹脂が縮んで抱きつく壁）のうち、可動側にある割合を出します（Protolabs「部品は突き出しのある可動側に残るようにする・外側は固定側、内側は可動側」）。半分より少なければ知らせます。</li>
+    <li><b>エジェクトピン</b>: 可動側の面のうち、抜き方向にほぼ直角（2° 以内）で平らな所に、ピンの半径＋0.5 mm の円が入るかで選びます（Protolabs「ピンは可動側の、ピンの向きに直角な平らな面に、外観でない側に置く」）。1つの平らな所に 3 本まで・全体で 40 本まで。</li>
+    <li>面の向きが一部だけ裏返っているデータは、となりの三角形に合わせて向きをそろえてから計算します（そろえた数を表に出します）。単位は mm として計算します。</li>
+  </ul>
+
+  <h2>できないこと・誤ること</h2>
+  <ul class="tight">
+    <li>見るのは形の向きと被さりだけです。肉厚・ヒケ・ウェルド・流れ・冷却・ゲートの位置・突き出しの力のつり合いは見ません。</li>
+    <li>STL は曲面を三角形で近似するので、荒い STL では曲面の勾配が段々に出ます。CAD の STL は平らな面を大きな三角形にするので、一部だけ被さっていても全体を赤にしたり、隅の小さな被さりを見落としたりします。</li>
+    <li>閉じていないメッシュ（穴あき）・重なった複数の部品は誤ります（表に「閉じているか」を出します）。</li>
+    <li>抜き方向は ±X・±Y・±Z と数値で決めた向きだけ。部品が軸から傾いて書き出されているときは「数値で決める」か、面をクリックして「この面に直角な向きを抜き方向にする」を使ってください。</li>
+    <li>スライドは抜き方向に直角な面の中の 45° おきの 8 方向だけを調べます。それ以外の角度・抜き方向に対して傾いたスライド・回転するコア・スライドで作る面の勾配・無理抜きできるか（樹脂の伸び）・傾斜ピンの角度とストロークは判定しません。</li>
+    <li>外観面がどこかは STL からは分からないので、ピンの候補が外観面に出ることがあります。リブ・ボスの根元のような「置くべき所」も選んでいません。</li>
+    <li>この判定は見落としに気づくための目安で、正しさは保証しません。型と部品の最終の判断は、金型メーカー・成形メーカーと確かめてください。</li>
+  </ul>
+  <p class="note">出典: <a href="https://www.protolabs.com/injection-molding/fundamentals-of-molding/draft" target="_blank" rel="noopener">Protolabs 抜き勾配</a>・<a href="https://www.protolabs.com/en-gb/resources/design-tips/choosing-core-and-cavity-placement-for-moulded-parts/" target="_blank" rel="noopener">Protolabs コアとキャビティ</a>・<a href="https://www.protolabs.com/resources/design-tips/using-ejector-pins-properly-on-molded-parts/" target="_blank" rel="noopener">Protolabs エジェクトピン</a>・DuPont「General Design Principles for DuPont Engineering Polymers – Module I」（Table 3.01・無理抜きの節）・<a href="https://www.fictiv.com/articles/draft-and-texture-in-plastic-injection-molded-parts" target="_blank" rel="noopener">Fictiv シボと勾配</a>・<a href="https://www.hubs.com/knowledge-base/undercuts-for-injection-molding/" target="_blank" rel="noopener">Hubs（Protolabs のサービス）アンダーカット</a>・<a href="https://help.solidworks.com/2021/English/SolidWorks/sldworks/c_mold_tools_undercut_analysis.htm" target="_blank" rel="noopener">SOLIDWORKS アンダーカット解析</a>・<a href="https://mcmains.me.berkeley.edu/pubs/DETC07ChenMcMains.pdf" target="_blank" rel="noopener">Chen &amp; McMains（2007）</a>。「 」の中は英語の資料を訳した要旨です。SOLIDWORKS は Dassault Systèmes の登録商標です。Protolabs・Hubs・Fictiv・DuPont などの会社名・製品名は各社の商標です。このページはどの会社とも関係がなく、どの会社の推奨も受けていません。</p>
+  <p class="note">このページのコードと説明文は、生成 AI（Claude）を使って作り、作者が試して確かめました。</p>
+
+  <details id="testBox">
+    <summary>自己試験（計算の確かめ）: <span id="testSum">未実行</span></summary>
+    <div class="tblwrap"><table id="testTbl"></table></div>
+  </details>
+</main>
+
+<script>
+"use strict";
+// ============ 定数 ============
+const DEG = 180 / Math.PI;
+const Z0 = 0.1;            // 勾配0（垂直）とみなす幅（°）
+const PIN_CLR = 0.5;       // ピンの半径に足す余裕（mm）
+const PIN_FLAT = 2;        // ピンを置ける面の傾きの上限（°）
+const WALL_DEG = 30;       // 「壁」とみなす勾配の上限（部品が残る側を見るとき）
+const TEX_DEG_PER_MM = 1 / 0.025; // シボ 0.025mm ごとに 1°
+const CANCEL = { cancel: true };
+const SW = [[1/3, 1/3, 1/3], [2/3, 1/6, 1/6], [1/6, 2/3, 1/6], [1/6, 1/6, 2/3]]; // 三角形の中の見本の点
+const COL = { fix: [0.29, 0.53, 0.91], mov: [0.953, 0.639, 0.776], low: [0.965, 0.816, 0.247], zero: [0.98, 0.62, 0.20], uc: [0.62, 0.0, 0.12],
+  slide: [0.55, 0.38, 0.82], lift: [0.15, 0.64, 0.60] };
+const TR = { NONE: 0, SLIDE: 1, LIFTER: 2, PICK: 3, FORCED: 4, REVERSE: 8, UNRES: 9 };
+const tick = () => new Promise(r => setTimeout(r, 0));
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const norm3 = v => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
+const fmt = (x, n = 1) => (Math.round(x * 10 ** n) / 10 ** n).toFixed(n);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+// 抜き方向 v と、それに直角な2本の軸 u・w
+function makeAxis(v) {
+  v = norm3(v);
+  const ax = Math.abs(v[0]), ay = Math.abs(v[1]), az = Math.abs(v[2]);
+  let u, w;
+  if (az > 0.9999) { u = [1, 0, 0]; w = [0, 1, 0]; }
+  else if (ax > 0.9999) { u = [0, 1, 0]; w = [0, 0, 1]; }
+  else if (ay > 0.9999) { u = [0, 0, 1]; w = [1, 0, 0]; }
+  else { u = norm3(cross(az < 0.9 ? [0, 0, 1] : [1, 0, 0], v)); w = cross(v, u); }
+  return { v, u, w };
+}
+const AXKEY = { "+Z": [0, 0, 1], "-Z": [0, 0, -1], "+X": [1, 0, 0], "-X": [-1, 0, 0], "+Y": [0, 1, 0], "-Y": [0, -1, 0] };
+function dirName(s) {
+  const n = ["X", "Y", "Z"], parts = [];
+  const clean = s.every(c => Math.abs(c) < 0.02 || Math.abs(Math.abs(c) - 1) < 0.02 || Math.abs(Math.abs(c) - Math.SQRT1_2) < 0.02);
+  if (!clean) return `(${s.map(c => fmt(c, 2)).join(", ")})`;
+  for (let i = 0; i < 3; i++) if (Math.abs(s[i]) > 0.3) parts.push((s[i] > 0 ? "+" : "−") + n[i]);
+  return parts.join("");
+}
+
+// ============ STL を読む・書く ============
+function parseSTL(buf) {
+  const len = buf.byteLength;
+  if (len < 15) throw new Error("ファイルが小さすぎます");
+  const dv = new DataView(buf);
+  const n = len >= 84 ? dv.getUint32(80, true) : -1;
+  let binary = n >= 0 && 84 + 50 * n === len;
+  if (!binary) {
+    const head = new TextDecoder().decode(new Uint8Array(buf, 0, Math.min(len, 1000)));
+    if (!/^\s*solid/i.test(head) || !/facet|vertex/i.test(head)) {
+      if (n > 0 && 84 + 50 * n <= len) binary = true;
+      else throw new Error("STL として読めませんでした");
+    }
+  }
+  if (binary) {
+    const out = new Float32Array(n * 9);
+    for (let i = 0; i < n; i++) { const o = 84 + i * 50 + 12; for (let k = 0; k < 9; k++) out[i * 9 + k] = dv.getFloat32(o + k * 4, true); }
+    return out;
+  }
+  const text = new TextDecoder().decode(new Uint8Array(buf));
+  const re = /vertex\s+([-+0-9.eE]+)\s+([-+0-9.eE]+)\s+([-+0-9.eE]+)/g;
+  const arr = []; let m;
+  while ((m = re.exec(text))) arr.push(+m[1], +m[2], +m[3]);
+  if (arr.length === 0 || arr.length % 9 !== 0) throw new Error("STL（テキスト）の頂点の数が合いません");
+  return new Float32Array(arr);
+}
+function writeSTLBinary(P, header = "solid made by self test") {
+  const T = P.length / 9, buf = new ArrayBuffer(84 + 50 * T), dv = new DataView(buf);
+  for (let i = 0; i < Math.min(80, header.length); i++) dv.setUint8(i, header.charCodeAt(i));
+  dv.setUint32(80, T, true);
+  for (let i = 0; i < T; i++) for (let k = 0; k < 9; k++) dv.setFloat32(84 + i * 50 + 12 + k * 4, P[i * 9 + k], true);
+  return buf;
+}
+function writeSTLAscii(P) {
+  let s = "solid t\n";
+  for (let i = 0; i < P.length; i += 9) {
+    s += " facet normal 0 0 0\n  outer loop\n";
+    for (let k = 0; k < 3; k++) s += `   vertex ${P[i + k * 3]} ${P[i + k * 3 + 1]} ${P[i + k * 3 + 2]}\n`;
+    s += "  endloop\n endfacet\n";
+  }
+  return new TextEncoder().encode(s + "endsolid t\n").buffer;
+}
+
+// ============ メッシュを整える ============
+function prepTris(raw, scale) {
+  const T0 = (raw.length / 9) | 0, P = new Float32Array(T0 * 9); let T = 0;
+  for (let i = 0; i < T0; i++) {
+    const o = i * 9, q = T * 9; let ok = true;
+    for (let k = 0; k < 9; k++) { const v = raw[o + k] * scale; if (!isFinite(v)) ok = false; P[q + k] = v; }
+    if (!ok) continue;
+    const c = cross([P[q + 3] - P[q], P[q + 4] - P[q + 1], P[q + 5] - P[q + 2]], [P[q + 6] - P[q], P[q + 7] - P[q + 1], P[q + 8] - P[q + 2]]);
+    if (Math.hypot(c[0], c[1], c[2]) < 1e-12) continue; // 面積0の三角形は捨てる
+    T++;
+  }
+  if (T === 0) throw new Error("三角形がありません");
+  const out = P.slice(0, T * 9); out.dropped = T0 - T;
+  return out;
+}
+function bboxOf(P) {
+  const bmin = [Infinity, Infinity, Infinity], bmax = [-Infinity, -Infinity, -Infinity];
+  for (let i = 0; i < P.length; i += 3) for (let k = 0; k < 3; k++) { const v = P[i + k]; if (v < bmin[k]) bmin[k] = v; if (v > bmax[k]) bmax[k] = v; }
+  return { bmin, bmax, diag: Math.hypot(bmax[0] - bmin[0], bmax[1] - bmin[1], bmax[2] - bmin[2]) || 1 };
+}
+function weldAdj(P, diag) {
+  const T = P.length / 9, q = diag * 1e-6, map = new Map(), tv = new Uint32Array(T * 3), W = [];
+  for (let i = 0; i < T * 3; i++) {
+    const x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2];
+    const key = Math.round(x / q) + "," + Math.round(y / q) + "," + Math.round(z / q);
+    let id = map.get(key);
+    if (id === undefined) { id = W.length / 3; map.set(key, id); W.push(x, y, z); }
+    tv[i] = id;
+  }
+  const NV = W.length / 3, adj = new Int32Array(T * 3).fill(-1), same = new Uint8Array(T * 3), em = new Map();
+  let nonManifold = 0;
+  for (let i = 0; i < T; i++) for (let k = 0; k < 3; k++) {
+    const a = tv[i * 3 + k], b = tv[i * 3 + (k + 1) % 3];
+    if (a === b) continue;
+    const key = a < b ? a * NV + b : b * NV + a, dir = a < b ? 0 : 1;
+    const e = em.get(key);
+    if (e === undefined) em.set(key, (i * 3 + k) * 2 + dir);
+    else if (e >= 0) {
+      const j3 = Math.floor(e / 2), s = (e % 2) === dir ? 1 : 0; // 同じ向きに通る辺 = 面の向きが食い違う
+      adj[i * 3 + k] = (j3 / 3) | 0; adj[j3] = i; same[i * 3 + k] = s; same[j3] = s; em.set(key, -1);
+    } else nonManifold++;
+  }
+  let boundary = 0; for (const v of em.values()) if (v >= 0) boundary++;
+  let bad = 0; for (let x = 0; x < same.length; x++) bad += same[x]; bad /= 2;
+  return { tv, W: new Float64Array(W), NV, adj, same, boundary, nonManifold, bad };
+}
+function flipTri(P, i) { const o = i * 9; for (let k = 0; k < 3; k++) { const t = P[o + 3 + k]; P[o + 3 + k] = P[o + 6 + k]; P[o + 6 + k] = t; } }
+function orientFix(P, g) { // となりに合わせて向きをそろえる
+  const T = P.length / 9, f = new Int8Array(T).fill(-1); let flips = 0, conflicts = 0;
+  for (let s = 0; s < T; s++) {
+    if (f[s] >= 0) continue;
+    f[s] = 0; const q = [s];
+    for (let h = 0; h < q.length; h++) {
+      const t = q[h];
+      for (let k = 0; k < 3; k++) {
+        const j = g.adj[t * 3 + k]; if (j < 0) continue;
+        const want = f[t] ^ g.same[t * 3 + k];
+        if (f[j] < 0) { f[j] = want; q.push(j); } else if (f[j] !== want) conflicts++;
+      }
+    }
+  }
+  for (let i = 0; i < T; i++) if (f[i] === 1) { flipTri(P, i); flips++; }
+  return { flips, conflicts };
+}
+function compFlip(P, g) { // つながった部品ごとに、体積が負なら全体を裏返す
+  const T = P.length / 9, lab = new Int32Array(T).fill(-1), comps = [];
+  for (let s = 0; s < T; s++) {
+    if (lab[s] >= 0) continue;
+    const q = [s]; lab[s] = comps.length;
+    for (let h = 0; h < q.length; h++) { const t = q[h]; for (let k = 0; k < 3; k++) { const j = g.adj[t * 3 + k]; if (j >= 0 && lab[j] < 0) { lab[j] = comps.length; q.push(j); } } }
+    comps.push(q);
+  }
+  let flipped = 0;
+  for (const c of comps) {
+    let v = 0;
+    for (const i of c) { const o = i * 9; v += dot([P[o], P[o + 1], P[o + 2]], cross([P[o + 3], P[o + 4], P[o + 5]], [P[o + 6], P[o + 7], P[o + 8]])); }
+    if (v < 0) { for (const i of c) flipTri(P, i); flipped += c.length; }
+  }
+  return { flipped, comps: comps.length };
+}
+function buildMesh(raw, scale = 1) {
+  const P = prepTris(raw, scale), T = P.length / 9, bb = bboxOf(P);
+  let g = weldAdj(P, bb.diag);
+  const bad0 = g.bad; let orientFixed = 0, conflicts = 0;
+  if (bad0 > 0) { const r = orientFix(P, g); orientFixed = r.flips; conflicts = r.conflicts; g = weldAdj(P, bb.diag); }
+  const cf = compFlip(P, g);
+  if (cf.flipped) g = weldAdj(P, bb.diag);
+  const N = new Float32Array(T * 3), A = new Float32Array(T), C = new Float32Array(T * 3); let vol = 0;
+  for (let i = 0; i < T; i++) {
+    const o = i * 9;
+    const c = cross([P[o + 3] - P[o], P[o + 4] - P[o + 1], P[o + 5] - P[o + 2]], [P[o + 6] - P[o], P[o + 7] - P[o + 1], P[o + 8] - P[o + 2]]);
+    const l = Math.hypot(c[0], c[1], c[2]);
+    N[i * 3] = c[0] / l; N[i * 3 + 1] = c[1] / l; N[i * 3 + 2] = c[2] / l; A[i] = l / 2;
+    for (let k = 0; k < 3; k++) C[i * 3 + k] = (P[o + k] + P[o + 3 + k] + P[o + 6 + k]) / 3;
+    vol += dot([P[o], P[o + 1], P[o + 2]], cross([P[o + 3], P[o + 4], P[o + 5]], [P[o + 6], P[o + 7], P[o + 8]])) / 6;
+  }
+  // 頂点 → 三角形の表（頂点を共有する三角形をたどるため）
+  const cnt = new Uint32Array(g.NV + 1);
+  for (let i = 0; i < T * 3; i++) cnt[g.tv[i] + 1]++;
+  for (let v = 0; v < g.NV; v++) cnt[v + 1] += cnt[v];
+  const vtList = new Uint32Array(T * 3), fill = cnt.slice(0, g.NV);
+  for (let i = 0; i < T * 3; i++) vtList[fill[g.tv[i]]++] = (i / 3) | 0;
+  return { T, P, N, A, C, W: g.W, NV: g.NV, tv: g.tv, adj: g.adj, vtOff: cnt, vtList, boundary: g.boundary, nonManifold: g.nonManifold,
+    badEdges: g.bad, dropped: P.dropped || 0, orientFixed, conflicts, flipped: cf.flipped > 0, comps: cf.comps, bmin: bb.bmin, bmax: bb.bmax, diag: bb.diag, vol };
+}
+function forNeighbors(M, t, fn) { // 頂点を共有する三角形
+  for (let k = 0; k < 3; k++) { const v = M.tv[t * 3 + k]; for (let x = M.vtOff[v]; x < M.vtOff[v + 1]; x++) { const j = M.vtList[x]; if (j !== t) fn(j); } }
+}
+
+// ============ BVH（光線の当たり判定を速くする木） ============
+function buildBVH(M) {
+  const T = M.T, P = M.P, C = M.C, idx = new Uint32Array(T);
+  for (let i = 0; i < T; i++) idx[i] = i;
+  const maxN = 2 * T + 1;
+  const bb = new Float32Array(maxN * 6), first = new Uint32Array(maxN), cnt = new Uint32Array(maxN), left = new Uint32Array(maxN);
+  let nn = 1; first[0] = 0; cnt[0] = T;
+  const st = [0];
+  while (st.length) {
+    const nd = st.pop(), f = first[nd], c = cnt[nd];
+    let x0 = Infinity, y0 = Infinity, z0 = Infinity, x1 = -Infinity, y1 = -Infinity, z1 = -Infinity;
+    let cx0 = Infinity, cy0 = Infinity, cz0 = Infinity, cx1 = -Infinity, cy1 = -Infinity, cz1 = -Infinity;
+    for (let j = f; j < f + c; j++) {
+      const t = idx[j], o = t * 9;
+      for (let k = 0; k < 9; k += 3) {
+        const x = P[o + k], y = P[o + k + 1], z = P[o + k + 2];
+        if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; if (z < z0) z0 = z; if (z > z1) z1 = z;
+      }
+      const cx = C[t * 3], cy = C[t * 3 + 1], cz = C[t * 3 + 2];
+      if (cx < cx0) cx0 = cx; if (cx > cx1) cx1 = cx; if (cy < cy0) cy0 = cy; if (cy > cy1) cy1 = cy; if (cz < cz0) cz0 = cz; if (cz > cz1) cz1 = cz;
+    }
+    bb.set([x0, y0, z0, x1, y1, z1], nd * 6);
+    if (c <= 4) continue;
+    const ex = [cx1 - cx0, cy1 - cy0, cz1 - cz0];
+    const ax = ex[0] >= ex[1] && ex[0] >= ex[2] ? 0 : ex[1] >= ex[2] ? 1 : 2;
+    if (ex[ax] < 1e-12) continue;
+    const split = [cx0, cy0, cz0][ax] + ex[ax] / 2;
+    let i = f, j = f + c - 1;
+    while (i <= j) { if (C[idx[i] * 3 + ax] < split) i++; else { const t = idx[i]; idx[i] = idx[j]; idx[j] = t; j--; } }
+    let lc = i - f; if (lc === 0 || lc === c) lc = c >> 1;
+    const l = nn; nn += 2;
+    first[l] = f; cnt[l] = lc; first[l + 1] = f + lc; cnt[l + 1] = c - lc;
+    left[nd] = l; cnt[nd] = 0;
+    st.push(l, l + 1);
+  }
+  return { idx, bb, first, cnt, left, stack: new Int32Array(4096) };
+}
+function triT(P, o, ox, oy, oz, dx, dy, dz) { // Möller–Trumbore。当たらなければ -1
+  const ax = P[o], ay = P[o + 1], az = P[o + 2];
+  const e1x = P[o + 3] - ax, e1y = P[o + 4] - ay, e1z = P[o + 5] - az, e2x = P[o + 6] - ax, e2y = P[o + 7] - ay, e2z = P[o + 8] - az;
+  const px = dy * e2z - dz * e2y, py = dz * e2x - dx * e2z, pz = dx * e2y - dy * e2x;
+  const det = e1x * px + e1y * py + e1z * pz;
+  if (det > -1e-20 && det < 1e-20) return -1;
+  const inv = 1 / det, tx = ox - ax, ty = oy - ay, tz = oz - az;
+  const u = (tx * px + ty * py + tz * pz) * inv; if (u < 0 || u > 1) return -1;
+  const qx = ty * e1z - tz * e1y, qy = tz * e1x - tx * e1z, qz = tx * e1y - ty * e1x;
+  const v = (dx * qx + dy * qy + dz * qz) * inv; if (v < 0 || u + v > 1) return -1;
+  return (e2x * qx + e2y * qy + e2z * qz) * inv;
+}
+const safeInv = d => 1 / (Math.abs(d) < 1e-12 ? (d < 0 ? -1e-12 : 1e-12) : d);
+function boxHit(bb, nd, ox, oy, oz, ix, iy, iz, tmax) {
+  const b = nd * 6;
+  let t1 = (bb[b] - ox) * ix, t2 = (bb[b + 3] - ox) * ix;
+  let tn = Math.min(t1, t2), tf = Math.max(t1, t2);
+  t1 = (bb[b + 1] - oy) * iy; t2 = (bb[b + 4] - oy) * iy;
+  tn = Math.max(tn, Math.min(t1, t2)); tf = Math.min(tf, Math.max(t1, t2));
+  t1 = (bb[b + 2] - oz) * iz; t2 = (bb[b + 5] - oz) * iz;
+  tn = Math.max(tn, Math.min(t1, t2)); tf = Math.min(tf, Math.max(t1, t2));
+  return tf >= Math.max(tn, 0) && tn < tmax;
+}
+function rayAny(B, P, ox, oy, oz, dx, dy, dz, skip) {
+  const ix = safeInv(dx), iy = safeInv(dy), iz = safeInv(dz), st = B.stack;
+  let sp = 0; st[sp++] = 0;
+  while (sp > 0) {
+    const nd = st[--sp];
+    if (!boxHit(B.bb, nd, ox, oy, oz, ix, iy, iz, Infinity)) continue;
+    const c = B.cnt[nd];
+    if (c > 0) {
+      const f = B.first[nd];
+      for (let j = f; j < f + c; j++) { const t = B.idx[j]; if (t === skip) continue; if (triT(P, t * 9, ox, oy, oz, dx, dy, dz) > 1e-9) return true; }
+    } else if (sp < st.length - 2) { st[sp++] = B.left[nd]; st[sp++] = B.left[nd] + 1; }
+  }
+  return false;
+}
+function rayClosest(B, P, ox, oy, oz, dx, dy, dz) {
+  const ix = safeInv(dx), iy = safeInv(dy), iz = safeInv(dz), st = B.stack;
+  let sp = 0, best = Infinity, hit = -1; st[sp++] = 0;
+  while (sp > 0) {
+    const nd = st[--sp];
+    if (!boxHit(B.bb, nd, ox, oy, oz, ix, iy, iz, best)) continue;
+    const c = B.cnt[nd];
+    if (c > 0) {
+      const f = B.first[nd];
+      for (let j = f; j < f + c; j++) { const t = B.idx[j]; const d = triT(P, t * 9, ox, oy, oz, dx, dy, dz); if (d > 1e-9 && d < best) { best = d; hit = t; } }
+    } else if (sp < st.length - 2) { st[sp++] = B.left[nd]; st[sp++] = B.left[nd] + 1; }
+  }
+  return hit < 0 ? null : { t: best, tri: hit };
+}
+function freeAlong(M, B, i, s, eps) { // 三角形 i から方向 s へ、4点とも何にも当たらなければ true
+  const P = M.P, o = i * 9, nx = M.N[i * 3] * eps, ny = M.N[i * 3 + 1] * eps, nz = M.N[i * 3 + 2] * eps;
+  for (const w of SW) {
+    const px = w[0] * P[o] + w[1] * P[o + 3] + w[2] * P[o + 6] + nx;
+    const py = w[0] * P[o + 1] + w[1] * P[o + 4] + w[2] * P[o + 7] + ny;
+    const pz = w[0] * P[o + 2] + w[1] * P[o + 5] + w[2] * P[o + 8] + nz;
+    if (rayAny(B, P, px, py, pz, s[0], s[1], s[2], i)) return false;
+  }
+  return true;
+}
+// 面の外向きに光線を出して部品に当たる面＝内側の面（壁なら、樹脂が縮んで抱きつく壁）
+async function computeInner(M, B, alive) {
+  const hit = new Uint8Array(M.T), eps = M.diag * 1e-5;
+  for (let i = 0; i < M.T; i++) {
+    const n = [M.N[i * 3], M.N[i * 3 + 1], M.N[i * 3 + 2]];
+    if (rayAny(B, M.P, M.C[i * 3] + n[0] * eps, M.C[i * 3 + 1] + n[1] * eps, M.C[i * 3 + 2] + n[2] * eps, n[0], n[1], n[2], i)) hit[i] = 1;
+    if ((i & 8191) === 8191) { await tick(); if (alive && !alive()) throw CANCEL; }
+  }
+  return hit;
+}
+
+// ============ 判定の第1段（抜き方向で決まる部分・重い） ============
+function regionsOf(M, mask, mergeBox) { // 頂点でつながるまとまり（mergeBox なら、箱が触れるまとまりもまとめる）
+  const lab = new Int32Array(M.T).fill(-1); let list = [];
+  for (let i = 0; i < M.T; i++) {
+    if (!mask[i] || lab[i] >= 0) continue;
+    const R = [i]; lab[i] = list.length;
+    for (let q = 0; q < R.length; q++) forNeighbors(M, R[q], j => { if (mask[j] && lab[j] < 0) { lab[j] = list.length; R.push(j); } });
+    list.push(R);
+  }
+  if (mergeBox && list.length > 1 && list.length <= 400) {
+    const tol = M.diag * 2e-4, bx = list.map(R => { const b = [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity]; for (const t of R) for (let k = 0; k < 9; k++) { const v = M.P[t * 9 + k], a = k % 3; if (v < b[a]) b[a] = v; if (v > b[a + 3]) b[a + 3] = v; } return b; });
+    const par = list.map((_, i) => i), find = x => { while (par[x] !== x) x = par[x] = par[par[x]]; return x; };
+    for (let a = 0; a < list.length; a++) for (let b = a + 1; b < list.length; b++) {
+      const A = bx[a], Bb = bx[b];
+      if (A[0] <= Bb[3] + tol && Bb[0] <= A[3] + tol && A[1] <= Bb[4] + tol && Bb[1] <= A[4] + tol && A[2] <= Bb[5] + tol && Bb[2] <= A[5] + tol) par[find(a)] = find(b);
+    }
+    const groups = new Map();
+    list.forEach((R, i) => { const r = find(i); if (!groups.has(r)) groups.set(r, []); groups.get(r).push(...R); });
+    list = [...groups.values()];
+  }
+  return list;
+}
+function regionInfo(M, R) {
+  let a = 0; const c = [0, 0, 0], n = [0, 0, 0];
+  for (const t of R) { a += M.A[t]; for (let k = 0; k < 3; k++) { c[k] += M.C[t * 3 + k] * M.A[t]; n[k] += M.N[t * 3 + k] * M.A[t]; } }
+  return { area: a, center: c.map(v => v / (a || 1)), nrm: norm3(n), nlen: Math.hypot(n[0], n[1], n[2]) / (a || 1) };
+}
+function strokeFor(M, R, s, d) { // まとまりの奥の端から、同じ高さ・幅の範囲にある部品の外の端まで
+  const t = cross(d, s);
+  let a0 = Infinity, a1 = -Infinity, b0 = Infinity, b1 = -Infinity, smin = Infinity;
+  for (const tri of R) for (let k = 0; k < 3; k++) {
+    const o = tri * 9 + k * 3, p = [M.P[o], M.P[o + 1], M.P[o + 2]];
+    const a = dot(p, d), b = dot(p, t), sp = dot(p, s);
+    if (a < a0) a0 = a; if (a > a1) a1 = a; if (b < b0) b0 = b; if (b > b1) b1 = b; if (sp < smin) smin = sp;
+  }
+  const tol = M.diag * 1e-6; let smax = smin;
+  for (let v = 0; v < M.NV; v++) {
+    const p = [M.W[v * 3], M.W[v * 3 + 1], M.W[v * 3 + 2]];
+    const a = dot(p, d), b = dot(p, t);
+    if (a >= a0 - tol && a <= a1 + tol && b >= b0 - tol && b <= b1 + tol) { const sp = dot(p, s); if (sp > smax) smax = sp; }
+  }
+  return smax - smin;
+}
+async function stage1(M, B, ax, alive, progress) {
+  const d = ax.v, T = M.T;
+  const theta = new Float32Array(T), up = new Uint8Array(T), dn = new Uint8Array(T), uc = new Uint8Array(T);
+  const eps = M.diag * 1e-5, mdn = [-d[0], -d[1], -d[2]];
+  const check = async (i, frac) => { if ((i & 4095) === 4095) { if (alive && !alive()) throw CANCEL; if (progress) progress(frac); await tick(); if (alive && !alive()) throw CANCEL; } };
+  for (let i = 0; i < T; i++) {
+    const nd = M.N[i * 3] * d[0] + M.N[i * 3 + 1] * d[1] + M.N[i * 3 + 2] * d[2];
+    const th = Math.asin(Math.max(-1, Math.min(1, nd))) * DEG; theta[i] = th;
+    const off = Math.abs(th) < 1 ? eps * 20 : eps; // 垂直に近い面は少し離して、同じ壁をこすらないようにする
+    if (th > -Z0) up[i] = freeAlong(M, B, i, d, off) ? 1 : 0;
+    if (th < Z0) dn[i] = freeAlong(M, B, i, mdn, off) ? 1 : 0;
+    const ok = (th >= Z0 && up[i]) || (th <= -Z0 && dn[i]) || (Math.abs(th) < Z0 && (up[i] || dn[i]));
+    uc[i] = ok ? 0 : 1;
+    await check(i, 0.8 * i / T);
+  }
+  const dirs = [];
+  for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4, c = Math.cos(a), s = Math.sin(a); dirs.push(norm3([c * ax.u[0] + s * ax.w[0], c * ax.u[1] + s * ax.w[1], c * ax.u[2] + s * ax.w[2]])); }
+  const lat = new Uint8Array(T);
+  for (let i = 0; i < T; i++) {
+    if (!uc[i]) continue;
+    let m = 0; const n = [M.N[i * 3], M.N[i * 3 + 1], M.N[i * 3 + 2]];
+    for (let k = 0; k < 8; k++) if (dot(n, dirs[k]) > -1e-3 && freeAlong(M, B, i, dirs[k], eps)) m |= 1 << k;
+    lat[i] = m;
+    await check(i, 0.8 + 0.15 * i / T);
+  }
+  const regs = regionsOf(M, uc, true).map(R => {
+    const info = regionInfo(M, R); let maxAbs = 0, minAbs = 90, and = 255, anyA = 0, noneA = 0;
+    const areaK = new Array(8).fill(0);
+    for (const t of R) {
+      const a = Math.abs(theta[t]); maxAbs = Math.max(maxAbs, a); minAbs = Math.min(minAbs, a); and &= lat[t];
+      if (lat[t]) anyA += M.A[t]; else noneA += M.A[t];
+      for (let k = 0; k < 8; k++) if (lat[t] & (1 << k)) areaK[k] += M.A[t];
+    }
+    // 引っかかりの深さ: まとまりの横向きの向き（面の向きの平均を抜き方向に直角な面に写したもの）に沿った、引っかかる面（垂直でない面）の幅
+    const nraw = info.nrm.map(v => v * info.nlen), nd = dot(nraw, d), lat3 = [nraw[0] - nd * d[0], nraw[1] - nd * d[1], nraw[2] - nd * d[2]];
+    let depth = NaN, partW = NaN, latDir = null;
+    if (Math.hypot(...lat3) > 0.2) {
+      latDir = norm3(lat3);
+      const hooks = R.filter(t => Math.abs(theta[t]) >= Z0), use = hooks.length ? hooks : R;
+      let a0 = Infinity, a1 = -Infinity;
+      for (const t of use) for (let k = 0; k < 3; k++) { const o = t * 9 + k * 3, x = M.P[o] * latDir[0] + M.P[o + 1] * latDir[1] + M.P[o + 2] * latDir[2]; if (x < a0) a0 = x; if (x > a1) a1 = x; }
+      depth = a1 - a0;
+      let b0 = Infinity, b1 = -Infinity;
+      for (let v = 0; v < M.NV; v++) { const x = M.W[v * 3] * latDir[0] + M.W[v * 3 + 1] * latDir[1] + M.W[v * 3 + 2] * latDir[2]; if (x < b0) b0 = x; if (x > b1) b1 = x; }
+      partW = b1 - b0;
+    }
+    return { tris: R, area: info.area, center: info.center, nrm: info.nrm, nlen: info.nlen, maxAbs, minAbs, and, anyA, noneA, areaK, stroke: new Array(8).fill(NaN), depth, partW, latDir };
+  }).sort((a, b) => b.area - a.area);
+  for (let ri = 0; ri < regs.length && ri < 40; ri++) { // ストロークの目安（大きい順に 40 か所まで）
+    const r = regs[ri];
+    for (let k = 0; k < 8; k++) if (r.areaK[k] > 0) r.stroke[k] = strokeFor(M, r.tris.filter(t => lat[t] & (1 << k)), dirs[k], d);
+    if (alive && !alive()) throw CANCEL;
+  }
+  return { ax, d, theta, up, dn, uc, lat, dirs, ucRegions: regs };
+}
+
+// ============ 判定の第2段（条件で変わる部分・軽い） ============
+function regionNbSide(M, R, side) { // まとまりの周りの面が、どちらの型か（面積で重み）
+  const inR = new Set(R); let s = 0;
+  for (const t of R) forNeighbors(M, t, j => { if (!inR.has(j) && side[j]) s += side[j] * M.A[j]; });
+  return s > 0 ? 1 : s < 0 ? -1 : 0;
+}
+function resolveRegion(M, S, r, nb, al) {
+  const ok = k => (al.slides >> k) & 1, nm = k => dirName(S.dirs[k]);
+  const rev = r.maxAbs < 5 && r.minAbs >= Z0; // 逆勾配の疑い（勾配を直せば型の動きが要らない）
+  let minStroke = Infinity; for (let k = 0; k < 8; k++) if (isFinite(r.stroke[k])) minStroke = Math.min(minStroke, r.stroke[k]);
+  const depth = isFinite(r.depth) ? (isFinite(minStroke) ? Math.min(r.depth, minStroke) : r.depth) : minStroke;
+  // 無理抜きを許したときは、浅いものを先に無理抜きにする（スライドより型が安い）
+  // 引っかかりの横向きが定まらないもの（突き抜けた窓・一周する溝など）は深さが測れないので、無理抜きの候補にしない（安全な側）
+  if (al.forced && r.latDir && depth <= al.forceDepth) return { code: TR.FORCED, depth, rev };
+  const single = []; for (let k = 0; k < 8; k++) if ((r.and >> k) & 1) single.push(k);
+  const okSingle = single.filter(ok).sort((a, b) => (r.stroke[a] || 1e9) - (r.stroke[b] || 1e9));
+  if (okSingle.length) return { code: TR.SLIDE, dirs: [okSingle[0]], others: okSingle.slice(1), rev };
+  if (r.noneA === 0) { // 割り型: 使える向きで全部を覆えるか
+    const left = new Set(r.tris), pick = [];
+    while (left.size && pick.length < 4) {
+      let bk = -1, ba = 0;
+      for (let k = 0; k < 8; k++) { if (!ok(k)) continue; let a = 0; for (const t of left) if (S.lat[t] & (1 << k)) a += M.A[t]; if (a > ba) { ba = a; bk = k; } }
+      if (bk < 0) break;
+      pick.push(bk); for (const t of [...left]) if (S.lat[t] & (1 << bk)) left.delete(t);
+    }
+    if (!left.size) return { code: TR.SLIDE, dirs: pick, split: true, rev };
+  }
+  const inner = r.anyA < r.area * 0.5;
+  // 傾斜ピンは1つの向きに斜めに動いて外す。引っかかりの横向きが定まらない（穴の内側を一周する溝など）ものは傾斜ピンにしない
+  if (inner && al.lifter && nb < 0 && r.latDir) return { code: TR.LIFTER, depth, rev };
+  if (al.pick) return { code: TR.PICK, rev };
+  if (rev) return { code: TR.REVERSE };
+  let hint;
+  if (single.length) hint = `${single.map(nm).join("・")} のスライドを「使える型の動き」に入れれば抜けます`;
+  else if (r.noneA === 0) hint = "1方向では抜けません。斜めを含めた複数のスライド（割り型）を使える動きに入れるか、形を見直してください";
+  else if (inner && nb > 0) hint = "固定側の内側のアンダーカットです。傾斜ピンは突き出しで動くので可動側にしか付けにくい。抜き方向を逆にするか、置き駒・形の見直しを検討してください";
+  else if (inner && !r.latDir) hint = "横にも抜けない内側のアンダーカットで、引っかかりが一周しています（穴の内側の溝など）。傾斜ピン1本では抜けません。置き駒・折りたたみコア・形の見直しを検討してください";
+  else if (inner) hint = "横にも抜けない内側のアンダーカットです。傾斜ピン（ルーズコア）・置き駒・浅ければ無理抜きを使える動きに入れるか、形を見直してください";
+  else hint = "一部が横にも抜けません。傾斜ピン・置き駒・形の見直しを検討してください";
+  return { code: TR.UNRES, hint, inner, nb };
+}
+function stage2(M, S, o) {
+  const T = M.T, d = S.d, side = new Int8Array(T), flag = new Uint8Array(T), treat = new Uint8Array(T), bad = new Uint8Array(T);
+  for (let i = 0; i < T; i++) {
+    if (S.uc[i]) continue;
+    const th = S.theta[i]; let s;
+    if (th >= Z0) s = 1; else if (th <= -Z0) s = -1;
+    else if (S.up[i] && S.dn[i]) s = M.inner && M.inner[i] ? -1 // 穴の壁など内側の垂直な面は可動側（ピンで抜くのがふつう）
+      : (M.C[i * 3] * d[0] + M.C[i * 3 + 1] * d[1] + M.C[i * 3 + 2] * d[2]) >= o.plH ? 1 : -1;
+    else s = S.up[i] ? 1 : -1;
+    if (o.force && o.force[i]) { // 人が決めた側
+      s = o.force[i];
+      if ((s === 1 && (th <= -Z0 || !S.up[i])) || (s === -1 && (th >= Z0 || !S.dn[i]))) bad[i] = 1;
+    }
+    side[i] = s;
+    const thr = s > 0 ? o.base + o.tex : o.base, a = Math.abs(th);
+    flag[i] = a < Z0 ? 2 : a < thr ? 1 : 0;
+  }
+  // アンダーカットの抜き方
+  const res = S.ucRegions.map(r => { const nb = regionNbSide(M, r.tris, side); const x = resolveRegion(M, S, r, nb, o.allow); x.nb = nb; return x; });
+  S.ucRegions.forEach((r, i) => { for (const t of r.tris) treat[t] = res[i].code; });
+  // パーティングライン（外側の輪）と突き当て（内側の輪）
+  const edges = [];
+  for (let i = 0; i < T; i++) for (let k = 0; k < 3; k++) {
+    const j = M.adj[i * 3 + k];
+    if (j > i && side[i] * side[j] === -1) edges.push(M.tv[i * 3 + k], M.tv[i * 3 + (k + 1) % 3]);
+  }
+  const par = new Map(), find = x => { let r = x; while (par.get(r) !== r) r = par.get(r); par.set(x, r); return r; };
+  for (const v of edges) if (!par.has(v)) par.set(v, v);
+  for (let e = 0; e < edges.length; e += 2) { const a = find(edges[e]), b = find(edges[e + 1]); if (a !== b) par.set(a, b); }
+  const box = new Map(), u = S.ax.u, w = S.ax.w;
+  for (const v of edges) {
+    const r = find(v), p = [M.W[v * 3], M.W[v * 3 + 1], M.W[v * 3 + 2]], x = dot(p, u), y = dot(p, w);
+    const b = box.get(r) || [Infinity, Infinity, -Infinity, -Infinity];
+    b[0] = Math.min(b[0], x); b[1] = Math.min(b[1], y); b[2] = Math.max(b[2], x); b[3] = Math.max(b[3], y); box.set(r, b);
+  }
+  let outer = null, best = -1;
+  for (const [r, b] of box) { const a = (b[2] - b[0]) * (b[3] - b[1]) + (b[2] - b[0]) + (b[3] - b[1]); if (a > best) { best = a; outer = r; } }
+  const pl = [], so = [];
+  for (let e = 0; e < edges.length; e += 2) {
+    const a = edges[e], b = edges[e + 1], arr = find(a) === outer ? pl : so;
+    arr.push(M.W[a * 3], M.W[a * 3 + 1], M.W[a * 3 + 2], M.W[b * 3], M.W[b * 3 + 1], M.W[b * 3 + 2]);
+  }
+  const nLoops = box.size, nShut = Math.max(0, nLoops - 1);
+  // 勾配が足りないまとまり
+  const lowMask = new Uint8Array(T); for (let i = 0; i < T; i++) lowMask[i] = !S.uc[i] && (flag[i] === 1 || flag[i] === 2) ? 1 : 0;
+  const lowRegions = regionsOf(M, lowMask, false).map(R => {
+    const info = regionInfo(M, R); let minA = 90, nu = 0, nd = 0;
+    for (const t of R) { minA = Math.min(minA, Math.abs(S.theta[t])); if (side[t] > 0) nu += M.A[t]; else nd += M.A[t]; }
+    return { tris: R, area: info.area, center: info.center, nrm: info.nrm, nlen: info.nlen, minA, side: Math.min(nu, nd) > 0.1 * (nu + nd) ? 0 : nu >= nd ? 1 : -1 };
+  }).sort((a, b) => b.area - a.area);
+  // 人が決めた側で抜けない面
+  const badRegions = regionsOf(M, bad, false).map(R => ({ tris: R, ...regionInfo(M, R) })).sort((a, b) => b.area - a.area);
+  const pins = pinCandidates(M, S, side, o.pinD);
+  // 部品が可動側に残るか: 内側の壁のうち可動側にある割合
+  let wallAll = 0, wallMov = 0;
+  if (M.inner) for (let i = 0; i < T; i++) if (!S.uc[i] && M.inner[i] && Math.abs(S.theta[i]) < WALL_DEG) { wallAll += M.A[i]; if (side[i] < 0) wallMov += M.A[i]; }
+  const coreRatio = wallAll > 0 ? wallMov / wallAll : null;
+  // 大事な面
+  const imp = [];
+  if (o.important && o.important.size) {
+    const mask = new Uint8Array(T); for (const t of o.important) if (t < T) mask[t] = 1;
+    for (const R of regionsOf(M, mask, false)) {
+      const g = { fix: 0, mov: 0, slide: 0, other: 0, area: 0 };
+      for (const t of R) { const a = M.A[t]; g.area += a; if (S.uc[t]) { if (treat[t] === TR.SLIDE) g.slide += a; else g.other += a; } else if (bad[t]) g.other += a; else if (side[t] > 0) g.fix += a; else g.mov += a; }
+      const parts = [["固定側", g.fix], ["可動側", g.mov], ["スライド", g.slide], ["傾斜ピンなど・抜けない所", g.other]].filter(x => x[1] > g.area * 0.02);
+      parts.sort((a, b) => b[1] - a[1]);
+      imp.push({ tris: R, ...regionInfo(M, R), parts, mixed: parts.length > 1 });
+    }
+  }
+  // 大事な面どうし（寸法の両端など）が別の型で作られるか
+  const impMains = [...new Set(imp.map(g => g.parts.length ? g.parts[0][0] : ""))].filter(Boolean);
+  const impCross = imp.length > 1 && impMains.length > 1 ? impMains : null;
+  const areas = { fix: 0, mov: 0, low: 0, zero: 0, uc: 0, slide: 0, lift: 0, bad: 0, all: 0 };
+  for (let i = 0; i < T; i++) {
+    const a = M.A[i]; areas.all += a;
+    if (S.uc[i]) { const c = treat[i]; if (c === TR.SLIDE) areas.slide += a; else if (c === TR.LIFTER || c === TR.PICK || c === TR.FORCED) areas.lift += a; else areas.uc += a; continue; }
+    if (side[i] > 0) areas.fix += a; else areas.mov += a;
+    if (flag[i] === 1 || flag[i] === 2) areas.low += a; if (flag[i] === 2) areas.zero += a; if (bad[i]) areas.bad += a;
+  }
+  return { side, flag, treat, bad, res, pl: new Float32Array(pl), so: new Float32Array(so), nLoops, nShut, lowRegions, badRegions, pins, coreRatio, imp, impCross, areas, o };
+}
+function pinCandidates(M, S, side, pinD) {
+  const T = M.T, d = S.d, u = S.ax.u, w = S.ax.w, cosF = Math.cos(PIN_FLAT / DEG);
+  const need = pinD / 2 + PIN_CLR, out = [], cand = new Uint8Array(T);
+  for (let i = 0; i < T; i++) if (side[i] === -1 && -(M.N[i * 3] * d[0] + M.N[i * 3 + 1] * d[1] + M.N[i * 3 + 2] * d[2]) >= cosF) cand[i] = 1;
+  const seen = new Uint8Array(T), htol = M.diag * 1e-4 + 1e-3;
+  for (let s0 = 0; s0 < T; s0++) {
+    if (!cand[s0] || seen[s0]) continue;
+    const h0 = M.C[s0 * 3] * d[0] + M.C[s0 * 3 + 1] * d[1] + M.C[s0 * 3 + 2] * d[2];
+    const R = [s0]; seen[s0] = 1;
+    for (let q = 0; q < R.length; q++) {
+      const t = R[q];
+      for (let k = 0; k < 3; k++) {
+        const j = M.adj[t * 3 + k];
+        if (j < 0 || !cand[j] || seen[j]) continue;
+        const h = M.C[j * 3] * d[0] + M.C[j * 3 + 1] * d[1] + M.C[j * 3 + 2] * d[2];
+        if (Math.abs(h - h0) <= htol) { seen[j] = 1; R.push(j); }
+      }
+    }
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    for (const t of R) for (let k = 0; k < 3; k++) { const o = t * 9 + k * 3, p = [M.P[o], M.P[o + 1], M.P[o + 2]], x = dot(p, u), y = dot(p, w); if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    if (x1 - x0 < 2 * need || y1 - y0 < 2 * need) continue;
+    const g = Math.max(Math.max(x1 - x0, y1 - y0) / 160, need / 8);
+    const nx = Math.ceil((x1 - x0) / g) + 3, ny = Math.ceil((y1 - y0) / g) + 3, gx0 = x0 - g, gy0 = y0 - g;
+    if (nx * ny > 400000) continue;
+    const inside = new Uint8Array(nx * ny);
+    for (const t of R) {
+      const o = t * 9, pts = [0, 1, 2].map(k => { const p = [M.P[o + k * 3], M.P[o + k * 3 + 1], M.P[o + k * 3 + 2]]; return [dot(p, u), dot(p, w)]; });
+      const [a, b, c] = pts, den = (b[1] - c[1]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[1] - c[1]);
+      if (Math.abs(den) < 1e-18) continue;
+      const i0 = Math.max(0, Math.floor((Math.min(a[0], b[0], c[0]) - gx0) / g)), i1 = Math.min(nx - 1, Math.ceil((Math.max(a[0], b[0], c[0]) - gx0) / g));
+      const j0 = Math.max(0, Math.floor((Math.min(a[1], b[1], c[1]) - gy0) / g)), j1 = Math.min(ny - 1, Math.ceil((Math.max(a[1], b[1], c[1]) - gy0) / g));
+      for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+        const px = gx0 + (i + 0.5) * g, py = gy0 + (j + 0.5) * g;
+        const l1 = ((b[1] - c[1]) * (px - c[0]) + (c[0] - b[0]) * (py - c[1])) / den;
+        const l2 = ((c[1] - a[1]) * (px - c[0]) + (a[0] - c[0]) * (py - c[1])) / den;
+        if (l1 >= -1e-9 && l2 >= -1e-9 && l1 + l2 <= 1 + 1e-9) inside[j * nx + i] = 1;
+      }
+    }
+    const D = new Float32Array(nx * ny), S2 = Math.SQRT2;
+    for (let k = 0; k < D.length; k++) D[k] = inside[k] ? 1e9 : 0;
+    for (let j = 1; j < ny; j++) for (let i = 1; i < nx - 1; i++) { const k = j * nx + i; if (!D[k]) continue; D[k] = Math.min(D[k], D[k - 1] + 1, D[k - nx] + 1, D[k - nx - 1] + S2, D[k - nx + 1] + S2); }
+    for (let j = ny - 2; j >= 0; j--) for (let i = nx - 2; i >= 1; i--) { const k = j * nx + i; if (!D[k]) continue; D[k] = Math.min(D[k], D[k + 1] + 1, D[k + nx] + 1, D[k + nx + 1] + S2, D[k + nx - 1] + S2); }
+    const cells = [];
+    for (let k = 0; k < D.length; k++) if (D[k] > 0) { const r = (D[k] - 0.5) * g; if (r >= need) cells.push([k, r]); }
+    cells.sort((a, b) => b[1] - a[1]);
+    const picked = [], sep = Math.max(4 * pinD, 2 * need);
+    let area = 0; for (const t of R) area += M.A[t];
+    for (const [k, r] of cells) {
+      const x = gx0 + ((k % nx) + 0.5) * g, y = gy0 + (Math.floor(k / nx) + 0.5) * g;
+      if (picked.some(p => Math.hypot(p.x - x, p.y - y) < sep)) continue;
+      picked.push({ x, y, r });
+      if (picked.length >= 3) break;
+    }
+    for (const p of picked) out.push({ p: [u[0] * p.x + w[0] * p.y + d[0] * h0, u[1] * p.x + w[1] * p.y + d[1] * h0, u[2] * p.x + w[2] * p.y + d[2] * h0], r: p.r, h: h0, area });
+  }
+  out.sort((a, b) => b.r - a.r);
+  return out.slice(0, 40);
+}
+
+// ============ 見本の形 ============
+function loft(loops) { // 同じ点数の輪を順につなぎ、最初と最後は真ん中の点からふたをする
+  const t = [], m = loops[0].length, push = (a, b, c) => t.push(...a, ...b, ...c);
+  const ctr = L => [0, 1, 2].map(k => L.reduce((s, p) => s + p[k], 0) / L.length);
+  const L0 = loops[0], Ln = loops[loops.length - 1], c0 = ctr(L0), cn = ctr(Ln);
+  for (let k = 0; k < m; k++) push(c0, L0[(k + 1) % m], L0[k]);
+  for (let i = 0; i < loops.length - 1; i++) for (let k = 0; k < m; k++) {
+    const a = loops[i][k], b = loops[i][(k + 1) % m], c = loops[i + 1][(k + 1) % m], e = loops[i + 1][k];
+    push(a, b, c); push(a, c, e);
+  }
+  for (let k = 0; k < m; k++) push(cn, Ln[k], Ln[(k + 1) % m]);
+  return new Float32Array(t);
+}
+// 6点の四角（手前と奥の辺に分け目の点 xs を持つ。段の面で T 字のつなぎ目ができないように）
+const rect6 = (x0, xs, x1, y0, y1, z) => [[x0, y0, z], [xs, y0, z], [x1, y0, z], [x1, y1, z], [xs, y1, z], [x0, y1, z]];
+function sampleCover(draft, bump) {
+  const L = 60, Wd = 40, H = 20, t = 2, hi = 18, tn = Math.tan(draft / DEG), b = 1.5;
+  const xs = z => t + z * tn + b; // 爪の内の端
+  const outer = z => rect6(z * tn, xs(z), L - z * tn, z * tn, Wd - z * tn, z);
+  const inner = (z, bump) => rect6(bump ? xs(z) : t + z * tn, xs(z), L - t - z * tn, t + z * tn, Wd - t - z * tn, z);
+  const loops = [inner(hi)];
+  if (bump) loops.push(inner(12), inner(12, true), inner(10, true), inner(10));
+  loops.push(inner(0), outer(0), outer(H));
+  return loft(loops);
+}
+function sampleGroove() {
+  const L = 40, Wd = 30, H = 20, tn = Math.tan(1.5 / DEG), g = 5;
+  const r = (z, cut) => { const x1 = L - z * tn, xs = x1 - g; return rect6(z * tn, xs, cut ? xs : x1, z * tn, Wd - z * tn, z); };
+  return loft([r(0), r(8), r(8, true), r(12, true), r(12), r(H)]);
+}
+function lathe(prof, n) {
+  return loft(prof.map(([r, z]) => { const L = []; for (let k = 0; k < n; k++) { const a = 2 * Math.PI * k / n; L.push([r * Math.cos(a), r * Math.sin(a), z]); } return L; }));
+}
+const sampleCyl = () => lathe([[0, 0], [14.6, 0], [15, 12], [12, 12], [12, 18], [15, 18], [14.6, 30], [0, 30]], 48);
+function voxelMesh(occ, nx, ny, nz, g) { // 小さな立方体を積んで作る（壁は垂直・閉じた形）
+  const V = new Uint8Array(nx * ny * nz), id = (i, j, k) => (k * ny + j) * nx + i;
+  for (let k = 0; k < nz; k++) for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) V[id(i, j, k)] = occ((i + 0.5) * g, (j + 0.5) * g, (k + 0.5) * g) ? 1 : 0;
+  const get = (i, j, k) => i < 0 || j < 0 || k < 0 || i >= nx || j >= ny || k >= nz ? 0 : V[id(i, j, k)];
+  const out = [], quad = (a, b, c, d) => out.push(...a, ...b, ...c, ...a, ...c, ...d);
+  for (let k = 0; k < nz; k++) for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+    if (!V[id(i, j, k)]) continue;
+    const x0 = i * g, x1 = x0 + g, y0 = j * g, y1 = y0 + g, z0 = k * g, z1 = z0 + g;
+    if (!get(i + 1, j, k)) quad([x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [x1, y0, z1]);
+    if (!get(i - 1, j, k)) quad([x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0]);
+    if (!get(i, j + 1, k)) quad([x0, y1, z0], [x0, y1, z1], [x1, y1, z1], [x1, y1, z0]);
+    if (!get(i, j - 1, k)) quad([x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1]);
+    if (!get(i, j, k + 1)) quad([x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]);
+    if (!get(i, j, k - 1)) quad([x0, y0, z0], [x0, y1, z0], [x1, y1, z0], [x1, y0, z0]);
+  }
+  return new Float32Array(out);
+}
+// 筐体: 50×30×15・肉厚 2・下が開いている。中にボス（穴つき）とリブ、+Y の壁に窓、−X の内の壁に爪
+function sampleHousing() {
+  return voxelMesh((x, y, z) => {
+    let s = !(x > 2 && x < 48 && y > 2 && y < 28 && z < 13);
+    if (y > 28 && x > 20 && x < 30 && z > 6 && z < 10) s = false;
+    const r = Math.hypot(x - 25, y - 15);
+    if (r < 3 && r >= 1.5 && z > 4) s = true;
+    if (r < 1.5 && z < 13) s = false;
+    if (y > 9.5 && y < 10.5 && x > 2 && x < 48 && z > 6) s = true;
+    if (x > 2 && x < 3 && z > 1 && z < 2 && y > 10 && y < 20) s = true;
+    return s;
+  }, 100, 60, 30, 0.5);
+}
+// 穴のある板: 40×30×4 に 6 mm 角の貫通穴 2 つ
+const samplePlate = () => voxelMesh((x, y, z) => !((x > 8 && x < 14 || x > 26 && x < 32) && y > 12 && y < 18), 40, 30, 4, 1);
+const SAMPLES = { housing: sampleHousing, cover: () => sampleCover(1.5, false), cover0: () => sampleCover(0, false), groove: sampleGroove, snap: () => sampleCover(1.5, true), cyl: sampleCyl, plate: samplePlate };
+
+// ============ 3D の表示（WebGL） ============
+const R = { gl: null, nTri: 0, nLine: 0, nHl: 0 };
+const cam = { yaw: -2.2, pitch: 0.55, dist: 100, target: [0, 0, 0] };
+function m4persp(fov, asp, n, f) { const t = 1 / Math.tan(fov / 2); return [t / asp, 0, 0, 0, 0, t, 0, 0, 0, 0, (f + n) / (n - f), -1, 0, 0, 2 * f * n / (n - f), 0]; }
+function m4look(e, c, up) {
+  const z = norm3([e[0] - c[0], e[1] - c[1], e[2] - c[2]]), x = norm3(cross(up, z)), y = cross(z, x);
+  return [x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, -dot(x, e), -dot(y, e), -dot(z, e), 1];
+}
+function m4mul(a, b) { const o = new Array(16).fill(0); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) for (let k = 0; k < 4; k++) o[c * 4 + r] += a[k * 4 + r] * b[c * 4 + k]; return o; }
+function m4inv(m) {
+  const inv = new Array(16);
+  inv[0] = m[5]*m[10]*m[15]-m[5]*m[11]*m[14]-m[9]*m[6]*m[15]+m[9]*m[7]*m[14]+m[13]*m[6]*m[11]-m[13]*m[7]*m[10];
+  inv[4] = -m[4]*m[10]*m[15]+m[4]*m[11]*m[14]+m[8]*m[6]*m[15]-m[8]*m[7]*m[14]-m[12]*m[6]*m[11]+m[12]*m[7]*m[10];
+  inv[8] = m[4]*m[9]*m[15]-m[4]*m[11]*m[13]-m[8]*m[5]*m[15]+m[8]*m[7]*m[13]+m[12]*m[5]*m[11]-m[12]*m[7]*m[9];
+  inv[12] = -m[4]*m[9]*m[14]+m[4]*m[10]*m[13]+m[8]*m[5]*m[14]-m[8]*m[6]*m[13]-m[12]*m[5]*m[10]+m[12]*m[6]*m[9];
+  inv[1] = -m[1]*m[10]*m[15]+m[1]*m[11]*m[14]+m[9]*m[2]*m[15]-m[9]*m[3]*m[14]-m[13]*m[2]*m[11]+m[13]*m[3]*m[10];
+  inv[5] = m[0]*m[10]*m[15]-m[0]*m[11]*m[14]-m[8]*m[2]*m[15]+m[8]*m[3]*m[14]+m[12]*m[2]*m[11]-m[12]*m[3]*m[10];
+  inv[9] = -m[0]*m[9]*m[15]+m[0]*m[11]*m[13]+m[8]*m[1]*m[15]-m[8]*m[3]*m[13]-m[12]*m[1]*m[11]+m[12]*m[3]*m[9];
+  inv[13] = m[0]*m[9]*m[14]-m[0]*m[10]*m[13]-m[8]*m[1]*m[14]+m[8]*m[2]*m[13]+m[12]*m[1]*m[10]-m[12]*m[2]*m[9];
+  inv[2] = m[1]*m[6]*m[15]-m[1]*m[7]*m[14]-m[5]*m[2]*m[15]+m[5]*m[3]*m[14]+m[13]*m[2]*m[7]-m[13]*m[3]*m[6];
+  inv[6] = -m[0]*m[6]*m[15]+m[0]*m[7]*m[14]+m[4]*m[2]*m[15]-m[4]*m[3]*m[14]-m[12]*m[2]*m[7]+m[12]*m[3]*m[6];
+  inv[10] = m[0]*m[5]*m[15]-m[0]*m[7]*m[13]-m[4]*m[1]*m[15]+m[4]*m[3]*m[13]+m[12]*m[1]*m[7]-m[12]*m[3]*m[5];
+  inv[14] = -m[0]*m[5]*m[14]+m[0]*m[6]*m[13]+m[4]*m[1]*m[14]-m[4]*m[2]*m[13]-m[12]*m[1]*m[6]+m[12]*m[2]*m[5];
+  inv[3] = -m[1]*m[6]*m[11]+m[1]*m[7]*m[10]+m[5]*m[2]*m[11]-m[5]*m[3]*m[10]-m[9]*m[2]*m[7]+m[9]*m[3]*m[6];
+  inv[7] = m[0]*m[6]*m[11]-m[0]*m[7]*m[10]-m[4]*m[2]*m[11]+m[4]*m[3]*m[10]+m[8]*m[2]*m[7]-m[8]*m[3]*m[6];
+  inv[11] = -m[0]*m[5]*m[11]+m[0]*m[7]*m[9]+m[4]*m[1]*m[11]-m[4]*m[3]*m[9]-m[8]*m[1]*m[7]+m[8]*m[3]*m[5];
+  inv[15] = m[0]*m[5]*m[10]-m[0]*m[6]*m[9]-m[4]*m[1]*m[10]+m[4]*m[2]*m[9]+m[8]*m[1]*m[6]-m[8]*m[2]*m[5];
+  const det = m[0] * inv[0] + m[1] * inv[4] + m[2] * inv[8] + m[3] * inv[12];
+  return inv.map(v => v / det);
+}
+function compile(gl, vs, fs) {
+  const p = gl.createProgram();
+  for (const [type, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); gl.attachShader(p, s); }
+  gl.linkProgram(p); return p;
+}
+function initGL() {
+  const cv = document.getElementById("view");
+  let gl = null;
+  try { gl = cv.getContext("webgl", { antialias: true, preserveDrawingBuffer: true }); } catch (e) { gl = null; }
+  if (!gl) { document.body.classList.add("nogl"); return; }
+  R.gl = gl;
+  R.mesh = compile(gl,
+    "attribute vec3 aP;attribute vec3 aN;attribute vec3 aC;uniform mat4 uM;varying vec3 vN;varying vec3 vC;void main(){gl_Position=uM*vec4(aP,1.0);vN=aN;vC=aC;}",
+    "precision mediump float;uniform vec3 uL;uniform float uA;varying vec3 vN;varying vec3 vC;void main(){float l=abs(dot(normalize(vN),uL));gl_FragColor=vec4(vC*(0.62+0.38*l),uA);}");
+  R.line = compile(gl,
+    "attribute vec3 aP;attribute vec3 aC;uniform mat4 uM;varying vec3 vC;void main(){gl_Position=uM*vec4(aP,1.0);vC=aC;}",
+    "precision mediump float;varying vec3 vC;void main(){gl_FragColor=vec4(vC,1.0);}");
+  for (const k of ["bPos", "bNor", "bCol", "bLP", "bLC", "hPos", "hNor", "hCol"]) R[k] = gl.createBuffer();
+  cv.addEventListener("webglcontextlost", e => { e.preventDefault(); document.body.classList.add("nogl"); $("glErr").textContent = "3D の表示が止まりました。ページを開き直してください（判定の表はそのまま使えます）。"; });
+}
+function glUpload(buf, data) { const gl = R.gl; if (!gl) return; gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW); }
+function triNormals(M, list) {
+  const nor = new Float32Array(list.length * 9);
+  list.forEach((i, x) => { for (let k = 0; k < 3; k++) nor.set([M.N[i * 3], M.N[i * 3 + 1], M.N[i * 3 + 2]], x * 9 + k * 3); });
+  return nor;
+}
+function setMeshGL(M) {
+  if (!R.gl) return;
+  const nor = new Float32Array(M.T * 9);
+  for (let i = 0; i < M.T; i++) for (let k = 0; k < 3; k++) nor.set([M.N[i * 3], M.N[i * 3 + 1], M.N[i * 3 + 2]], i * 9 + k * 3);
+  // 色も同じ大きさで灰色を先に送る（形と色の大きさが食い違ったまま描くと、その後ずっと黒くなるブラウザがあった・2026-12-07）
+  glUpload(R.bPos, M.P); glUpload(R.bNor, nor); glUpload(R.bCol, new Float32Array(M.T * 9).fill(0.75));
+  R.nTri = M.T; R.nLine = 0; R.nHl = 0;
+}
+function viewMats() {
+  const cv = document.getElementById("view"), asp = cv.width / Math.max(1, cv.height);
+  const cp = Math.cos(cam.pitch), e = [cam.target[0] + cam.dist * cp * Math.cos(cam.yaw), cam.target[1] + cam.dist * cp * Math.sin(cam.yaw), cam.target[2] + cam.dist * Math.sin(cam.pitch)];
+  const P = m4persp(35 / DEG, asp, cam.dist * 0.01, cam.dist * 20), V = m4look(e, cam.target, [0, 0, 1]);
+  return { MVP: m4mul(P, V), eye: e };
+}
+function draw() {
+  const gl = R.gl; if (!gl) return;
+  const cv = gl.canvas, dpr = Math.min(2, window.devicePixelRatio || 1);
+  const w = Math.round(cv.clientWidth * dpr), h = Math.round(cv.clientHeight * dpr);
+  if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+  gl.viewport(0, 0, w, h); gl.clearColor(0.984, 0.988, 0.992, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  if (!R.nTri) return;
+  const { MVP, eye } = viewMats();
+  const L = norm3([eye[0] - cam.target[0], eye[1] - cam.target[1], eye[2] - cam.target[2]]);
+  const bind = (prog, name, buf) => { const loc = gl.getAttribLocation(prog, name); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 3, gl.FLOAT, false, 0, 0); return loc; };
+  gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
+  gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1, 1);
+  gl.useProgram(R.mesh);
+  gl.uniformMatrix4fv(gl.getUniformLocation(R.mesh, "uM"), false, MVP);
+  gl.uniform3f(gl.getUniformLocation(R.mesh, "uL"), L[0], L[1], L[2]);
+  const uA = gl.getUniformLocation(R.mesh, "uA");
+  const drawSet = (p, n, c, count, alpha) => {
+    gl.uniform1f(uA, alpha);
+    const a1 = bind(R.mesh, "aP", p), a2 = bind(R.mesh, "aN", n), a3 = bind(R.mesh, "aC", c);
+    gl.drawArrays(gl.TRIANGLES, 0, count * 3);
+    gl.disableVertexAttribArray(a1); gl.disableVertexAttribArray(a2); gl.disableVertexAttribArray(a3);
+  };
+  if (R.nHl) { // 強調: 選んだ面は不透明、ほかは薄く重ねる（壁の向こうの面も見える）
+    drawSet(R.hPos, R.hNor, R.hCol, R.nHl, 1);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
+    drawSet(R.bPos, R.bNor, R.bCol, R.nTri, 0.3);
+    gl.depthMask(true); gl.disable(gl.BLEND);
+  } else drawSet(R.bPos, R.bNor, R.bCol, R.nTri, 1);
+  gl.disable(gl.POLYGON_OFFSET_FILL);
+  if (R.nLine) {
+    gl.useProgram(R.line);
+    gl.uniformMatrix4fv(gl.getUniformLocation(R.line, "uM"), false, MVP);
+    const a1 = bind(R.line, "aP", R.bLP), a2 = bind(R.line, "aC", R.bLC);
+    gl.drawArrays(gl.LINES, 0, R.nLine);
+    gl.disableVertexAttribArray(a1); gl.disableVertexAttribArray(a2);
+  }
+}
+let drawQueued = false;
+function requestDraw() { if (drawQueued) return; drawQueued = true; requestAnimationFrame(() => { drawQueued = false; draw(); }); }
+
+// ============ 状態と画面 ============
+const st = { raw: null, name: "", M: null, B: null, S1: null, S2: null, hl: null, job: 0, force: null, imp: new Set(), pick: -1 };
+const $ = id => document.getElementById(id);
+function setStatus(t) { $("status").textContent = t; }
+function curAxis() {
+  const k = $("dir").value;
+  if (k === "custom") { const v = [+$("cx").value || 0, +$("cy").value || 0, +$("cz").value || 0]; return Math.hypot(...v) < 1e-9 ? null : makeAxis(v); }
+  return makeAxis(AXKEY[k]);
+}
+function curAllow(dirs) {
+  let slides = 0;
+  if (dirs) for (let k = 0; k < 8; k++) {
+    const diag = k % 2 === 1;
+    if (diag) { if ($("alDiag").checked) slides |= 1 << k; }
+    else { const cb = document.querySelector(`#slideBox input[data-k="${k}"]`); if (!cb || cb.checked) slides |= 1 << k; }
+  }
+  return { slides, lifter: $("alLifter").checked, pick: $("alPick").checked, forced: $("alForce").checked, forceDepth: Math.max(0, +$("forceDepth").value || 0) };
+}
+function buildSlideBox(S) { // スライドの向きのチェック（抜き方向に直角な 4 方向）
+  const box = $("slideBox"), keep = {};
+  box.querySelectorAll("input[data-k]").forEach(cb => keep[cb.dataset.name] = cb.checked);
+  box.querySelectorAll("label").forEach(l => l.remove());
+  for (const k of [0, 2, 4, 6]) {
+    const name = dirName(S.dirs[k]), lab = document.createElement("label");
+    lab.className = "chk";
+    lab.innerHTML = `<input type="checkbox" data-k="${k}" data-name="${esc(name)}" ${keep[name] === false ? "" : "checked"}>${esc(name)}`;
+    box.appendChild(lab);
+  }
+}
+function plRange(M, d) {
+  let a = Infinity, b = -Infinity;
+  for (let v = 0; v < M.NV; v++) { const h = M.W[v * 3] * d[0] + M.W[v * 3 + 1] * d[1] + M.W[v * 3 + 2] * d[2]; if (h < a) a = h; if (h > b) b = h; }
+  return [a, b];
+}
+function curPL() {
+  if (!st.M || !st.S1) return 0;
+  const [a, b] = plRange(st.M, st.S1.d);
+  return a + (b - a) * (+$("pl").value / 1000);
+}
+function triColor(i) {
+  const S2 = st.S2, show = $("showIssues").checked, t = S2.treat[i];
+  if (st.S1.uc[i]) return t === TR.SLIDE ? COL.slide : (t === TR.LIFTER || t === TR.PICK || t === TR.FORCED) ? COL.lift : COL.uc;
+  if (S2.bad[i]) return COL.uc;
+  if (show && S2.flag[i] === 2 && !(st.force && st.force[i])) return COL.zero;
+  if (show && S2.flag[i] === 1 && !(st.force && st.force[i])) return COL.low;
+  return S2.side[i] > 0 ? COL.fix : COL.mov;
+}
+function colorize() {
+  const M = st.M, S2 = st.S2; if (!M || !S2 || !R.gl) return;
+  const col = new Float32Array(M.T * 9);
+  for (let i = 0; i < M.T; i++) { const c = triColor(i); for (let k = 0; k < 3; k++) col.set(c, i * 9 + k * 3); }
+  glUpload(R.bCol, col);
+  if (st.hl && st.hl.size) {
+    const list = [...st.hl].filter(i => i < M.T), p = new Float32Array(list.length * 9), c = new Float32Array(list.length * 9);
+    list.forEach((i, x) => { p.set(M.P.subarray(i * 9, i * 9 + 9), x * 9); const cc = triColor(i); for (let k = 0; k < 3; k++) c.set(cc, x * 9 + k * 3); });
+    glUpload(R.hPos, p); glUpload(R.hNor, triNormals(M, list)); glUpload(R.hCol, c); R.nHl = list.length;
+  } else R.nHl = 0;
+  const lp = [], lc = [], line = (a, b, c) => { lp.push(...a, ...b); lc.push(...c, ...c); };
+  if ($("showPL").checked) {
+    for (let i = 0; i < S2.pl.length; i += 6) line([S2.pl[i], S2.pl[i + 1], S2.pl[i + 2]], [S2.pl[i + 3], S2.pl[i + 4], S2.pl[i + 5]], [0.086, 0.137, 0.247]);
+    for (let i = 0; i < S2.so.length; i += 6) line([S2.so[i], S2.so[i + 1], S2.so[i + 2]], [S2.so[i + 3], S2.so[i + 4], S2.so[i + 5]], [0.66, 0.33, 0.97]);
+  }
+  if (st.imp && st.imp.size) for (const t of st.imp) for (let k = 0; k < 3; k++) { // 大事な面のふち
+    const j = M.adj[t * 3 + k]; if (j >= 0 && st.imp.has(j)) continue;
+    const a = M.tv[t * 3 + k], b = M.tv[t * 3 + (k + 1) % 3];
+    line([M.W[a * 3], M.W[a * 3 + 1], M.W[a * 3 + 2]], [M.W[b * 3], M.W[b * 3 + 1], M.W[b * 3 + 2]], [0.85, 0.1, 0.55]);
+  }
+  const d = st.S1.d, ax = st.S1.ax, off = M.diag * 2e-3, gr = [0.06, 0.62, 0.28];
+  if ($("showPins").checked) for (const p of S2.pins) {
+    const r0 = S2.o.pinD / 2, c0 = [p.p[0] - d[0] * off, p.p[1] - d[1] * off, p.p[2] - d[2] * off];
+    for (const r of [r0 * 0.85, r0, Math.max(r0 * 1.15, M.diag * 0.012)]) for (let k = 0; k < 24; k++) {
+      const a0 = k / 24 * 2 * Math.PI, a1 = (k + 1) / 24 * 2 * Math.PI;
+      line([0, 1, 2].map(j => c0[j] + r * (Math.cos(a0) * ax.u[j] + Math.sin(a0) * ax.w[j])), [0, 1, 2].map(j => c0[j] + r * (Math.cos(a1) * ax.u[j] + Math.sin(a1) * ax.w[j])), gr);
+    }
+    line([0, 1, 2].map(j => c0[j] - r0 * ax.u[j]), [0, 1, 2].map(j => c0[j] + r0 * ax.u[j]), gr);
+    line([0, 1, 2].map(j => c0[j] - r0 * ax.w[j]), [0, 1, 2].map(j => c0[j] + r0 * ax.w[j]), gr);
+  }
+  const ctr = [0, 1, 2].map(k => (M.bmin[k] + M.bmax[k]) / 2), [, hmax] = plRange(M, d), hc = dot(ctr, d);
+  const s0 = [0, 1, 2].map(k => ctr[k] + d[k] * (hmax - hc + M.diag * 0.05)), s1 = [0, 1, 2].map(k => s0[k] + d[k] * M.diag * 0.25);
+  const ac = [0.04, 0.3, 0.75]; line(s0, s1, ac);
+  for (const v of [ax.u, ax.w]) for (const sg of [1, -1]) line(s1, [0, 1, 2].map(k => s1[k] - d[k] * M.diag * 0.06 + sg * v[k] * M.diag * 0.03), ac);
+  glUpload(R.bLP, new Float32Array(lp)); glUpload(R.bLC, new Float32Array(lc)); R.nLine = lp.length / 3;
+  requestDraw();
+}
+function fitView(kind) {
+  const M = st.M; if (!M) return;
+  const cv = $("view"), asp = cv.clientWidth / Math.max(1, cv.clientHeight);
+  cam.target = [0, 1, 2].map(k => (M.bmin[k] + M.bmax[k]) / 2); cam.dist = M.diag * 1.9 * Math.max(1, 1.1 / Math.max(asp, 0.1)); // 縦長の画面では離す
+  if (kind === "top") { cam.pitch = 1.5; cam.yaw = -Math.PI / 2; }
+  else if (kind === "bottom") { cam.pitch = -1.5; cam.yaw = -Math.PI / 2; }
+  else if (kind === "front") { cam.pitch = 0.02; cam.yaw = -Math.PI / 2; }
+  else { cam.pitch = 0.55; cam.yaw = -2.2; }
+  requestDraw();
+}
+const smoothScroll = el => el.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
+function showHlBar(txt) {
+  const bar = $("hlBar");
+  if (!txt) { bar.classList.add("hidden"); return; }
+  $("hlTxt").textContent = txt; bar.classList.remove("hidden");
+}
+function focusOn(r, label) { // 選んだまとまりを、その面が見える向きから見る
+  st.hl = new Set(r.tris); st.hlFrom = label || null; showHlBar(label ? `${label} を表示中（ほかは薄く表示）` : "選んだ所を表示中"); cam.target = r.center.slice(); cam.dist = Math.max(st.M.diag * 1.1, 1);
+  // 面の向きがそろっていれば面の向きから、ばらばら（窓のふちなど）なら部品の中心から外へ向かう向きから見る。少し斜めにして奥行きを見せる
+  const M = st.M, ctr = [0, 1, 2].map(k => (M.bmin[k] + M.bmax[k]) / 2);
+  let n = r.nrm && r.nlen > 0.5 ? r.nrm : norm3([r.center[0] - ctr[0], r.center[1] - ctr[1], r.center[2] - ctr[2]]);
+  if (!isFinite(n[0])) n = [0, -1, 0.5];
+  cam.yaw = Math.hypot(n[0], n[1]) > 1e-3 ? Math.atan2(n[1], n[0]) + 0.35 : -Math.PI / 2;
+  cam.pitch = Math.max(-1.35, Math.min(1.35, Math.asin(Math.max(-1, Math.min(1, n[2]))) + (n[2] < -0.5 ? -0.3 : 0.3)));
+  colorize(); smoothScroll($("viewWrap"));
+}
+const posTxt = c => `(${fmt(c[0])}, ${fmt(c[1])}, ${fmt(c[2])})`;
+const sideTxt = s => s > 0 ? "固定側" : s < 0 ? "可動側" : "両方";
+function treatTxt(r, x, S) {
+  const base = treatTxt0(r, x, S);
+  const dep = isFinite(r.depth) && x.code !== TR.FORCED ? `。引っかかりの深さの目安 ${fmt(r.depth, 2)} mm${isFinite(r.partW) && r.partW > 0 ? `（その向きの部品の幅の ${fmt(100 * r.depth / r.partW)}%）` : ""}` : "";
+  return base + (x.code === TR.REVERSE || x.code === TR.UNRES ? "" : dep) + (x.rev ? `。<span class="ng">逆勾配の疑い</span>（傾き ${fmt(r.maxAbs)}° 未満の被さり。勾配を逆向きに直せば型の動きが要らないことが多い）` : "");
+}
+function treatTxt0(r, x, S) {
+  const nm = k => dirName(S.dirs[k]);
+  if (x.code === TR.REVERSE) return `<span class="ng">逆勾配の疑い</span>: 壁の傾きが抜く向きと逆（いちばん大きい傾き ${fmt(r.maxAbs)}°）。勾配を逆向きに付け直すと解消することが多い`;
+  if (x.code === TR.SLIDE && !x.split) { const k = x.dirs[0], more = (x.others || []).slice(0, 3).map(nm).join("・"); return `<span class="mid">スライドで抜く</span>: ${nm(k)} 向き・ストロークの目安 ${isFinite(r.stroke[k]) ? fmt(r.stroke[k]) + " mm" : "（省略）"}（実際は数 mm の余裕を足す）${more ? `。ほかに使える向き: ${more}` : ""}`; }
+  if (x.code === TR.SLIDE) return `<span class="mid">割り型（${x.dirs.length} 方向のスライド）で抜く</span>: ${x.dirs.map(k => `${nm(k)}（${isFinite(r.stroke[k]) ? fmt(r.stroke[k]) + " mm" : "—"}）`).join("・")}（ストロークは目安で、大きめに出ます）`;
+  if (x.code === TR.FORCED) return `<span class="mid">無理抜きの候補</span>: 引っかかりの深さの目安 ${fmt(x.depth, 2)} mm${isFinite(r.partW) && r.partW > 0 ? `（その向きの部品の幅の ${fmt(100 * x.depth / r.partW)}%）` : ""}・許した深さ ${fmt(st.S2.o.allow.forceDepth, 2)} mm 以下。樹脂と形で抜けるかを確かめる`;
+  if (x.code === TR.LIFTER) return `<span class="mid">傾斜ピン（ルーズコア）で抜く</span>: 横に抜けない内側のアンダーカット。周りは可動側`;
+  if (x.code === TR.PICK) return `<span class="mid">置き駒で抜く</span>: 部品と一緒に取り出して手で外す`;
+  return `<span class="ng">抜けない</span>: ${esc(x.hint)}`;
+}
+function renderResults() {
+  const M = st.M, S1 = st.S1, S2 = st.S2; if (!M || !S2) return;
+  const a = S2.areas, pct = x => fmt(100 * x / (a.all || 1)) + "%";
+  const nUnres = S2.res.filter(x => x.code === TR.UNRES || x.code === TR.REVERSE).length, nAct = S2.res.length - nUnres;
+  const nLow = S2.lowRegions.length, nPin = S2.pins.length, nBad = S2.badRegions.length;
+  const warns = [];
+  if (S2.coreRatio !== null && S2.coreRatio < 0.5) warns.push(`内側の壁の ${fmt(100 * S2.coreRatio, 0)}% しか可動側にありません。部品が固定側に残るおそれがあります（抜き方向を逆にすると直ることが多い）`);
+  if (nBad) warns.push(`面ごとに決めた側で抜けない所が ${nBad} か所あります（赤）`);
+  if (S2.impCross) warns.push(`大事な面どうしが別の型（${S2.impCross.join("・")}）で作られます。この面の間の寸法は型をまたぐので、型の合わせのずれが加わります`);
+  if (M.boundary || M.nonManifold) warns.push(`形が閉じていません（ふちの辺 ${M.boundary}・3枚以上が付く辺 ${M.nonManifold}）。被さりの判定が誤ることがあります`);
+  if (M.dropped) warns.push(`読めない値か面積 0 の三角形を ${M.dropped} 枚捨てました`);
+  for (const g of S2.imp) if (g.mixed) warns.push(`大事な面が ${g.parts.map(p => p[0]).join("と")}にまたがっています。型の合わせ目やスライドをまたぐ寸法は、型の合わせのずれが加わります`);
+  if (M.badEdges > 0) warns.push(`面の向きがそろえきれなかった辺が ${M.badEdges} 本あります。判定は信用しにくいです`);
+  const v = $("verdict"); v.classList.remove("hidden", "v-ok", "v-mid", "v-ng");
+  v.classList.add(nUnres || nBad ? "v-ng" : (nLow || nAct || warns.length) ? "v-mid" : "v-ok");
+  const head = `抜けない所 ${nUnres} か所・スライドなどで抜く所 ${nAct} か所・勾配が足りない所 ${nLow} か所・エジェクトピンの候補 ${nPin} 点`;
+  v.innerHTML = esc(head) + (warns.length ? "<ul>" + warns.map(w => `<li>${esc(w)}</li>`).join("") + "</ul>" : "");
+  $("quick").classList.remove("hidden");
+  $("quick").innerHTML = `<b>判定:</b> ${esc(head)}。<a href="#verdict">判定の詳しい表へ</a>`;
+  const size = [0, 1, 2].map(k => fmt(M.bmax[k] - M.bmin[k])).join(" × ");
+  const closed = M.boundary === 0 && M.nonManifold === 0;
+  const fixTxt = [M.orientFixed ? `向きが食い違っていた三角形 ${M.orientFixed} 枚をそろえました` : "", M.flipped ? "面の向きが裏返っていた部品を直しました" : "", M.badEdges ? `<span class="ng">そろえきれない辺 ${M.badEdges} 本</span>` : ""].filter(Boolean).join("。");
+  let h = `<h3>形状</h3><div class="tblwrap"><table>
+    <tr><th>ファイル</th><td>${esc(st.name)}</td></tr>
+    <tr><th>大きさ（X × Y × Z）</th><td>${size} mm</td></tr>
+    <tr><th>三角形の数</th><td>${M.T.toLocaleString()}${M.comps > 1 ? `（つながった部品 ${M.comps} 個）` : ""}</td></tr>
+    <tr><th>閉じているか</th><td>${closed ? '<span class="ok">閉じている</span>' : `<span class="ng">閉じていない</span>（ふちの辺 ${M.boundary}・3枚以上が付く辺 ${M.nonManifold}）。判定が誤ることがあります`}${fixTxt ? "。" + fixTxt : ""}</td></tr>
+    <tr><th>抜き方向</th><td>${esc(dirName(S1.d))}（部品から見て固定側がある向き）・垂直な面の分け目 ${fmt(S2.o.plH)} mm</td></tr>
+    <tr><th>部品が可動側に残るか</th><td>${S2.coreRatio === null ? "判定できない（内側の壁が無い）" : `内側の壁の ${fmt(100 * S2.coreRatio, 0)}% が可動側 → ${S2.coreRatio >= 0.5 ? '<span class="ok">可動側に残りやすい</span>' : '<span class="ng">固定側に残るおそれ</span>'}`}</td></tr>
+    <tr><th>パーティングライン</th><td>外側の輪 ${S2.nLoops ? 1 : 0} 本・穴や窓のふち（突き当て） ${S2.nShut} か所</td></tr>
+  </table></div>
+  <h3>面積の内訳</h3><div class="tblwrap"><table>
+    <tr><th>固定側（キャビティ）</th><td class="num">${pct(a.fix)}</td><th>可動側（コア）</th><td class="num">${pct(a.mov)}</td></tr>
+    <tr><th>勾配が足りない（0° を含む）</th><td class="num">${pct(a.low)}</td><th>うち勾配 0（垂直）</th><td class="num">${pct(a.zero)}</td></tr>
+    <tr><th>スライドで作る</th><td class="num">${pct(a.slide)}</td><th>傾斜ピン・置き駒・無理抜き</th><td class="num">${pct(a.lift)}</td></tr>
+    <tr><th>抜けない</th><td class="num">${pct(a.uc + a.bad)}</td><th>表面積の合計</th><td class="num">${fmt(a.all, 0)} mm²</td></tr>
+  </table></div>`;
+  h += `<h3>アンダーカット（${S2.res.length} か所・面積の大きい順）</h3>`;
+  if (!S2.res.length) h += `<p class="ok">ありません（この向きで、固定側か可動側のどちらかから抜けます）。</p>`;
+  else h += `<div class="tblwrap"><table><tr><th>#</th><th>どこ（中心 mm）</th><th class="num">面積</th><th>周りの型</th><th>抜き方</th><th></th></tr>` + S1.ucRegions.slice(0, 30).map((r, i) => `<tr><td data-label="U${i + 1}">U${i + 1}</td><td>${posTxt(r.center)}</td><td class="num">${fmt(r.area)} mm²</td><td>${sideTxt(S2.res[i].nb)}</td><td>${treatTxt(r, S2.res[i], S1)}</td><td><button class="small" data-uc="${i}" aria-label="U${i + 1} を 3D で見る">見る</button></td></tr>`).join("") + `</table></div>` + (S2.res.length > 30 ? `<p class="note">ほか ${S2.res.length - 30} か所は省きました。</p>` : "");
+  if (nBad) h += `<h3>面ごとに決めた側で抜けない所（${nBad} か所）</h3><div class="tblwrap"><table><tr><th>#</th><th>どこ</th><th class="num">面積</th><th></th></tr>` + S2.badRegions.slice(0, 20).map((r, i) => `<tr><td data-label="F${i + 1}">F${i + 1}</td><td>${posTxt(r.center)}</td><td class="num">${fmt(r.area)} mm²</td><td><button class="small" data-bad="${i}" aria-label="F${i + 1} を 3D で見る">見る</button></td></tr>`).join("") + `</table></div><p class="note">決めた側に対して勾配が逆か、被さりがあります。指定を戻すか、形を見直してください。</p>`;
+  if (S2.imp.length) h += `<h3>大事な面（${S2.imp.length} か所）</h3><div class="tblwrap"><table><tr><th>#</th><th>どこ</th><th>どの型で作るか</th><th></th></tr>` + S2.imp.map((g, i) => `<tr><td data-label="K${i + 1}">K${i + 1}</td><td>${posTxt(g.center)}</td><td>${g.parts.map(p => p[0]).join("・")}${g.mixed ? ' <span class="ng">← またがる</span>' : ' <span class="ok">← 1つの型の中</span>'}</td><td><button class="small" data-imp="${i}" aria-label="K${i + 1} を 3D で見る">見る</button></td></tr>`).join("") + `</table></div>`;
+  h += `<h3>勾配が足りない所（${nLow} か所・必要 ${fmt(S2.o.base, 2)}°${S2.o.tex ? `／固定側はシボ込みで ${fmt(S2.o.base + S2.o.tex, 2)}°` : ""}）</h3>`;
+  if (!nLow) h += `<p class="ok">ありません。</p>`;
+  else h += `<div class="tblwrap"><table><tr><th>#</th><th>どこ（中心 mm）</th><th>型の側</th><th class="num">いちばん小さい勾配</th><th class="num">面積</th><th></th></tr>` + S2.lowRegions.slice(0, 30).map((r, i) => `<tr><td data-label="D${i + 1}">D${i + 1}</td><td>${posTxt(r.center)}</td><td>${sideTxt(r.side)}</td><td class="num">${r.minA < Z0 ? "0°（垂直）" : fmt(r.minA, 2) + "°"}</td><td class="num">${fmt(r.area)} mm²</td><td><button class="small" data-low="${i}" aria-label="D${i + 1} を 3D で見る">見る</button></td></tr>`).join("") + `</table></div>` + (nLow > 30 ? `<p class="note">ほか ${nLow - 30} か所は省きました。</p>` : "");
+  h += `<h3>エジェクトピンの候補（${nPin} 点・径 ${fmt(S2.o.pinD)} mm）</h3>`;
+  if (!nPin) h += `<p class="mid">径 ${fmt(S2.o.pinD)} mm のピン（＋余裕 ${PIN_CLR} mm）が入る、可動側の平らな所が見つかりませんでした。ピン径を小さくするか、ピンを当てる台（ボス）を足すことを検討してください。</p>`;
+  else h += `<div class="tblwrap"><table><tr><th>#</th><th>位置（mm）</th><th class="num">入る円の半径</th><th class="num">その平らな所の面積</th><th></th></tr>` + S2.pins.map((p, i) => `<tr><td data-label="E${i + 1}">E${i + 1}</td><td>${posTxt(p.p)}</td><td class="num">${fmt(p.r)} mm</td><td class="num">${fmt(p.area)} mm²</td><td><button class="small" data-pin="${i}" aria-label="E${i + 1} を 3D で見る">見る</button></td></tr>`).join("") + `</table></div><p class="note">平らで広い所だけを選んでいます。リブ・ボスの根元や、離れにくい所の近くに置くのが基本です。外観面かどうかは見ていません。</p>`;
+  $("results").innerHTML = h;
+}
+async function runAll(resetPL) {
+  if (!st.M) return;
+  const job = ++st.job, alive = () => job === st.job;
+  st.hl = null; showHlBar(null); $("pickInfo").style.display = "none";
+  try {
+    const t0 = performance.now();
+    const ax = curAxis();
+    if (!ax) { st.S1 = null; st.S2 = null; $("results").innerHTML = ""; $("verdict").classList.add("hidden"); $("quick").classList.add("hidden"); R.nLine = 0; setStatus("数値で決める抜き方向が (0, 0, 0) です。X・Y・Z のどれかに 0 でない数を入れてください。"); return; }
+    setStatus("計算中… 0%");
+    const S1 = await stage1(st.M, st.B, ax, alive, f => setStatus(`計算中… ${Math.round(f * 100)}%`));
+    if (!alive()) return;
+    st.S1 = S1; buildSlideBox(S1);
+    if (resetPL) $("pl").value = 0;
+    runStage2();
+    setStatus(`${st.name}・三角形 ${st.M.T.toLocaleString()}・${fmt((performance.now() - t0) / 1000)} 秒`);
+  } catch (e) { if (e === CANCEL) return; setStatus("計算できませんでした: " + e.message); console.error(e); }
+}
+const lastGood = { thr: 1, tex: 0, pin: 3, forceDepth: 0.3 };
+function numIn(id, min, max) { // 使えない値は欄を赤くして、前の使える値で計算する
+  const el = $(id), s = el.value.trim(), v = +s, ok = s !== "" && isFinite(v) && v >= min && v <= max;
+  el.style.borderColor = ok ? "" : "var(--bad)"; el.setAttribute("aria-invalid", ok ? "false" : "true");
+  el.title = ok ? "" : `${min}〜${max} の数を入れてください`;
+  if (ok) lastGood[id] = v;
+  return { v: lastGood[id], ok };
+}
+function runStage2() {
+  if (!st.S1 || !st.M || st.S1.theta.length !== st.M.T) return; // 読み込み中は前の形の結果を使わない
+  const plH = curPL(), [pa, pb] = plRange(st.M, st.S1.d); $("plVal").textContent = `底から ${fmt(plH - pa)} mm（高さ ${fmt(pb - pa)} mm のうち）`;
+  const T = numIn("thr", 0, 30), X = numIn("tex", 0, 1), Pn = numIn("pin", 0.5, 30), F = numIn("forceDepth", 0, 5);
+  const base = T.v, tex = X.v * TEX_DEG_PER_MM;
+  st.S2 = stage2(st.M, st.S1, { base, tex, plH, pinD: Pn.v, allow: { ...curAllow(st.S1.dirs), forceDepth: F.v }, force: st.force, important: st.imp });
+  const badIn = [T.ok ? "" : "必要な勾配（0〜30°）", X.ok ? "" : "シボの深さ（0〜1 mm）", Pn.ok ? "" : "ピンの径（0.5〜30 mm）", F.ok ? "" : "無理抜きの深さ（0〜5 mm）"].filter(Boolean);
+  $("thrNote").innerHTML = (badIn.length ? `<span class="ng">使えない値です: ${esc(badIn.join("・"))}。前の値のまま計算しています。</span> ` : "") + esc(`判定に使う勾配: 可動側 ${fmt(base, 2)}°・固定側 ${fmt(base + tex, 2)}°（シボ ${fmt(tex, 2)}° を足す）`);
+  colorize(); renderResults();
+}
+function clearResults(msg) {
+  st.job++; st.M = null; st.S1 = null; st.S2 = null; R.nTri = 0; R.nLine = 0; R.nHl = 0; requestDraw();
+  $("results").innerHTML = ""; $("verdict").classList.add("hidden"); $("quick").classList.add("hidden"); $("pickInfo").style.display = "none";
+  setStatus(msg);
+}
+async function loadRaw(raw, name) {
+  const job = ++st.job;
+  st.raw = raw; st.name = name; $("cmpOut").innerHTML = ""; st.S1 = null; st.S2 = null;
+  $("results").innerHTML = ""; $("verdict").classList.add("hidden"); $("quick").classList.add("hidden"); $("pickInfo").style.display = "none";
+  setStatus("読み込み中…"); await tick(); if (job !== st.job) return;
+  const M = buildMesh(raw, +$("unit").value), B = buildBVH(M);
+  if (job !== st.job) return;
+  st.M = M; st.B = B; st.force = new Int8Array(M.T); st.imp = new Set(); st.pick = -1;
+  setMeshGL(M); fitView("iso");
+  try { M.inner = await computeInner(M, B, () => job === st.job); } catch (e) { if (e === CANCEL) return; throw e; }
+  if (job !== st.job) return;
+  await runAll(true);
+}
+async function loadFile(f) {
+  $("fileMsg").textContent = "";
+  try { $("sample").selectedIndex = -1; await loadRaw(parseSTL(await f.arrayBuffer()), f.name); }
+  catch (err) {
+    if (err === CANCEL) return;
+    const msg = `「${f.name}」は読めませんでした（${err.message}）。STL ファイルを選んでください（CAD の書き出しで形式に STL を選ぶ）。`;
+    $("file").value = ""; $("fileMsg").textContent = msg; clearResults(msg);
+  }
+}
+async function compareAxes() {
+  if (!st.M) return;
+  const job = ++st.job, alive = () => job === st.job, rows = [];
+  try {
+    for (const k of ["+X", "+Y", "+Z"]) {
+      const S = await stage1(st.M, st.B, makeAxis(AXKEY[k]), alive, f => setStatus(`${k[1]} 軸を計算中… ${Math.round(f * 100)}%`));
+      let ua = 0, la = 0, wall = 0, wallNeg = 0; const thr = Math.max(0, +$("thr").value || 0);
+      for (let i = 0; i < st.M.T; i++) {
+        const a = st.M.A[i];
+        if (S.uc[i]) { ua += a; continue; }
+        if (Math.abs(S.theta[i]) < thr) la += a;
+        if (st.M.inner && st.M.inner[i] && Math.abs(S.theta[i]) < WALL_DEG) {
+          // ＋向きで開いたとき、この壁がどちらの型になるか（本体の判定と同じ。どちらからも抜ける垂直な壁は分け目しだいなので数えない）
+          const th = S.theta[i]; let s = 0;
+          if (th >= Z0) s = 1; else if (th <= -Z0) s = -1; else if (S.up[i] && !S.dn[i]) s = 1; else if (S.dn[i] && !S.up[i]) s = -1;
+          if (s) { wall += a; if (s < 0) wallNeg += a; }
+        }
+      }
+      const ratio = wall > 0 ? wallNeg / wall : null; // ＋向きのとき可動側に来る内側の壁の割合
+      const sign = ratio === null || ratio >= 0.5 || wall === 0 ? "+" : "-";
+      rows.push({ k, ua, n: S.ucRegions.length, la, ratio, rec: sign + k[1] });
+    }
+  } catch (e) { if (e === CANCEL) return; throw e; }
+  const best = rows.reduce((a, b) => (b.ua < a.ua - 1e-9 || (Math.abs(b.ua - a.ua) <= 1e-9 && b.la < a.la)) ? b : a);
+  const rt = r => r.ratio === null ? "内側の壁なし" : `${r.rec.replace("-", "−")} にすると内側の壁の ${fmt(100 * (r.rec[0] === "+" ? r.ratio : 1 - r.ratio), 0)}% が可動側`;
+  $("cmpOut").innerHTML = `<div class="tblwrap"><table><tr><th>軸</th><th class="num">アンダーカット</th><th class="num">その面積</th><th class="num">勾配が足りない面積</th><th>向き（部品が可動側に残る側）</th><th></th></tr>` +
+    rows.map(r => `<tr><td>${r.k[1]} 軸${r === best ? ' <span class="ok">← アンダーカットの面積がいちばん小さい</span>' : ""}</td><td class="num">${r.n} か所</td><td class="num">${fmt(r.ua)} mm²</td><td class="num">${fmt(r.la)} mm²</td><td>${rt(r)}</td><td><button class="small" data-axis="${r.rec}">この向きで見る</button></td></tr>`).join("") +
+    `</table></div><p class="note">アンダーカットの数は＋と−で同じです。＋と−で変わるのは、内側の面（コア）が可動側に来るか＝部品が可動側に残るかです。外観面は見ていません。</p>`;
+  setStatus(`比べ終わりました（アンダーカットの面積がいちばん小さいのは ${best.k[1]} 軸）`);
+  await runAll(false);
+}
+function showPick(i) {
+  const M = st.M, S1 = st.S1, S2 = st.S2, box = $("pickInfo");
+  if (i < 0 || !S2) { box.style.display = "none"; return; }
+  st.pick = i;
+  const th = S1.theta[i], f = S2.flag[i];
+  const label = (() => {
+    const u = S1.ucRegions.findIndex(r => r.tris.includes(i)); if (u >= 0) return `U${u + 1}`;
+    const d = S2.lowRegions.findIndex(r => r.tris.includes(i)); if (d >= 0) return `D${d + 1}`;
+    return "";
+  })();
+  let what;
+  if (S1.uc[i]) what = `アンダーカット（${label}）: ${treatTxt(S1.ucRegions.find(r => r.tris.includes(i)), S2.res[S1.ucRegions.findIndex(r => r.tris.includes(i))], S1)}`;
+  else if (Math.abs(th) > 89.9) what = `平らな面（抜き方向に直角・勾配は関係なし）・${sideTxt(S2.side[i])}`;
+  else what = `勾配 ${fmt(Math.abs(th), 2)}°・${sideTxt(S2.side[i])}・${S2.bad[i] ? '<span class="ng">決めた側で抜けない</span>' : f === 2 ? '<span class="mid">勾配 0（垂直）</span>' : f === 1 ? '<span class="mid">勾配が足りない</span>' : '<span class="ok">勾配は足りている</span>'}${label ? `（${label}）` : ""}`;
+  const forced = S1.uc[i] ? 0 : st.force[i];
+  const sideBtns = S1.uc[i] ? `<span class="note">アンダーカットの面は、固定側・可動側に決められません（抜き方は「使える型の動き」で選びます）。</span>`
+    : ["1:固定側にする", "-1:可動側にする", "0:自動に戻す"].map(x => { const [v, l] = x.split(":"); const on = +v === forced; return `<button type="button" class="small" data-force="${v}" aria-pressed="${on}"${on ? ' style="background:#ddf4ff;border-color:var(--accent);font-weight:700"' : ""}>${l}</button>`; }).join("");
+  box.innerHTML = `<b>クリックした面</b>（となりと 20° 未満でつながる面をまとめて扱います）<b>:</b> ${what}${forced ? `（あなたが${forced > 0 ? "固定側" : "可動側"}に決めた面）` : ""}
+    <div class="row">${sideBtns}
+    <button type="button" class="small" data-impt="1">${st.imp.has(i) ? "大事な面から外す" : "大事な面にする（寸法が大事）"}</button>
+    <button type="button" class="small" data-usedir="1">この面に直角な向きを抜き方向にする</button></div>`;
+  box.style.display = "block";
+}
+function smoothRegion(M, seed, maxDeg = 20) { // なめらかにつながった面（CAD の1つの面に近いまとまり）
+  const c = Math.cos(maxDeg / DEG), seen = new Set([seed]), R = [seed];
+  for (let q = 0; q < R.length; q++) {
+    const t = R[q], nt = [M.N[t * 3], M.N[t * 3 + 1], M.N[t * 3 + 2]];
+    for (let k = 0; k < 3; k++) { const j = M.adj[t * 3 + k]; if (j >= 0 && !seen.has(j) && dot(nt, [M.N[j * 3], M.N[j * 3 + 1], M.N[j * 3 + 2]]) >= c) { seen.add(j); R.push(j); } }
+  }
+  return R;
+}
+
+// ============ 操作 ============
+function bindUI() {
+  $("file").addEventListener("change", e => { const f = e.target.files[0]; if (f) loadFile(f); });
+  $("sample").addEventListener("change", e => { const k = e.target.value; if (!k) return; $("fileMsg").textContent = ""; $("dir").value = "+Z"; $("customBox").classList.remove("on"); loadRaw(SAMPLES[k](), "見本: " + e.target.selectedOptions[0].text); });
+  $("unit").addEventListener("change", () => { if (st.raw) loadRaw(st.raw, st.name); });
+  $("dir").addEventListener("change", () => { $("customBox").classList.toggle("on", $("dir").value === "custom"); runAll(true); });
+  for (const id of ["cx", "cy", "cz"]) $(id).addEventListener("change", () => runAll(true));
+  for (const id of ["thr", "tex", "pin", "pl", "forceDepth"]) $(id).addEventListener("input", runStage2);
+  for (const id of ["alDiag", "alLifter", "alPick", "alForce"]) $(id).addEventListener("change", runStage2);
+  $("slideBox").addEventListener("change", runStage2);
+  for (const id of ["showIssues", "showPL", "showPins"]) $(id).addEventListener("change", colorize);
+  $("cmp").addEventListener("click", compareAxes);
+  const clearHl = () => { st.hl = null; showHlBar(null); colorize(); };
+  $("clearHl").addEventListener("click", clearHl); $("hlClear").addEventListener("click", clearHl);
+  $("hlBack").addEventListener("click", () => { const id = st.hlFrom ? document.querySelector(`[data-label="${st.hlFrom}"]`) : null; smoothScroll(id || $("verdict")); });
+  $("resetForce").addEventListener("click", () => { if (!st.M) return; st.force = new Int8Array(st.M.T); st.imp = new Set(); runStage2(); showPick(st.pick); });
+  document.querySelectorAll("[data-view]").forEach(b => b.addEventListener("click", () => { st.hl = null; showHlBar(null); colorize(); fitView(b.dataset.view); }));
+  document.addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b || !st.S2) return;
+    if (b.dataset.uc) focusOn(st.S1.ucRegions[+b.dataset.uc], "U" + (+b.dataset.uc + 1));
+    if (b.dataset.low) focusOn(st.S2.lowRegions[+b.dataset.low], "D" + (+b.dataset.low + 1));
+    if (b.dataset.bad) focusOn(st.S2.badRegions[+b.dataset.bad], "F" + (+b.dataset.bad + 1));
+    if (b.dataset.imp) focusOn(st.S2.imp[+b.dataset.imp], "K" + (+b.dataset.imp + 1));
+    if (b.dataset.pin) { const p = st.S2.pins[+b.dataset.pin]; st.hl = null; st.hlFrom = "E" + (+b.dataset.pin + 1); showHlBar(`${st.hlFrom} の位置を表示中（緑の輪）`); cam.target = p.p.slice(); cam.dist = Math.max(st.M.diag * 0.8, 1); const d = st.S1.d; cam.yaw = Math.atan2(-d[1], -d[0]) || -Math.PI / 2; cam.pitch = Math.max(-1.35, Math.min(1.35, Math.asin(-d[2]))); colorize(); smoothScroll($("viewWrap")); }
+    if (b.dataset.axis) { $("dir").value = b.dataset.axis; $("customBox").classList.remove("on"); runAll(true); }
+    if (b.dataset.force !== undefined && st.pick >= 0) { const v = +b.dataset.force; for (const t of smoothRegion(st.M, st.pick)) if (!st.S1.uc[t]) st.force[t] = v; runStage2(); showPick(st.pick); }
+    if (b.dataset.impt && st.pick >= 0) { const reg = smoothRegion(st.M, st.pick), on = !st.imp.has(st.pick); for (const t of reg) on ? st.imp.add(t) : st.imp.delete(t); runStage2(); showPick(st.pick); }
+    if (b.dataset.usedir && st.pick >= 0) { const i = st.pick; $("dir").value = "custom"; $("customBox").classList.add("on"); $("cx").value = fmt(st.M.N[i * 3], 4); $("cy").value = fmt(st.M.N[i * 3 + 1], 4); $("cz").value = fmt(st.M.N[i * 3 + 2], 4); runAll(true); }
+  });
+  const cv = $("view"), wrap = $("viewWrap");
+  wrap.addEventListener("dragover", e => e.preventDefault());
+  wrap.addEventListener("drop", e => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) loadFile(f); });
+  const ptrs = new Map(); let moved = 0, pinch = null;
+  cv.addEventListener("contextmenu", e => e.preventDefault());
+  cv.addEventListener("pointerdown", e => { try { cv.setPointerCapture(e.pointerId); } catch (err) { /* 続ける */ } ptrs.set(e.pointerId, [e.clientX, e.clientY, e.button, e.shiftKey]); moved = 0; pinch = null; });
+  cv.addEventListener("pointermove", e => {
+    if (!ptrs.has(e.pointerId)) return;
+    const p = ptrs.get(e.pointerId), dx = e.clientX - p[0], dy = e.clientY - p[1];
+    p[0] = e.clientX; p[1] = e.clientY; moved += Math.abs(dx) + Math.abs(dy);
+    if (ptrs.size === 2) {
+      const [a, b] = [...ptrs.values()], dd = Math.hypot(a[0] - b[0], a[1] - b[1]);
+      if (pinch) cam.dist = Math.max(0.1, cam.dist * pinch / Math.max(dd, 1));
+      pinch = dd; pan(dx / 2, dy / 2);
+    } else if (p[2] === 2 || p[3] || e.shiftKey) pan(dx, dy);
+    else { cam.yaw -= dx * 0.008; cam.pitch = Math.max(-1.55, Math.min(1.55, cam.pitch + dy * 0.008)); }
+    requestDraw();
+  });
+  const end = e => { if (!ptrs.has(e.pointerId)) return; ptrs.delete(e.pointerId); if (moved < 5 && ptrs.size === 0 && e.type === "pointerup") pick(e); };
+  cv.addEventListener("pointerup", end); cv.addEventListener("pointercancel", end);
+  cv.addEventListener("wheel", e => { e.preventDefault(); cam.dist *= Math.exp(e.deltaY * 0.0012); requestDraw(); }, { passive: false });
+  cv.addEventListener("keydown", e => {
+    const k = e.key; let used = true;
+    if (k === "ArrowLeft") cam.yaw += 0.1; else if (k === "ArrowRight") cam.yaw -= 0.1;
+    else if (k === "ArrowUp") cam.pitch = Math.min(1.55, cam.pitch + 0.1); else if (k === "ArrowDown") cam.pitch = Math.max(-1.55, cam.pitch - 0.1);
+    else if (k === "+" || k === "=") cam.dist *= 0.9; else if (k === "-") cam.dist *= 1.1; else used = false;
+    if (used) { e.preventDefault(); requestDraw(); }
+  });
+  window.addEventListener("resize", requestDraw);
+}
+function pan(dx, dy) {
+  const cv = $("view"), k = cam.dist * 0.0012 * (1000 / Math.max(300, cv.clientWidth));
+  const r = [-Math.sin(cam.yaw), Math.cos(cam.yaw), 0], f = [Math.cos(cam.pitch) * Math.cos(cam.yaw), Math.cos(cam.pitch) * Math.sin(cam.yaw), Math.sin(cam.pitch)];
+  const u = cross(f, r).map(v => -v);
+  for (let i = 0; i < 3; i++) cam.target[i] += (-dx * r[i] + dy * u[i]) * k;
+}
+function pick(e) {
+  if (!st.M || !st.S2) return;
+  const cv = $("view"), rc = cv.getBoundingClientRect();
+  const x = (e.clientX - rc.left) / rc.width * 2 - 1, y = 1 - (e.clientY - rc.top) / rc.height * 2;
+  const inv = m4inv(viewMats().MVP);
+  const un = z => { const v = [x, y, z, 1], o = [0, 0, 0, 0]; for (let r = 0; r < 4; r++) for (let k = 0; k < 4; k++) o[r] += inv[k * 4 + r] * v[k]; return [o[0] / o[3], o[1] / o[3], o[2] / o[3]]; };
+  const a = un(-1), b = un(1), dv = norm3([b[0] - a[0], b[1] - a[1], b[2] - a[2]]);
+  const hit = rayClosest(st.B, st.M.P, a[0], a[1], a[2], dv[0], dv[1], dv[2]);
+  if (hit) { st.hl = new Set(smoothRegion(st.M, hit.tri)); st.hlFrom = null; showHlBar("クリックした面を表示中（ほかは薄く表示）"); colorize(); }
+  showPick(hit ? hit.tri : -1);
+}
+
+// ============ 自己試験 ============
+async function selfTest() {
+  const res = [], t = (name, ok, info = "") => res.push({ name, ok: !!ok, info });
+  const allowAll = { slides: 255, lifter: true, pick: false, forced: false, forceDepth: 0 };
+  const run = async (raw, dir = "+Z", o = {}) => {
+    const M = buildMesh(raw, 1), B = buildBVH(M); M.inner = await computeInner(M, B);
+    const ax = Array.isArray(dir) ? makeAxis(dir) : makeAxis(AXKEY[dir]);
+    const S1 = await stage1(M, B, ax);
+    const opt = { base: 1, tex: 0, plH: plRange(M, S1.d)[0], pinD: 3, allow: allowAll, force: null, important: null, ...o };
+    return { M, B, S1, S2: stage2(M, S1, opt), opt };
+  };
+  const findTri = (M, fn) => { for (let i = 0; i < M.T; i++) if (fn([M.N[i * 3], M.N[i * 3 + 1], M.N[i * 3 + 2]], [M.C[i * 3], M.C[i * 3 + 1], M.C[i * 3 + 2]])) return i; return -1; };
+  // 1. 読み書き
+  const cv = sampleCover(1.5, false);
+  const pb = parseSTL(writeSTLBinary(cv)), pa = parseSTL(writeSTLAscii(cv));
+  t("バイナリ STL（頭が solid で始まるもの）を読み戻せる", pb.length === cv.length && Math.abs(pb[100] - cv[100]) < 1e-5);
+  t("テキスト STL を読み戻せる", pa.length === cv.length && Math.abs(pa[55] - cv[55]) < 1e-4);
+  let threw = false; try { parseSTL(new TextEncoder().encode("hello world, not an stl file").buffer); } catch { threw = true; }
+  t("STL でないファイルは読めないと言う", threw);
+  // 2. 見本はすべて閉じている
+  const open = Object.entries(SAMPLES).filter(([, f]) => { const M = buildMesh(f(), 1); return M.boundary || M.nonManifold || M.badEdges; }).map(([k]) => k);
+  t("見本 7 種はすべて閉じていて、面の向きもそろっている", open.length === 0, open.join(","));
+  // 3. ふた（勾配 1.5°）
+  const A = await run(cv);
+  const vExp = (60 * 40 * 20) - (56 * 36 * 18);
+  t("体積がだいたい合う（±5%）", Math.abs(A.M.vol - vExp) / vExp < 0.05, `${fmt(A.M.vol)} / ${vExp}`);
+  const top = findTri(A.M, (n, c) => n[2] > 0.99 && c[2] > 19.9), ceil = findTri(A.M, (n, c) => n[2] < -0.99 && c[2] > 17.9 && c[2] < 18.1);
+  const ow = findTri(A.M, (n, c) => n[1] < -0.9 && c[1] < 1), iw = findTri(A.M, (n, c) => n[1] > 0.9 && c[1] < 5 && c[2] < 17);
+  t("天面は固定側（青）", A.S2.side[top] === 1 && A.S2.flag[top] === 0);
+  t("内側の天井は可動側（ピンク）", A.S2.side[ceil] === -1 && A.S2.flag[ceil] === 0);
+  t("外の壁の勾配 +1.5°・固定側", Math.abs(A.S1.theta[ow] - 1.5) < 0.01 && A.S2.side[ow] === 1, fmt(A.S1.theta[ow], 3));
+  t("内の壁の勾配 −1.5°・可動側", Math.abs(A.S1.theta[iw] + 1.5) < 0.01 && A.S2.side[iw] === -1, fmt(A.S1.theta[iw], 3));
+  t("アンダーカット 0・勾配不足 0（必要 1°）", A.S1.ucRegions.length === 0 && A.S2.lowRegions.length === 0);
+  const A2 = stage2(A.M, A.S1, { ...A.opt, base: 2 });
+  t("必要 2° にすると壁が勾配不足になる", A2.flag[ow] === 1 && A2.flag[iw] === 1);
+  const At = stage2(A.M, A.S1, { ...A.opt, tex: 0.025 * TEX_DEG_PER_MM });
+  t("シボ 0.025 mm（+1°）は固定側だけに足す: 外の壁は不足・内の壁は足りる", At.flag[ow] === 1 && At.flag[iw] === 0);
+  t("パーティングラインは下のふちの 1 本・突き当て 0", A.S2.pl.length > 0 && A.S2.nShut === 0 && [...A.S2.pl].filter((v, i) => i % 3 === 2).every(z => Math.abs(z) < 1e-3));
+  t("ピンの候補は内側の天井（高さ 18）にあり、幅 2 mm のふちには無い", A.S2.pins.length >= 1 && A.S2.pins.every(p => Math.abs(p.p[2] - 18) < 1e-3));
+  t("ピン径 40 mm は入らない", stage2(A.M, A.S1, { ...A.opt, pinD: 40 }).pins.length === 0);
+  t("内側の壁は全部可動側 → 部品は可動側に残る", A.S2.coreRatio > 0.99, fmt(A.S2.coreRatio, 2));
+  // 4. 向きを逆に
+  const Am = await run(cv, "-Z");
+  t("抜き方向を −Z にすると天面は可動側・天井は固定側", Am.S2.side[top] === -1 && Am.S2.side[ceil] === 1);
+  t("−Z では内側の壁が固定側 → 固定側に残るおそれ", Am.S2.coreRatio < 0.01);
+  // 5. 面の向きのそろえ
+  const rev = cv.slice(); for (let i = 0; i < rev.length / 9; i++) flipTri(rev, i);
+  const Mr = buildMesh(rev, 1);
+  t("面の向きが全部裏返ったデータを直す", Mr.flipped && Mr.vol > 0);
+  const mix = cv.slice(); flipTri(mix, ow); flipTri(mix, iw);
+  const X = await run(mix);
+  t("一部（2枚）だけ裏返ったデータは、となりに合わせてそろえ、判定は元と同じ", X.M.orientFixed === 2 && X.M.badEdges === 0 && X.S1.ucRegions.length === 0 && X.S2.lowRegions.length === 0, `そろえた ${X.M.orientFixed}`);
+  // 6. 勾配なし
+  const Z = await run(sampleCover(0, false));
+  const ow0 = findTri(Z.M, (n, c) => n[1] < -0.99 && c[1] < 0.5), iw0 = findTri(Z.M, (n, c) => n[1] > 0.99 && c[1] < 5 && c[2] < 17);
+  t("勾配なしのふた: 外の壁は勾配 0（垂直）", Z.S2.flag[ow0] === 2);
+  t("勾配なしのふた: 内の壁は可動側（固定側の向きは天井に当たる）", Z.S2.side[iw0] === -1 && Z.S2.flag[iw0] === 2);
+  const Zhi = stage2(Z.M, Z.S1, { ...Z.opt, plH: 10 });
+  t("分け目の高さを 10 にすると外の壁が上下に分かれ、内の壁は可動側のまま", Zhi.side[iw0] === -1 && Zhi.pl.length > Z.S2.pl.length);
+  // 7. 面ごとに側を決める・大事な面
+  const fz = new Int8Array(A.M.T); for (const i of smoothRegion(A.M, ow)) fz[i] = -1;
+  const Af = stage2(A.M, A.S1, { ...A.opt, force: fz });
+  t("外の壁（固定側向き）を可動側に決めると「決めた側で抜けない」と出る", Af.bad[ow] === 1 && Af.badRegions.length === 1);
+  const Ai = stage2(A.M, A.S1, { ...A.opt, important: new Set([...smoothRegion(A.M, top), ...smoothRegion(A.M, ceil)]) });
+  t("天面と天井（寸法の両端）を大事な面にすると、別の型（固定側・可動側）で作ると出る", Ai.imp.length === 2 && Ai.impCross && Ai.impCross.length === 2 && !Ai.imp.some(g => g.mixed));
+  const Ai1 = stage2(A.M, A.S1, { ...A.opt, important: new Set([...smoothRegion(A.M, top)]) });
+  t("天面だけなら型はまたがない", Ai1.imp.length === 1 && !Ai1.impCross && !Ai1.imp[0].mixed);
+  const opn = buildMesh(cv.slice(0, Math.floor(cv.length / 9 * 0.6) * 9), 1);
+  t("三角形を 4 割消した形は「閉じていない」と分かる（判定の枠は緑にならない）", opn.boundary > 0);
+  // 8. 横の溝（スライド）
+  const G = await run(sampleGroove());
+  const g0 = G.S1.ucRegions[0], gx = G.S2.res[0];
+  t("横の溝: アンダーカット 1 か所（つなぎ目で分かれない）", G.S1.ucRegions.length === 1);
+  t("横の溝: スライドで抜け、いちばん短いのは +X 向き・約 5 mm", gx && gx.code === TR.SLIDE && dirName(G.S1.dirs[gx.dirs[0]]) === "+X" && g0.stroke[gx.dirs[0]] > 4.8 && g0.stroke[gx.dirs[0]] < 5.6, gx && gx.dirs ? `${dirName(G.S1.dirs[gx.dirs[0]])} ${fmt(g0.stroke[gx.dirs[0]], 2)}` : "");
+  const Gn = stage2(G.M, G.S1, { ...G.opt, allow: { ...allowAll, slides: 255 & ~1 } });
+  t("+X のスライドを使えなくすると、ほかの向き（±Y 方向を含む）で抜く", Gn.res[0].code === TR.SLIDE && dirName(G.S1.dirs[Gn.res[0].dirs[0]]) !== "+X");
+  const G0 = stage2(G.M, G.S1, { ...G.opt, allow: { ...allowAll, slides: 0 } });
+  t("スライドを全部使えなくすると「抜けない」と出て、+X を入れれば抜けると言う", G0.res[0].code === TR.UNRES && /\+X/.test(G0.res[0].hint));
+  const Gf = stage2(G.M, G.S1, { ...G.opt, allow: { ...allowAll, slides: 0, forced: true, forceDepth: 6 } });
+  t("無理抜きを深さ 6 mm まで許すと無理抜きの候補になる", Gf.res[0].code === TR.FORCED);
+  t("横の溝: 引っかかりの深さは約 5 mm（+X 向き）", Math.abs(g0.depth - 5) < 0.4 && g0.latDir && g0.latDir[0] > 0.9, fmt(g0.depth, 2));
+  const Gf2 = stage2(G.M, G.S1, { ...G.opt, allow: { ...allowAll, forced: true, forceDepth: 6 } });
+  t("無理抜きを許すと、スライドが使えても浅いものは無理抜きを先に出す", Gf2.res[0].code === TR.FORCED);
+  t("横の溝: ピンの候補は底面", G.S2.pins.length >= 1 && G.S2.pins.every(p => Math.abs(p.p[2]) < 1e-3));
+  // 9. 傾いた部品（数値の抜き方向）
+  const rot = sampleGroove().slice(), ca = Math.cos(20 / DEG), sa = Math.sin(20 / DEG);
+  for (let i = 0; i < rot.length; i += 3) { const x = rot[i], z = rot[i + 2]; rot[i] = ca * x + sa * z; rot[i + 2] = -sa * x + ca * z; }
+  const Gr = await run(rot, [sa, 0, ca]);
+  t("20° 傾けた溝のブロック: 抜き方向を数値で合わせればスライドで抜ける", Gr.S1.ucRegions.length === 1 && Gr.S2.res[0].code === TR.SLIDE, Gr.S2.res.map(x => x.code).join(","));
+  // 10. 内側の爪（傾斜ピン）
+  const N = await run(sampleCover(1.5, true));
+  const nr = N.S1.ucRegions[0];
+  t("内側の爪: アンダーカット 1 か所で、傾斜ピン（周りは可動側）", N.S1.ucRegions.length === 1 && N.S2.res[0].code === TR.LIFTER && N.S2.res[0].nb === -1, N.S2.res.map(x => x.code).join(","));
+  t("内側の爪: 爪の上の面（高さ 12）と、その上の内の壁がアンダーカット", nr && nr.tris.some(i => N.M.N[i * 3 + 2] > 0.99 && Math.abs(N.M.C[i * 3 + 2] - 12) < 1e-3) && nr.tris.every(i => N.M.C[i * 3 + 2] >= 12 - 1e-3));
+  const Nm = await run(sampleCover(1.5, true), "-Z");
+  t("内側の爪を −Z で開くと、固定側の内側なので傾斜ピンは使わず「抜けない」と言う", Nm.S2.res.length >= 1 && Nm.S2.res.every(x => x.code !== TR.LIFTER) && Nm.S2.res.some(x => x.code === TR.UNRES && /固定側/.test(x.hint)), Nm.S2.res.map(x => x.code + (x.hint || "").slice(0, 8)).join(","));
+  const Nl = stage2(N.M, N.S1, { ...N.opt, allow: { ...allowAll, lifter: false } });
+  t("傾斜ピンを使えなくすると「抜けない」", Nl.res[0].code === TR.UNRES);
+  const Np = stage2(N.M, N.S1, { ...N.opt, allow: { ...allowAll, lifter: false, pick: true } });
+  t("置き駒を許すと置き駒で抜く", Np.res[0].code === TR.PICK);
+  t("内側の爪: 引っかかりの深さは約 1.5 mm（爪の出っぱり）", nr && nr.depth > 1.4 && nr.depth < 1.9, nr ? fmt(nr.depth, 2) : "");
+  const Nf = stage2(N.M, N.S1, { ...N.opt, allow: { ...allowAll, forced: true, forceDepth: 2 } }), Nf1 = stage2(N.M, N.S1, { ...N.opt, allow: { ...allowAll, forced: true, forceDepth: 1 } });
+  t("内側の爪: 無理抜きを 2 mm まで許すと無理抜き、1 mm までなら傾斜ピンのまま", Nf.res[0].code === TR.FORCED && Nf1.res[0].code === TR.LIFTER);
+  // 11. 円柱の溝（割り型）
+  const Cy = await run(sampleCyl());
+  t("円柱の溝: 1方向では抜けず、2方向以上の割り型", Cy.S1.ucRegions.length === 1 && Cy.S2.res[0].code === TR.SLIDE && Cy.S2.res[0].split && Cy.S2.res[0].dirs.length >= 2, Cy.S2.res.map(x => x.code + (x.dirs ? x.dirs.length : "")).join(","));
+  const lowW = findTri(Cy.M, (n, c) => c[2] < 11 && c[2] > 1 && Math.hypot(n[0], n[1]) > 0.9), upW = findTri(Cy.M, (n, c) => c[2] > 19 && c[2] < 29 && Math.hypot(n[0], n[1]) > 0.9);
+  t("円柱の溝: 溝より下の壁は可動側、上の壁は固定側", Cy.S2.side[lowW] === -1 && Cy.S2.side[upW] === 1);
+  // 12. 筐体
+  const Hs = await run(sampleHousing());
+  const wi = Hs.S1.ucRegions.findIndex(r => r.center[1] > 28), si = Hs.S1.ucRegions.findIndex(r => r.center[0] < 3);
+  t("筐体: アンダーカットは窓と爪の 2 か所", Hs.S1.ucRegions.length === 2 && wi >= 0 && si >= 0, Hs.S1.ucRegions.map(r => posTxt(r.center)).join(" "));
+  t("筐体: 窓は +Y のスライド・ストローク 2 mm（肉厚）", wi >= 0 && Hs.S2.res[wi].code === TR.SLIDE && dirName(Hs.S1.dirs[Hs.S2.res[wi].dirs[0]]) === "+Y" && Math.abs(Hs.S1.ucRegions[wi].stroke[Hs.S2.res[wi].dirs[0]] - 2) < 0.01);
+  t("筐体: 内側の爪は傾斜ピン", si >= 0 && Hs.S2.res[si].code === TR.LIFTER);
+  const Hf = stage2(Hs.M, Hs.S1, { ...Hs.opt, allow: { ...allowAll, forced: true, forceDepth: 2.5 } });
+  t("筐体: 壁を突き抜けた窓は、無理抜きを深く許しても無理抜きにしない", wi >= 0 && Hf.res[wi].code === TR.SLIDE);
+  t("筐体: ピンは内の天井（高さ 13）だけ", Hs.S2.pins.length >= 3 && Hs.S2.pins.every(p => Math.abs(p.p[2] - 13) < 1e-3), Hs.S2.pins.length + " 点");
+  t("筐体: 部品は可動側に残る", Hs.S2.coreRatio > 0.9, fmt(Hs.S2.coreRatio, 2));
+  // 13. 穴のある板（突き当て）
+  const Pl = await run(samplePlate());
+  t("穴のある板: 外側のパーティングライン 1 本と、穴のふち（突き当て）2 か所", Pl.S2.nLoops === 3 && Pl.S2.nShut === 2 && Pl.S2.pl.length > 0 && Pl.S2.so.length > 0, `輪 ${Pl.S2.nLoops}`);
+  t("穴のある板: 穴の壁（内側の垂直な面）は可動側に入り、部品は可動側に残る", Pl.S2.coreRatio > 0.99, fmt(Pl.S2.coreRatio, 2));
+  // 14. 3軸の比べ（溝のブロックは Z だけにアンダーカット）
+  const Gm = buildMesh(sampleGroove(), 1), Gb = buildBVH(Gm), ua = {};
+  for (const k of ["+X", "+Y", "+Z"]) { const S = await stage1(Gm, Gb, makeAxis(AXKEY[k])); ua[k] = S.ucRegions.length; }
+  t("溝のブロック: X 軸と Y 軸ではアンダーカット 0、Z 軸では 1", ua["+X"] === 0 && ua["+Y"] === 0 && ua["+Z"] === 1, JSON.stringify(ua));
+  // 15. BVH と総当たりが同じ答え
+  let same = 0; const Mc = Cy.M, Bc = Cy.B; let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let n = 0; n < 300; n++) {
+    const o = [rnd() * 50 - 25, rnd() * 50 - 25, rnd() * 50 - 10], d = norm3([rnd() - 0.5, rnd() - 0.5, rnd() - 0.5]), a = rayAny(Bc, Mc.P, ...o, ...d, -1);
+    let b = false; for (let i = 0; i < Mc.T && !b; i++) if (triT(Mc.P, i * 9, ...o, ...d) > 1e-9) b = true;
+    if (a === b) same++;
+  }
+  t("光線の当たり: 木（BVH）と総当たりが 300 本すべて同じ", same === 300, `${same}/300`);
+  // 16. 単位
+  const Mi = buildMesh(cv, 25.4);
+  t("インチを選ぶと 25.4 倍になる", Math.abs((Mi.bmax[0] - Mi.bmin[0]) - 60 * 25.4) < 1e-2);
+  return res;
+}
+const TEST_COUNT = 56; // 試験の数（途中で止まったり、数が変わったりしたら×にする）
+async function showSelfTest() {
+  let res;
+  try { res = await selfTest(); }
+  catch (e) { $("testSum").textContent = `×（途中で止まった: ${e && e.message ? e.message : e}）`; $("testSum").className = "ng"; window.__selfTest = [{ name: "自己試験が途中で止まった", ok: false, info: String(e && e.message) }]; return; }
+  if (res.length !== TEST_COUNT) res.push({ name: `試験の数が ${TEST_COUNT} であること`, ok: false, info: `${res.length}` });
+  const ok = res.filter(r => r.ok).length;
+  $("testSum").textContent = `${ok}/${res.length}`;
+  $("testSum").className = ok === res.length ? "ok" : "ng";
+  $("testTbl").innerHTML = "<tr><th>試験</th><th>結果</th><th>値</th></tr>" + res.map(r => `<tr><td>${esc(r.name)}</td><td class="${r.ok ? "ok" : "ng"}">${r.ok ? "○" : "×"}</td><td>${esc(r.info)}</td></tr>`).join("");
+  window.__selfTest = res;
+  return res;
+}
+
+initGL(); bindUI(); requestDraw();
+// 最初から見本（筐体）を開いておく（空の画面にしない）
+loadRaw(SAMPLES.housing(), "見本: 筐体（リブ・ボス・横の窓・内側の爪・勾配なし）").then(() => showSelfTest());
+</script>
+</body>
+</html>
+</body>
+</html>

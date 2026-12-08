@@ -90,6 +90,10 @@ ITEMS = [
          crop=(0, 1010, 800, 1610),
          alt="洗濯機の判定の画面。防水パンの内寸・脚と排水口・水栓と棚の判定の表と、上から見た図",
          desc="洗濯機が防水パンに入るかを、説明書の寸法と、防水パン・置き場を測った値から判定します。パンに乗るか・脚が排水口に当たらないか（当たるなら何 mm ずらすか）・水栓や棚に当たらないかを判定します。メーカーを問わず、縦型にもドラム式にも使えます。"),
+    dict(slug="mold-draft-check", shelf="tool", src="2026-12-07_mold-draft-check", title="抜き勾配とアンダーカットのチェック（射出成形・STL）", kind="3D の確認ページ", ver="試作2版", time="",
+         crop=(100, 1740, 700, 2190),
+         alt="筐体の見本を下から見た画面。可動側のピンクの面、勾配の足りない茶色の壁、緑の丸のエジェクトピンの候補",
+         desc="樹脂の成形部品の STL を入れると、面を固定側（青）と可動側（ピンク）に塗り分け、抜き勾配の足りない所・アンダーカットとその抜き方（スライド・傾斜ピンなど、使える型の動きから選ぶ）・パーティングライン・エジェクトピンの候補を示します。ファイルはどこにも送りません。"),
     dict(slug="itazeri", shelf="game", src="2026-10-28_itazeri", title="板ぜり", kind="ボードゲーム・2人", ver="", time="",
          crop=(160, 250, 640, 610),
          alt="板ぜりの盤。1から9の価格の段と、真ん中の株価5",
@@ -138,7 +142,9 @@ STATES = {"完成": "done", "途中": "wip", "止めた": "stop"}
 ALLOWED_HOSTS = {"fonts.googleapis.com", "fonts.gstatic.com", "frickey104.github.io", "github.com",
                  "www.w3.org", "www.sitemaps.org"}  # w3.org は SVG の名前・sitemaps.org はサイトマップの名前（どちらも通信しない）
 # 出典として押すと開くリンク（<a href> だけ認める。読み込みには使わせない）
-LINK_ONLY_HOSTS = {"www.duramag.com", "product.tdk.com", "panasonic.jp", "jp.sharp"}
+LINK_ONLY_HOSTS = {"www.duramag.com", "product.tdk.com", "panasonic.jp", "jp.sharp",
+                   # 抜き勾配チェックの出典（リンクだけ）
+                   "www.protolabs.com", "www.fictiv.com", "www.hubs.com", "help.solidworks.com", "mcmains.me.berkeley.edu"}
 PROBLEMS: list[str] = []  # 組み立て中に見つかった問題（点検で ng にする）
 
 SKELETON = """<!doctype html>
@@ -362,6 +368,11 @@ def build_pages() -> None:
             m = re.search(r"<title>(.*?)</title>", body, re.S | re.I)
             page_title = html.unescape(m.group(1).strip()) if m and page != "index.html" else it["title"]
             body = re.sub(r"<title>.*?</title>\s*", "", body, count=1, flags=re.S | re.I)
+            # 外への通信を止める設定（CSP）は <head> の中でないと効かないので、外側の <head> に移す（2026-12-08・抜き勾配チェック）
+            csp = re.search(r"""<meta\s+http-equiv=["']Content-Security-Policy["'][^>]*>\s*""", body, re.I)
+            if csp:
+                body = body[:csp.start()] + body[csp.end():]
+                head = head.replace('<meta charset="utf-8">\n', '<meta charset="utf-8">\n' + csp.group(0).strip() + "\n", 1)
             if page != "index.html":
                 head_p = head.replace(f"<title>{html.escape(it['title'])}</title>", f"<title>{html.escape(page_title)}</title>")
                 head_p = head_p.replace(f'href="{SITE}/{it["slug"]}/"', f'href="{SITE}/{it["slug"]}/{page}"', 1)
