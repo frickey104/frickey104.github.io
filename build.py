@@ -94,6 +94,10 @@ ITEMS = [
          crop=(100, 1740, 700, 2190),
          alt="筐体の見本を下から見た画面。可動側のピンクの面、勾配の足りない茶色の壁、緑の丸のエジェクトピンの候補",
          desc="樹脂の成形部品の STL を入れると、面を固定側（青）と可動側（ピンク）に塗り分け、抜き勾配の足りない所・アンダーカットとその抜き方（型の開く向きと型の作りを選べる・スライド・割り型・傾斜ピン・回転コア・折りたたみコア・無理抜きなど）・パーティングライン・エジェクトピンの候補を示します。現実の部品の見本 16 種つき。判定は目安で、型を発注する前に金型メーカーと確かめてください。ファイルはどこにも送りません。"),
+    dict(slug="print-clearance", shelf="tool", src="2026-12-10_print-clearance", title="3D プリントのすき間（はめ方ごとの目安と試し刷りの見本）", kind="計算ページ・STL", ver="試作1版", time="",
+         crop=(0, 220, 800, 820),
+         alt="3D プリントのすき間の画面。方式・材料・はめ方・軸の太さの欄と、すき間の目安の幅",
+         desc="FDM と光造形で、すきまばめ・回る軸・圧入ごとのすき間の目安を、公開されている出典の幅で出し、その幅を刻んだ試し刷り用の STL（穴の板と軸のピン）を作ります。1回の試し刷りで自分のプリンタの値を決められます。入れた値はどこにも送りません。"),
     dict(slug="itazeri", shelf="game", src="2026-10-28_itazeri", title="板ぜり", kind="ボードゲーム・2人", ver="", time="",
          crop=(160, 250, 640, 610),
          alt="板ぜりの盤。1から9の価格の段と、真ん中の株価5",
@@ -145,7 +149,10 @@ ALLOWED_HOSTS = {"fonts.googleapis.com", "fonts.gstatic.com", "frickey104.github
 LINK_ONLY_HOSTS = {"www.duramag.com", "product.tdk.com", "panasonic.jp", "jp.sharp",
                    # 抜き勾配チェックの出典（リンクだけ）
                    "www.protolabs.com", "www.fictiv.com", "www.hubs.com", "help.solidworks.com", "mcmains.me.berkeley.edu",
-                   "monoist.itmedia.co.jp", "moldmakingtechnology.com"}
+                   "monoist.itmedia.co.jp", "moldmakingtechnology.com",
+                   # 3D プリントのすき間の出典（リンクだけ・ページの中では url: "…" に書き、<a href> で出す）
+                   "makerspace.uflib.ufl.edu", "www.sovol3d.com", "files.solidworks.com", "okayan.hatenablog.com",
+                   "note.com", "community.prusa3d.com", "3djake.com"}
 PROBLEMS: list[str] = []  # 組み立て中に見つかった問題（点検で ng にする）
 
 SKELETON = """<!doctype html>
@@ -520,7 +527,7 @@ def check() -> int:
             host = m.group(1)
             if host in ALLOWED_HOSTS:
                 continue
-            if host in LINK_ONLY_HOSTS and re.search(r'<a href="$', t[max(0, m.start() - 9):m.start()]):
+            if host in LINK_ONLY_HOSTS and re.search(r'(?:<a href="|url: ")$', t[max(0, m.start() - 9):m.start()]):
                 continue
             bad.append(f"{rel}: 外への読み込み {host}")
     # 画像のファイルに撮影情報（Exif）・PNG の文字の情報が残っていないか

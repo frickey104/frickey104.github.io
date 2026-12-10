@@ -1,0 +1,590 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>3D プリントのすき間（はめ方ごとの目安と試し刷りの見本）</title>
+<meta name="description" content="FDM と光造形で、すきまばめ・回る軸・圧入ごとのすき間の目安を、公開されている出典の幅で出し、その幅を刻んだ試し刷り用の STL（穴の板と軸のピン）を作ります。1回の試し刷りで自分のプリンタの値を決められます。入れた値はどこにも送りません。">
+<link rel="canonical" href="https://frickey104.github.io/print-clearance/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="frickey の工房">
+<meta property="og:title" content="3D プリントのすき間（はめ方ごとの目安と試し刷りの見本）">
+<meta property="og:description" content="FDM と光造形で、すきまばめ・回る軸・圧入ごとのすき間の目安を、公開されている出典の幅で出し、その幅を刻んだ試し刷り用の STL（穴の板と軸のピン）を作ります。1回の試し刷りで自分のプリンタの値を決められます。入れた値はどこにも送りません。">
+<meta property="og:url" content="https://frickey104.github.io/print-clearance/">
+<meta property="og:image" content="https://frickey104.github.io/img/og-print-clearance.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif}
+img{max-width:100%}
+[hidden]{display:none!important}
+.fk-bar{all:initial;display:flex;align-items:center;justify-content:space-between;gap:12px;box-sizing:border-box;width:100%;min-height:34px;padding:6px max(12px,env(safe-area-inset-right,0px)) 6px max(12px,env(safe-area-inset-left,0px));background:#1c1f24;color:#eceef1;font:600 13px/1.3 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic UI",sans-serif;position:relative;z-index:2147483647}
+.fk-bar a{all:initial;color:#eceef1;font:inherit;cursor:pointer;text-decoration:none}
+.fk-bar a:hover,.fk-bar a:focus-visible{text-decoration:underline;outline:none}
+.fk-bar span{all:initial;color:#a4abb6;font:500 12px/1.3 ui-monospace,Consolas,monospace}
+</style>
+</head>
+<body>
+<nav class="fk-bar" aria-label="作品集"><a href="../">← frickey の工房</a><span>計算ページ・STL / 試作1版</span></nav>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="3Dプリンタの公差・はめ込みの隙間（クリアランス）を、FDM と光造形、すきまばめ・回る軸・圧入ごとに、公開されている測定の幅で出し、試し刷り用の STL を作る無料の道具。">
+<style>
+  :root { --ink:#1f2328; --sub:#59636e; --line:#d0d7de; --bg:#ffffff; --panel:#f6f8fa; --accent:#0969da; --ok:#1a7f37; --warn:#9a6700; --bad:#cf222e; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: "Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif; color:var(--ink); background:var(--bg); line-height:1.6; }
+  main { max-width: 860px; margin: 0 auto; padding: 20px 16px 48px; }
+  h1 { font-size: 1.4rem; margin: 0 0 4px; }
+  h2 { font-size: 1.1rem; margin: 28px 0 8px; border-bottom: 1px solid var(--line); padding-bottom: 4px; }
+  .lead { color: var(--sub); margin: 0 0 12px; }
+  .form { display:grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; background: var(--panel); padding: 14px; border-radius: 8px; }
+  label { display:block; font-size: .85rem; color: var(--sub); margin-bottom: 4px; }
+  input, select, button { font-size:1rem; }
+  input, select { width:100%; padding:8px; border:1px solid var(--line); border-radius:6px; background:#fff; }
+  button { padding:10px 14px; border:1px solid var(--accent); background:var(--accent); color:#fff; border-radius:6px; cursor:pointer; min-height:44px; }
+  button.sub { background:#fff; color:var(--accent); }
+  button:disabled { opacity:.45; cursor:not-allowed; }
+  .err { color: var(--bad); margin-top: 10px; font-weight: 600; }
+  .box { margin-top: 16px; padding: 14px; border-radius: 8px; background:#ddf4ff; }
+  .box:empty { display:none; }
+  .big { font-size: 1.2rem; font-weight: 700; }
+  .warnbox { margin-top: 12px; padding: 10px 12px; border-radius: 8px; background:#fff8c5; color: var(--warn); font-size:.92rem; }
+  table { border-collapse: collapse; width: 100%; margin-top: 10px; font-size: .92rem; }
+  th, td { border:1px solid var(--line); padding:6px 8px; text-align:left; vertical-align:top; }
+  th { background: var(--panel); font-weight:600; }
+  td.num, td.basis, th.basis { white-space:nowrap; }
+  td.num { text-align:right; }
+  .note { font-size:.86rem; color: var(--sub); }
+  details { margin-top: 12px; }
+  summary { cursor:pointer; color: var(--sub); min-height:32px; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+  .chip { border:1px solid var(--line); border-radius:999px; padding:4px 10px; background:#fff; font-size:.95rem; }
+  .mine { margin-top:10px; padding:10px 12px; border-radius:8px; background:#dafbe1; color:var(--ok); }
+  svg { width:100%; height:auto; margin-top: 10px; }
+  #testOut { white-space: pre-wrap; font-family: ui-monospace, Consolas, monospace; font-size:.85rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>3D プリントのすき間（はめ方ごとの目安と試し刷りの見本）</h1>
+  <p class="lead">家庭用の 3D プリンタの<b>公差・はめ込みの隙間（クリアランス）</b>を決めるページです。はめる部品が「入らない」「ガタつく」を減らします。方式・材料・はめ方・軸の太さを入れると、公開されている測定と目安から<b>すき間の幅</b>を出し、その幅を刻んだ<b>試し刷りの見本（STL）</b>を作ります。合った値は、この端末に覚えておけます。</p>
+  <p class="note"><b>この道具の言い方:</b> すき間は「<b>穴の直径 − 軸の直径</b>」（直径差）でそろえます。片側のすき間はこの半分です。入力したものは外に送りません（計算も STL づくりも、この端末の中だけで行います）。</p>
+
+  <h2>1. 何をはめるか</h2>
+  <div class="form">
+    <div>
+      <label for="proc">方式</label>
+      <select id="proc">
+        <option value="fdm">FDM（熱で溶かして積む・ノズル 0.4 mm 前後）</option>
+        <option value="sla">光造形（レジン・MSLA／SLA）</option>
+      </select>
+    </div>
+    <div>
+      <label for="mat">材料</label>
+      <select id="mat"></select>
+    </div>
+    <div>
+      <label for="fit">はめ方</label>
+      <select id="fit"></select>
+    </div>
+    <div>
+      <label for="shaft">軸の直径（mm）</label>
+      <input id="shaft" type="number" step="0.1" min="2" max="40" value="8">
+    </div>
+    <div>
+      <label for="step">試し刷りの刻み（mm）</label>
+      <select id="step">
+        <option value="0.05">0.05 mm</option>
+        <option value="0.1" selected>0.1 mm</option>
+        <option value="0.2">0.2 mm</option>
+      </select>
+    </div>
+  </div>
+  <div id="err" class="err" role="alert"></div>
+
+  <div id="result" class="box" aria-live="polite"></div>
+  <div id="mineBox"></div>
+  <div id="warn"></div>
+
+  <h2>2. 出典ごとの値（そのまま並べています）</h2>
+  <p class="note">出典によって「直径差」と「片側」が違ったり、書いていなかったりします。基準が書いていない値は、直径差と片側の<b>両方の読み方</b>を幅に入れています（狭く見せて外すより、試し刷りで確かめる方が早いため）。ねじだけは、2 倍に読むと山がかみ合わない値になるので、原文の値のまま並べます。</p>
+  <div id="srcTable"></div>
+
+  <h2>3. 試し刷りの見本（STL）</h2>
+  <p class="note">上の幅を刻みごとに並べた<b>穴の板</b>と、入れた太さの<b>軸のピン</b>を1つの STL にします。板の角の<b>小さな突起の数</b>が並びの番号です（1 個 = 一番小さい穴）。下の図で、番号と穴の直径の対応を控えてから刷ってください。</p>
+  <div id="stlInfo" class="note"></div>
+  <svg id="preview" viewBox="0 0 400 90" aria-label="見本の並びの図"></svg>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+    <button id="dl">試し刷りの STL を保存</button>
+  </div>
+  <ul class="note">
+    <li><b>本番と同じ設定で刷る:</b> 同じプリンタ・材料・ノズル・積層。とくに、穴やまわりの寸法を補正する設定（PrusaSlicer の XY Size Compensation、Bambu Studio の X-Y hole compensation、Cura の Horizontal Expansion と Hole Horizontal Expansion）と、エレファントフット（初層の広がり）の補正は、本番と同じ値にしてください。</li>
+    <li><b>差し方:</b> ピンは上の端（面取りの無い方）から、板の上の面（突起のある面）へまっすぐ差します。初層が広がった下の面から差すと、本当よりきつく出ます。穴の下の縁とピンの下の縁には、初層の広がりを逃がす面取り（0.4 mm）を入れてあります。</li>
+    <li><b>見分け方:</b> まっすぐ差して、すっと入りガタの無い板＝すきまばめ、回して引っかからない板＝回る軸、押し込むと入り抜けにくい板＝圧入、が目安です。FDM は穴の中の継ぎ目（シーム）の盛り上がりで固さが変わるので、継ぎ目の位置も本番と合わせてください。</li>
+    <li><b>光造形:</b> 洗って二次硬化を済ませてから試してください（硬化の前後で寸法が変わります）。</li>
+    <li><b>穴の向き:</b> 穴は板を寝かせたまま縦（Z 方向）に開けています。横向きの穴は上の縁が垂れて小さく出やすいので、実物で横に開ける穴は別に確かめてください。</li>
+  </ul>
+
+  <h2>4. 試した結果を覚える</h2>
+  <p class="note">いちばん合った板の穴の直径を入れると、この方式・材料・はめ方の「自分の値」として、この端末のブラウザに覚えます（外には送りません）。穴の縮み方は太さで変わるので、覚えたときと軸の太さが違うときは目安として出します。</p>
+  <div class="form">
+    <div>
+      <label for="bestHole">合った穴の直径（mm）</label>
+      <input id="bestHole" type="number" step="0.01" min="1" max="60" placeholder="例: 8.3">
+    </div>
+    <div style="display:flex;align-items:flex-end;gap:8px">
+      <button id="save">覚える</button>
+      <button id="forget" class="sub">消す</button>
+    </div>
+  </div>
+  <div id="saveMsg" class="note"></div>
+
+  <h2>この道具でできないこと</h2>
+  <ul class="note">
+    <li>値は目安です。機種・材料の銘柄・ノズル・積層・温度・向き・大きさで変わります。どの出典も「まず試し刷りで確かめる」ことを勧めています。</li>
+    <li>ねじ（造形したおねじとめねじ）は、出典の値の食い違いが大きく、穴の板の見本では確かめられないので、出典の値を並べるだけです。金属のねじを使うときは、下穴にタップを立てるか、熱で入れるインサートナット（下穴の径はインサートのメーカーの表を見る）が確かです。</li>
+    <li>スナップフィット（爪ではめる）は、たわむ形の設計が先なので、ここでは扱いません。</li>
+    <li>業務用の機種・2017 年のレジンの値（Formlabs）は、家庭用の光造形機にそのまま当てはまるとは限りません。</li>
+  </ul>
+  <p class="note"><b>保証しません:</b> 出てくる値と見本は、公開されている出典をまとめた目安で、部品が合うこと・壊れないことを保証するものではありません。使うときは、ご自分の機械での試し刷りで確かめてください。<br><b>作り方:</b> このページのコードと文は、AI（Claude）で作りました。値は出典の原文を開いて確かめ、引用しています（自分で刷って測った値ではありません）。<br>このページと STL を使ったことで生じた損害について、作者は責任を負いません。出典の内容は変わることがあり、確かめた日（2026-12-10）より後の変更は反映していません。<br>Prusa・PrusaSlicer・Bambu Studio・Cura・Formlabs・Sovol・Elegoo・CNC Kitchen などは各社の商標です。このページは各社と関係がなく、各社が認めたものではありません。<br>このページの文とコードの権利は作者にあります。引用した数値と要約は各出典のものです。</p>
+
+  <h2>出典（確かめた日 2026-12-10）</h2>
+  <ol class="note" id="refs"></ol>
+
+  <details>
+    <summary>計算のしかたと自己試験</summary>
+    <p class="note">すき間の幅 = その方式・材料・はめ方で、出典の値をすべて直径差に直した最小〜最大（基準が書いていない値は、そのまま〔直径差と読む〕と 2 倍〔片側と読む〕の両方を入れる。ねじは 2 倍にしない）。試し刷りの列 = 幅を外側へ刻みの切りのよい値まで広げ、刻みごとに並べる（最大 9 枚。超えるときは刻みを 2 倍ずつ広げる）。STL は穴の多角形の頂点を「穴の内側の平らな所が入れた直径になる」位置に置き（穴が小さく出ない向き）、ピンは頂点を半径の上に置きます（ピンが太く出ない向き）。板の厚さは軸の 0.6 倍（4〜15 mm）、ピンの高さは板の厚さ＋8 mm。</p>
+    <button id="runTests" class="sub">自己試験を走らせる</button>
+    <div id="testOut"></div>
+  </details>
+</main>
+
+<script>
+"use strict";
+// ---- 出典（値は原文で確かめたものだけ・2026-12-10）----
+const REFS = {
+  ufl:   { name: "UF Libraries Marston Makerspace「Designing for 3D Printing: Tolerances on the MK4 and XL」", url: "https://makerspace.uflib.ufl.edu/services/3dprocess/recommended-software-for-3d-printing/designing-for-3d-printing-tolerances-on-the-mk4-and-xl/", kind: "大学の工房の目安（Prusa MK4・XL）" },
+  sovol: { name: "Sovol「FDM 3D Printing Tolerances & Clearances」", url: "https://www.sovol3d.com/blogs/news/fdm-3d-printing-tolerances-clearances-how-to-design-parts-that-fit", kind: "メーカーのブログ（ノズル 0.4・吐出量を調整済みが前提）" },
+  fl:    { name: "Formlabs 白書「Engineering Fit」（2017・SOLIDWORKS の提携企業向けページに載った写し）", url: "https://files.solidworks.com/partners/pdfs/13965-5845-Formlabs-white-paper_Engineering-Fit.pdf", kind: "メーカーの実測（業務用の光造形機・Tough／Durable レジン）" },
+  okayan:{ name: "おかやんのブログ（2020-03-09・記事の要旨: 光造形で穴が小さく出た）", url: "https://okayan.hatenablog.com/entry/2020/03/09/212704", kind: "個人の実測（Elegoo Mars・設計 Φ6 の穴が Φ5.6）" },
+  yohe:  { name: "よへの note（2025-01-22・記事の要旨: M4 めねじのすき間の試し刷り）", url: "https://note.com/yohe1981/n/n887e09ef3185", kind: "個人の実測（ノズル 0.4・積層 0.2 と 0.08）" },
+  prusa: { name: "Prusa フォーラム「Tolerances on Prusa MK3S」", url: "https://community.prusa3d.com/forum/original-prusa-i3-mk3s-mk3-how-do-i-print-this-printing-help/thread-tolerances-on-prusa-mk3s", kind: "利用者の実測（PLA・ノズル 0.4・積層 0.15）" },
+  cnck:  { name: "CNC Kitchen のインサートの寸法表（販売店の掲載）", url: "https://3djake.com/cnc-kitchen/threaded-inserts-set-standard", kind: "販売店のページ・提携や報酬なし（メーカーの寸法。この道具には写さず、見る先として載せる）" }
+};
+
+const MATS = {
+  fdm: [ ["pla","PLA"], ["petg","PETG"], ["asa","ASA・ABS"], ["other","そのほか・分からない"] ],
+  sla: [ ["std","標準のレジン"], ["tough","かたい・タフ系のレジン"], ["other","そのほか・分からない"] ]
+};
+const FITS = {
+  fdm: [ ["slide","すきまばめ（抜き差しする）"], ["rotate","回る軸・ヒンジ（別々に刷って組む）"], ["press","軽い圧入（抜けない）"], ["thread","ねじ（造形したおねじとめねじ）"] ],
+  sla: [ ["slide","すきまばめ（抜き差しする）"], ["rotate","回る軸・ブッシュ"], ["press","圧入（抜けない）"] ]
+};
+const SHRINK_SLA = 0.4; // おかやん: 家庭用の光造形機で穴が 0.4 小さく出た（すき間ではなく縮んだ分）
+
+// basis: "dia"=直径差 / "side"=片側 / "unk"=書いていない / "raw"=書いていないが 2 倍にしない（ねじ）
+function sourcesFor(proc, mat, fit) {
+  const S = [];
+  if (proc === "fdm") {
+    if (fit === "slide") {
+      S.push({ ref:"ufl", lo:0.15, hi:0.40, basis:"unk", what:"0.15〜0.20・0.20〜0.25・0.30〜0.40 の3段（ぴったり〜ゆるめ。どの値がどの見出しかは原文の並びがあいまいなので、3段をまとめて幅にした）" });
+      const m = { pla:[0.15,0.25], petg:[0.20,0.30], asa:[0.25,0.35] }[mat];
+      if (m) S.push({ ref:"sovol", lo:m[0], hi:m[1], basis:"side", what:"材料別のスライド（片側）" });
+      else S.push({ ref:"sovol", lo:0.15, hi:0.35, basis:"side", what:"材料別のスライド（片側）PLA 0.15〜ASA 0.35 の全体" });
+    } else if (fit === "rotate") {
+      S.push({ ref:"ufl", lo:0.30, hi:0.40, basis:"unk", what:"別々に刷って後で組む部品 0.30〜0.40" });
+      S.push({ ref:"sovol", lo:0.30, hi:0.40, basis:"unk", what:"一体で刷るヒンジ・回る部分 約 0.3〜0.4（原文は total。直径差と読めるが明記が無いので、念のため片側の読み方も幅に入れた）" });
+    } else if (fit === "press") {
+      S.push({ ref:"sovol", lo:0.05, hi:0.15, basis:"side", what:"圧入（片側・穴が小さく出る分を見込んだ値）" });
+    } else if (fit === "thread") {
+      S.push({ ref:"yohe", lo:0.50, hi:0.70, basis:"raw", what:"M4: 積層 0.2 で 0.7 がよい（0.6 はきつい・0.8 はゆるい）／積層 0.08 で 0.5〜0.6" });
+      S.push({ ref:"prusa", lo:1.30, hi:1.30, basis:"raw", what:"7 mm・ピッチ 1.1 のねじで約 1.3 が要った" });
+    }
+  } else {
+    let fl = null;
+    if (fit === "slide") fl = mat === "tough" ? { lo:0.05, hi:0.05, what:"Tough レジン: 0.05 以上ですきまばめ" } : { lo:0.05, hi:0.0625, what:"Tough 0.05 以上・Durable 0.0625 で自由に入る" };
+    if (fit === "rotate") fl = { lo:0.025, hi:0.025, what:"Durable レジン: 0.025 でガタのない回りばめ" };
+    if (fl) {
+      S.push({ ref:"fl", lo:fl.lo, hi:fl.hi, basis:"unk", what:fl.what });
+      const d = toDiaRange({ lo:fl.lo, hi:fl.hi, basis:"unk" });
+      S.push({ ref:"okayan", lo:round(SHRINK_SLA + d[0], 4), hi:round(SHRINK_SLA + d[1], 4), basis:"dia",
+        what:`家庭用の機械で穴が 0.4 小さく出た例。0.4 は縮んだ分ですき間ではないので、0.4 に上の Formlabs のすき間を足した値` });
+    }
+    if (fit === "press") S.push({ ref:"fl", lo:-0.0375, hi:0.0375, basis:"unk", what:"Tough: 0〜0.0375 は手で押して入る・−0.0375 はプレスで入り抜けない" });
+  }
+  return S;
+}
+
+function toDiaRange(s) {
+  if (s.basis === "dia" || s.basis === "raw") return [s.lo, s.hi];
+  if (s.basis === "side") return [2*s.lo, 2*s.hi];
+  const c = [s.lo, s.hi, 2*s.lo, 2*s.hi];
+  return [Math.min(...c), Math.max(...c)];
+}
+
+function round(x, d) { const p = Math.pow(10, d); return Math.round(x*p)/p; }
+
+function clearanceRange(proc, mat, fit) {
+  const S = sourcesFor(proc, mat, fit);
+  if (!S.length) return null;
+  let lo = Infinity, hi = -Infinity;
+  for (const s of S) { const r = toDiaRange(s); lo = Math.min(lo, r[0]); hi = Math.max(hi, r[1]); }
+  return { lo: round(lo, 4), hi: round(hi, 4), sources: S };
+}
+
+// 試し刷りの列: [lo, hi] を外側へ刻みの切りのよい値まで広げ、刻みごとに並べる。maxN を超えたら刻みを 2 倍ずつ広げる。
+function testSeries(lo, hi, step, maxN) {
+  maxN = maxN || 9;
+  let st = step, a, b;
+  for (;;) {
+    a = Math.floor(round(lo / st, 6)); b = Math.ceil(round(hi / st, 6));
+    if (b - a + 1 <= maxN) break;
+    st = round(st * 2, 6);
+  }
+  const values = [];
+  for (let k = a; k <= b; k++) values.push(round(k * st, 4) || 0);
+  return { step: st, values };
+}
+
+// ---- 形 ----
+const SEG = 96, GAP = 3, CH = 0.4;
+function plateT(shaft) { return Math.min(15, Math.max(4, Math.round(shaft * 0.6 * 2) / 2)); }
+function tileHalf(maxHole) { return Math.max(9, maxHole/2 + 5); }
+function bedLimit(proc) { return proc === "sla" ? 120 : 200; }
+
+function circlePts(cx, cy, r, n, outer) {
+  const R = outer ? r / Math.cos(Math.PI / n) : r;
+  const p = [];
+  for (let k = 0; k < n; k++) { const t = 2*Math.PI*k/n; p.push([cx + R*Math.cos(t), cy + R*Math.sin(t)]); }
+  return p;
+}
+function squarePts(cx, cy, half, n) {
+  const p = [];
+  for (let k = 0; k < n; k++) {
+    const t = 2*Math.PI*k/n, c = Math.cos(t), s = Math.sin(t);
+    const m = half / Math.max(Math.abs(c), Math.abs(s));
+    p.push([cx + m*c, cy + m*s]);
+  }
+  return p;
+}
+// 穴の板（穴の下の縁に面取り CH）
+function tileWithHole(tris, cx, cy, half, r, T, n) {
+  const I = circlePts(cx, cy, r, n, true), J = circlePts(cx, cy, r + CH, n, true), O = squarePts(cx, cy, half, n);
+  for (let k = 0; k < n; k++) {
+    const j = (k+1) % n;
+    const i0=I[k], i1=I[j], j0=J[k], j1=J[j], o0=O[k], o1=O[j];
+    tris.push([[o0[0],o0[1],T],[o1[0],o1[1],T],[i1[0],i1[1],T]]);
+    tris.push([[o0[0],o0[1],T],[i1[0],i1[1],T],[i0[0],i0[1],T]]);
+    tris.push([[o0[0],o0[1],0],[j1[0],j1[1],0],[o1[0],o1[1],0]]);
+    tris.push([[o0[0],o0[1],0],[j0[0],j0[1],0],[j1[0],j1[1],0]]);
+    tris.push([[o0[0],o0[1],0],[o1[0],o1[1],0],[o1[0],o1[1],T]]);
+    tris.push([[o0[0],o0[1],0],[o1[0],o1[1],T],[o0[0],o0[1],T]]);
+    // 穴の壁: 上の部分（CH〜T）
+    tris.push([[i0[0],i0[1],CH],[i1[0],i1[1],T],[i1[0],i1[1],CH]]);
+    tris.push([[i0[0],i0[1],CH],[i0[0],i0[1],T],[i1[0],i1[1],T]]);
+    // 面取り（0〜CH）
+    tris.push([[j0[0],j0[1],0],[i1[0],i1[1],CH],[j1[0],j1[1],0]]);
+    tris.push([[j0[0],j0[1],0],[i0[0],i0[1],CH],[i1[0],i1[1],CH]]);
+  }
+}
+// 軸のピン（下の縁に面取り CH）
+function cylinder(tris, cx, cy, r, H, n) {
+  const P = circlePts(cx, cy, r, n, false), Q = circlePts(cx, cy, r - CH, n, false);
+  for (let k = 0; k < n; k++) {
+    const j = (k+1) % n, a = P[k], b = P[j], qa = Q[k], qb = Q[j];
+    tris.push([[cx,cy,H],[a[0],a[1],H],[b[0],b[1],H]]);
+    tris.push([[cx,cy,0],[qb[0],qb[1],0],[qa[0],qa[1],0]]);
+    tris.push([[a[0],a[1],CH],[b[0],b[1],CH],[b[0],b[1],H]]);
+    tris.push([[a[0],a[1],CH],[b[0],b[1],H],[a[0],a[1],H]]);
+    tris.push([[qa[0],qa[1],0],[qb[0],qb[1],0],[b[0],b[1],CH]]);
+    tris.push([[qa[0],qa[1],0],[b[0],b[1],CH],[a[0],a[1],CH]]);
+  }
+}
+function box(tris, x0, y0, z0, x1, y1, z1) {
+  const v = (x,y,z)=>[x,y,z];
+  const q = (a,b,c,d)=>{ tris.push([a,b,c]); tris.push([a,c,d]); };
+  q(v(x0,y0,z1),v(x1,y0,z1),v(x1,y1,z1),v(x0,y1,z1));
+  q(v(x0,y0,z0),v(x0,y1,z0),v(x1,y1,z0),v(x1,y0,z0));
+  q(v(x0,y0,z0),v(x1,y0,z0),v(x1,y0,z1),v(x0,y0,z1));
+  q(v(x0,y1,z0),v(x0,y1,z1),v(x1,y1,z1),v(x1,y1,z0));
+  q(v(x0,y0,z0),v(x0,y0,z1),v(x0,y1,z1),v(x0,y1,z0));
+  q(v(x1,y0,z0),v(x1,y1,z0),v(x1,y1,z1),v(x1,y0,z1));
+}
+
+// 見本の全体。板 i の角に i+1 個の突起（5 個で折る）。突起は板に 0.2 mm 埋める。
+function buildTest(shaft, holes, proc) {
+  const half = tileHalf(Math.max(...holes)), T = plateT(shaft), pitch = 2*half + GAP;
+  const lim = bedLimit(proc || "fdm");
+  const cols = Math.max(1, Math.min(5, Math.floor((lim + GAP) / pitch)));
+  const shells = [];
+  holes.forEach((d, i) => {
+    const col = i % cols, row = Math.floor(i / cols);
+    const cx = half + col * pitch, cy = half + row * pitch;
+    const t = []; tileWithHole(t, cx, cy, half, d/2, T, SEG); shells.push({ kind:"tile", d, tris:t, cx, cy, col, row, idx:i });
+    for (let m = 0; m <= i; m++) {
+      const mx = cx - half + 1 + (m % 5) * 2, my = cy - half + 1 + Math.floor(m / 5) * 2;
+      const b = []; box(b, mx, my, T - 0.2, mx + 1.2, my + 1.2, T + 0.6); shells.push({ kind:"mark", tris:b, idx:i });
+    }
+  });
+  const n = holes.length, col = n % cols, row = Math.floor(n / cols);
+  const pcx = half + col * pitch, pcy = half + row * pitch, H = T + 8;
+  const p = []; cylinder(p, pcx, pcy, shaft/2, H, SEG); shells.push({ kind:"pin", d:shaft, tris:p, cx:pcx, cy:pcy, col, row });
+  const usedCols = Math.min(n + 1, cols), rows = Math.floor(n / cols) + 1;
+  return { shells, width: usedCols * pitch - GAP, depth: rows * pitch - GAP, half, T, H, cols, rows, lim };
+}
+
+function stlBinary(shells) {
+  let n = 0; shells.forEach(s => n += s.tris.length);
+  const buf = new ArrayBuffer(84 + 50*n), dv = new DataView(buf);
+  const head = "print-clearance test (cc-company works)";
+  for (let i = 0; i < 80; i++) dv.setUint8(i, i < head.length ? head.charCodeAt(i) : 32);
+  dv.setUint32(80, n, true);
+  let o = 84;
+  for (const s of shells) for (const t of s.tris) {
+    const [a,b,c] = t;
+    const u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]], w=[c[0]-a[0],c[1]-a[1],c[2]-a[2]];
+    let nx=u[1]*w[2]-u[2]*w[1], ny=u[2]*w[0]-u[0]*w[2], nz=u[0]*w[1]-u[1]*w[0];
+    const L = Math.hypot(nx,ny,nz) || 1; nx/=L; ny/=L; nz/=L;
+    [nx,ny,nz].forEach((v,i)=>dv.setFloat32(o+4*i, v, true)); o += 12;
+    for (const p of t) { for (let i=0;i<3;i++) dv.setFloat32(o+4*i, p[i], true); o += 12; }
+    dv.setUint16(o, 0, true); o += 2;
+  }
+  return buf;
+}
+
+function shellClosed(tris) {
+  const key = (p) => p.map(v => v.toFixed(5)).join(",");
+  const m = new Map();
+  for (const t of tris) for (let i = 0; i < 3; i++) {
+    const a = key(t[i]), b = key(t[(i+1)%3]); const k = a + "|" + b;
+    m.set(k, (m.get(k)||0) + 1);
+  }
+  for (const [k, c] of m) { if (c !== 1) return false; const [a,b] = k.split("|"); if (m.get(b + "|" + a) !== 1) return false; }
+  return true;
+}
+function signedVolume(tris) {
+  let v = 0; for (const [a,b,c] of tris) v += (a[0]*(b[1]*c[2]-b[2]*c[1]) - a[1]*(b[0]*c[2]-b[2]*c[0]) + a[2]*(b[0]*c[1]-b[1]*c[0]))/6;
+  return v;
+}
+
+// ---- 計算をまとめる（画面と自己試験の両方が使う）----
+function compute(proc, mat, fit, shaft, step) {
+  if (!(shaft >= 2 && shaft <= 40)) return { error: "軸の直径は 2〜40 mm で入れてください。" };
+  const R = clearanceRange(proc, mat, fit);
+  if (!R) return { error: "この組み合わせの出典がありません。" };
+  if (fit === "thread") return { R, thread: true };
+  const S = testSeries(R.lo, R.hi, step, 9);
+  const holes = S.values.map(c => round(shaft + c, 3));
+  const B = buildTest(shaft, holes, proc);
+  return { R, S, holes, B };
+}
+
+// ---- 画面 ----
+const $ = (id) => document.getElementById(id);
+function fill(sel, list) { sel.innerHTML = list.map(([v,t]) => `<option value="${v}">${t}</option>`).join(""); }
+function fmt(x) { const v = Math.abs(x) < 1e-9 ? 0 : x; let t = v.toFixed(3).replace(/0+$/,""); if (t.endsWith(".")) t += "0"; return t; }
+const STORE = "print-clearance_v1";
+function loadMine() {
+  try { const o = JSON.parse(localStorage.getItem(STORE) || "{}"); return (o && typeof o === "object" && !Array.isArray(o)) ? o : {}; } catch(e) { return {}; }
+}
+function saveMine(o) { try { localStorage.setItem(STORE, JSON.stringify(o)); return true; } catch(e) { return false; } }
+function validMine(m) { return m && typeof m === "object" && Number.isFinite(m.shaft) && Number.isFinite(m.hole) && typeof m.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(m.date); }
+function mineKey() { return [$("proc").value, $("mat").value, $("fit").value].join("/"); }
+
+let last = null;
+function syncLists() {
+  const p = $("proc").value;
+  const mv = $("mat").value, fv = $("fit").value;
+  fill($("mat"), MATS[p]); fill($("fit"), FITS[p]);
+  if ([...$("mat").options].some(o=>o.value===mv)) $("mat").value = mv;
+  if ([...$("fit").options].some(o=>o.value===fv)) $("fit").value = fv;
+}
+function clearOut() {
+  ["result","warn","mineBox","srcTable","stlInfo"].forEach(id => $(id).innerHTML = "");
+  $("preview").innerHTML = ""; $("dl").disabled = true; last = null;
+}
+function render() {
+  $("err").textContent = ""; clearOut();
+  const proc = $("proc").value, mat = $("mat").value, fit = $("fit").value;
+  const shaft = parseFloat($("shaft").value), step = parseFloat($("step").value);
+  const C = compute(proc, mat, fit, shaft, step);
+  if (C.error) { $("err").textContent = C.error; return; }
+  const R = C.R;
+  if (C.thread) {
+    $("result").innerHTML = `<div>ねじのすき間（出典の値・幅にはまとめません）</div>` +
+      R.sources.map(s => `<div class="big">${s.ref === "yohe" ? "M4" : "7 mm・ピッチ 1.1"}: ${s.lo === s.hi ? "約 " + fmt(s.lo) : fmt(s.lo) + " 〜 " + fmt(s.hi)} mm</div>`).join("") +
+      `<div class="note">どちらも直径差か片側かが書いていません。ねじの太さ・ピッチ・積層で変わります。</div>`;
+  } else {
+    const S = C.S;
+    $("result").innerHTML =
+      `<div>すき間（直径差）の目安の幅</div><div class="big">${fmt(R.lo)} 〜 ${fmt(R.hi)} mm</div>` +
+      `<div>軸 ${fmt(shaft)} mm に対して、穴の直径は <b>${fmt(shaft+R.lo)} 〜 ${fmt(shaft+R.hi)} mm</b></div>` +
+      `<div class="chips">${C.holes.map((h,i)=>`<span class="chip">${i+1}: 穴 ${fmt(h)}</span>`).join("")}</div>` +
+      `<div class="note">試し刷りの列（刻み ${fmt(S.step)} mm・${S.values.length} 枚・幅を刻みの切りのよい値まで外側へ広げた${S.step !== step ? "・9 枚に収まるよう刻みを広げた" : ""}）。番号は板の突起の数です。</div>`;
+  }
+  const w = [];
+  if (R.sources.length < 2) w.push("このはめ方の出典は1つだけです。幅は狭く見えても、外れることがあります。");
+  if (R.sources.some(s=>s.basis==="unk")) w.push("基準（直径差か片側か）が書いていない出典があるので、両方の読み方を幅に入れました。");
+  if (proc==="sla" && fit!=="press") w.push("光造形の値は、業務用の機械の実測（Formlabs）と、家庭用の機械で穴が 0.4 mm 小さく出た例の両方を入れています。0.4 は Φ6 の穴の1例で、縮み方は太さ・機械・レジンで変わります。家庭用では穴が縮むことが多く、光が当たりすぎて軸の方が太く出ることもあるので、列の上の端でもきつい場合があります。");
+  if (proc==="sla" && fit==="press") w.push("光造形の圧入の値は、業務用の機械の実測（Formlabs）だけです。家庭用の機械では穴が 0.4 mm ほど小さく出た例があり、そのときはこの幅の穴では入らないことがあります。まず「すきまばめ」の見本で、自分の機械で穴がどれだけ縮むかを確かめてください。");
+  if (fit==="press") w.push("圧入は、入れたあと抜けにくく、割れることもあります。力をかける部品では、まず見本で確かめてください。");
+  if (C.thread) w.push("ねじは出典どうしの食い違いが大きく、この見本（穴の板）では確かめられません。金属のねじなら、下穴にタップかインサートナットが確かです。");
+  if (C.B && (C.B.width > C.B.lim || C.B.depth > C.B.lim)) w.push(`見本の全体が ${Math.round(C.B.width)} × ${Math.round(C.B.depth)} mm で、家庭用の${proc==="sla"?"光造形機":"FDM"}の板（${C.B.lim} mm 角を目安）に乗らないことがあります。刻みを広げるか、スライサーで半分ずつ刷ってください。`);
+  if (w.length) $("warn").innerHTML = `<div class="warnbox">${w.map(x=>"・"+x).join("<br>")}</div>`;
+  const mine = loadMine()[mineKey()];
+  if (validMine(mine)) {
+    const div = document.createElement("div"); div.className = "mine";
+    const same = Math.abs(mine.shaft - shaft) < 1e-9;
+    div.textContent = `自分の値（${mine.date} に覚えた）: 軸 ${fmt(mine.shaft)} mm に穴 ${fmt(mine.hole)} mm（すき間 ${fmt(round(mine.hole - mine.shaft,3))} mm）` + (same ? "" : `。いまの軸 ${fmt(shaft)} mm とは太さが違うので目安です。`);
+    $("mineBox").appendChild(div);
+  }
+  $("srcTable").innerHTML = `<table><tr><th>出典</th><th>原文の値と条件</th><th class="basis">基準</th><th>直径差に直すと</th></tr>` +
+    R.sources.map(s => { const r = toDiaRange(s); const b = {dia:"直径差", side:"片側", unk:"書いていない", raw:"書いていない"}[s.basis];
+      const conv = s.basis === "raw" ? "そのまま" : `${fmt(r[0])}〜${fmt(r[1])}`;
+      return `<tr><td><a href="${REFS[s.ref].url}" rel="noopener noreferrer" target="_blank">${REFS[s.ref].name}</a><br><span class="note">${REFS[s.ref].kind}</span></td><td>${s.what}</td><td class="basis">${b}</td><td class="num">${conv}</td></tr>`; }).join("") + `</table>`;
+  if (C.thread) { $("stlInfo").textContent = "ねじは見本を作りません（上の注意を見てください）。"; return; }
+  const B = C.B;
+  last = { B, shaft, holes: C.holes, proc, mat, fit };
+  $("dl").disabled = false;
+  const nTri = B.shells.reduce((a,s)=>a+s.tris.length,0);
+  $("stlInfo").textContent = `板 ${C.holes.length} 枚（各 ${fmt(2*B.half)} mm 角・厚さ ${fmt(B.T)} mm）＋軸のピン（直径 ${fmt(shaft)}・高さ ${fmt(B.H)} mm）。全体の大きさ 約 ${Math.round(B.width)} × ${Math.round(B.depth)} mm・三角形 ${nTri} 枚。`;
+  drawPreview(B);
+}
+function drawPreview(B) {
+  const W = 400, half = B.half, pitch = 2*half + GAP;
+  const sc = (W-10)/Math.max(B.width, 3*pitch), lab = 14/sc;
+  const X = (col) => 5 + col * pitch * sc, Y = (row) => 5 + row * (pitch + lab) * sc;
+  let h = "";
+  for (const s of B.shells) {
+    if (s.kind === "tile") {
+      h += `<rect x="${X(s.col)}" y="${Y(s.row)}" width="${2*half*sc}" height="${2*half*sc}" fill="#ddf4ff" stroke="#0969da"/>`;
+      h += `<circle cx="${X(s.col)+half*sc}" cy="${Y(s.row)+half*sc}" r="${s.d/2*sc}" fill="#fff" stroke="#0969da"/>`;
+      h += `<text x="${X(s.col)+half*sc}" y="${Y(s.row)+2*half*sc+12}" font-size="11" text-anchor="middle" fill="#59636e">${s.idx+1}: ${fmt(s.d)}</text>`;
+    } else if (s.kind === "pin") {
+      h += `<circle cx="${X(s.col)+half*sc}" cy="${Y(s.row)+half*sc}" r="${s.d/2*sc}" fill="#dafbe1" stroke="#1a7f37"/>`;
+      h += `<text x="${X(s.col)+half*sc}" y="${Y(s.row)+2*half*sc+12}" font-size="11" text-anchor="middle" fill="#1a7f37">ピン ${fmt(s.d)}</text>`;
+    }
+  }
+  $("preview").setAttribute("viewBox", `0 0 ${W} ${10 + B.rows*(pitch+lab)*sc}`);
+  $("preview").innerHTML = h;
+}
+function download() {
+  if (!last) return;
+  const buf = stlBinary(last.B.shells);
+  const name = `clearance_${last.proc}_${last.mat}_${last.fit}_d${String(last.shaft).replace(".","p")}.stl`;
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([buf], { type: "model/stl" }));
+  a.download = name; document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+
+// ---- 自己試験（正解は出典と幾何から手で出した値）----
+function runTests() {
+  const R = []; let ok = 0, ng = 0;
+  const t = (name, cond) => { if (cond) ok++; else ng++; R.push((cond ? "OK " : "NG ") + name); };
+  const near = (a,b,e) => Math.abs(a-b) <= (e||1e-6);
+  const range = (p,m,f) => clearanceRange(p,m,f);
+  // 直径差への直し方
+  t("片側 0.2 は直径差 0.4", near(toDiaRange({lo:0.2,hi:0.2,basis:"side"})[0], 0.4));
+  t("基準なしは 1 倍と 2 倍の両方", near(toDiaRange({lo:0.15,hi:0.4,basis:"unk"})[0], 0.15) && near(toDiaRange({lo:0.15,hi:0.4,basis:"unk"})[1], 0.8));
+  t("ねじ（raw）は 2 倍にしない", near(toDiaRange({lo:0.5,hi:0.7,basis:"raw"})[1], 0.7));
+  // 答えが分かっている例（出典の値から手で出した）
+  t("FDM PLA すきまばめ 0.15〜0.80", near(range("fdm","pla","slide").lo,0.15) && near(range("fdm","pla","slide").hi,0.80));
+  t("FDM そのほか すきまばめ 0.15〜0.80", near(range("fdm","other","slide").lo,0.15) && near(range("fdm","other","slide").hi,0.80));
+  t("FDM 回る軸 0.30〜0.80（2 出典とも基準なし）", near(range("fdm","pla","rotate").lo,0.30) && near(range("fdm","pla","rotate").hi,0.80));
+  t("FDM 圧入 0.10〜0.30", near(range("fdm","pla","press").lo,0.10) && near(range("fdm","pla","press").hi,0.30));
+  t("FDM ねじ 0.50〜1.30（2 倍にしない）", near(range("fdm","pla","thread").lo,0.50) && near(range("fdm","pla","thread").hi,1.30));
+  t("光造形 標準 すきまばめ 0.05〜0.525（0.4＋0.125）", near(range("sla","std","slide").lo,0.05) && near(range("sla","std","slide").hi,0.525));
+  t("光造形 タフ すきまばめ 0.05〜0.50", near(range("sla","tough","slide").hi,0.50));
+  t("光造形 回る軸 0.025〜0.45", near(range("sla","std","rotate").lo,0.025) && near(range("sla","std","rotate").hi,0.45));
+  t("光造形 圧入 −0.075〜0.075", near(range("sla","std","press").lo,-0.075) && near(range("sla","std","press").hi,0.075));
+  t("光造形にねじは無い", FITS.sla.every(f=>f[0]!=="thread"));
+  // 試し刷りの列
+  const s1 = testSeries(0.15, 0.8, 0.1, 9);
+  t("0.15〜0.8 を 0.1 → 0.1〜0.8 の 8 枚（外側へ広げる）", s1.values.length===8 && near(s1.values[0],0.1) && near(s1.values[7],0.8) && s1.step===0.1);
+  const s2 = testSeries(-0.075, 0.075, 0.1, 9);
+  t("−0.075〜0.075 を 0.1 → −0.1・0・0.1（すき間 0 の板を含む）", s2.values.length===3 && near(s2.values[1],0));
+  const s3 = testSeries(0.05, 0.525, 0.05, 9);
+  t("0.05〜0.525 を 0.05 → 11 枚なので 0.1 に広げ 0〜0.6 の 7 枚", s3.step===0.1 && s3.values.length===7 && near(s3.values[6],0.6));
+  t("刻みの間隔はどこも同じ", s1.values.every((v,i)=> i===0 || near(v - s1.values[i-1], s1.step, 1e-6)));
+  t("どんな幅でも 9 枚以下（0〜0.88 を 0.1）", testSeries(0, 0.88, 0.1, 9).values.length <= 9);
+  t("幅 0 なら 1 枚", testSeries(0.4, 0.4, 0.1, 9).values.length===1);
+  // 形
+  const B = buildTest(8, [8.2, 8.3, 8.4], "fdm");
+  const tiles = B.shells.filter(s=>s.kind==="tile"), pin = B.shells.find(s=>s.kind==="pin"), marks = B.shells.filter(s=>s.kind==="mark");
+  t("板 3 枚・ピン 1 本・突起は 1+2+3=6 個", tiles.length===3 && !!pin && marks.length===6);
+  t("板 i の突起は i+1 個", [0,1,2].every(i => marks.filter(m=>m.idx===i).length === i+1));
+  t("板・ピン・突起はすべて閉じた殻", tiles.every(s=>shellClosed(s.tris)) && shellClosed(pin.tris) && marks.every(s=>shellClosed(s.tris)));
+  t("体積はすべて正（外向き）", B.shells.every(s=>signedVolume(s.tris) > 0));
+  // 穴の平らな所の距離を、作った座標で確かめる（上の面の隣り合う頂点の中点と中心）
+  const tp = tiles[0], topIn = [];
+  for (const tr of tp.tris) for (const p of tr) if (near(p[2], B.T) && Math.hypot(p[0]-tp.cx, p[1]-tp.cy) < 4.2) topIn.push(p);
+  const ang = (p)=>Math.atan2(p[1]-tp.cy, p[0]-tp.cx);
+  const uniq = [...new Map(topIn.map(p=>[p[0].toFixed(6)+","+p[1].toFixed(6), p])).values()].sort((a,b)=>ang(a)-ang(b));
+  t("穴の上の頂点は 96 個", uniq.length === SEG);
+  const mids = uniq.map((p,i)=>{ const q = uniq[(i+1)%uniq.length]; return Math.hypot((p[0]+q[0])/2-tp.cx, (p[1]+q[1])/2-tp.cy); });
+  t("穴の平らな所までの距離 = 4.1（直径 8.2）", mids.every(m=>near(m, 4.1, 1e-6)));
+  const pv = pin.tris.flat().filter(p=>near(p[2], B.H) && !(near(p[0],pin.cx) && near(p[1],pin.cy)));
+  t("ピンの上の頂点は半径 4.0 ちょうど（太く出ない）", pv.length > 0 && pv.every(p=>near(Math.hypot(p[0]-pin.cx,p[1]-pin.cy), 4.0, 1e-6)));
+  t("穴の下は面取りで 4.5 まで広い", tp.tris.flat().some(p=>near(p[2],0) && Math.hypot(p[0]-tp.cx,p[1]-tp.cy) > 4.45 && Math.hypot(p[0]-tp.cx,p[1]-tp.cy) < 4.6));
+  const tHalf = tileHalf(8.4), expect = (2*tHalf)**2*B.T - Math.PI*4.1*4.1*B.T;
+  t("板の体積 ≒ 正方形 − 穴 − 面取り（0.2% 以内）", Math.abs(signedVolume(tp.tris) - expect)/expect < 0.002 && signedVolume(tp.tris) < expect);
+  t("板の厚さ: 軸 8 → 5 mm・軸 2 → 4 mm・軸 40 → 15 mm", B.T===5 && plateT(2)===4 && plateT(40)===15);
+  t("突起は板に 0.2 mm 埋まる", marks.every(m=>near(Math.min(...m.tris.flat().map(p=>p[2])), B.T - 0.2)));
+  // 並べ方と板の大きさ
+  const bb=(s)=>{ const P=s.tris.flat(); return [Math.min(...P.map(p=>p[0])),Math.max(...P.map(p=>p[0])),Math.min(...P.map(p=>p[1])),Math.max(...P.map(p=>p[1]))]; };
+  const noOverlap = (BB) => { const S = BB.shells.filter(s=>s.kind!=="mark").map(bb); for (let i=0;i<S.length;i++) for (let j=i+1;j<S.length;j++){ const a=S[i],b=S[j]; if (a[0] < b[1]-1e-6 && b[0] < a[1]-1e-6 && a[2] < b[3]-1e-6 && b[2] < a[3]-1e-6) return false; } return true; };
+  const B9 = buildTest(10, [10.0,10.1,10.2,10.3,10.4,10.5,10.6,10.7,10.8], "fdm");
+  t("FDM 軸 10・9 枚は 2 段で 200 mm 角に乗り、重ならない", B9.rows===2 && B9.width <= 200 && B9.depth <= 200 && noOverlap(B9));
+  const B40 = buildTest(40, [40.0,40.1,40.2,40.3,40.4,40.5,40.6], "sla");
+  t("光造形 軸 40 は 1 行 2 枚に減らし、重ならない", B40.cols===2 && noOverlap(B40));
+  t("見本の幅は 1 行の枚数で板の目安の内", B40.width <= 120 + 1e-6 && B9.width <= 200 + 1e-6);
+  // 全部の組み合わせで止まらない・9 枚以下・穴が 0.5 mm より大きい
+  let allOk = true, cnt = 0;
+  for (const p of ["fdm","sla"]) for (const [m] of MATS[p]) for (const [f] of FITS[p]) for (const st of [0.05,0.1,0.2]) for (const sh of [2, 8, 40]) {
+    try { const C = compute(p, m, f, sh, st); cnt++;
+      if (C.error) allOk = false;
+      else if (!C.thread && (C.holes.length > 9 || C.holes[0] <= 0.5 || !noOverlap(C.B))) allOk = false;
+    } catch(e) { allOk = false; }
+  }
+  t(`全部の組み合わせ（${cnt} 通り）で止まらず、9 枚以下で重ならない`, allOk && cnt === (4*4 + 3*3) * 3 * 3);
+  t("軸 1 と 41 は誤り", !!compute("fdm","pla","slide",1,0.1).error && !!compute("fdm","pla","slide",41,0.1).error);
+  // STL
+  const buf = stlBinary(B.shells), dv = new DataView(buf);
+  const nTri = B.shells.reduce((a,s)=>a+s.tris.length,0);
+  t("STL の三角形の数と長さ", dv.getUint32(80,true) === nTri && buf.byteLength === 84 + 50*nTri);
+  t("STL の見出しは solid で始まらない", String.fromCharCode(...new Uint8Array(buf,0,5)) !== "solid");
+  t("全頂点が z ≥ 0", B.shells.every(s=>s.tris.every(tr=>tr.every(p=>p[2] >= -1e-9))));
+  // 覚える
+  t("壊れた保存の値は使わない", !validMine({shaft:"8",hole:8.3,date:"2026-12-10"}) && !validMine(null) && !validMine({shaft:8,hole:8.3,date:"<b>"}) && validMine({shaft:8,hole:8.3,date:"2026-12-10"}));
+  R.unshift(`自己試験 ${ok}/${ok+ng}`);
+  return { ok, ng, text: R.join("\n") };
+}
+
+// ---- つなぐ ----
+$("refs").innerHTML = Object.values(REFS).map(r=>`<li><a href="${r.url}" rel="noopener noreferrer" target="_blank">${r.name}</a>（${r.kind}）</li>`).join("");
+syncLists();
+$("proc").addEventListener("change", () => { syncLists(); render(); });
+["mat","fit","shaft","step"].forEach(id => $(id).addEventListener("input", render));
+["mat","fit","step"].forEach(id => $(id).addEventListener("change", render));
+$("dl").addEventListener("click", download);
+$("save").addEventListener("click", () => {
+  const h = parseFloat($("bestHole").value), s = parseFloat($("shaft").value);
+  if (!(s >= 2 && s <= 40)) { $("saveMsg").textContent = "上の軸の直径を 2〜40 mm で入れてください。"; return; }
+  if (!(h > 0)) { $("saveMsg").textContent = "合った穴の直径を入れてください。"; return; }
+  if (h - s < -1 || h - s > 3) { $("saveMsg").textContent = "穴と軸の差が −1〜3 mm の外です。入れた値を確かめてください。"; return; }
+  const o = loadMine(); o[mineKey()] = { shaft: s, hole: h, date: new Date().toISOString().slice(0,10) };
+  $("saveMsg").textContent = saveMine(o) ? "覚えました（この端末のブラウザだけ）。" : "このブラウザでは覚えられませんでした（ブラウザの設定かプライベートの窓で、保存が止められています）。合った値は手元に控えてください。";
+  render();
+});
+$("forget").addEventListener("click", () => { const o = loadMine(); delete o[mineKey()]; saveMine(o); $("saveMsg").textContent = "この組み合わせの自分の値を消しました。"; render(); });
+$("runTests").addEventListener("click", () => { $("testOut").textContent = runTests().text; });
+render();
+</script>
+</body>
+</html>
+</body>
+</html>

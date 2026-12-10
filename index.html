@@ -89,10 +89,10 @@ footer a{display:inline-flex;align-items:center;min-height:44px}
 <body>
 <div class="wrap">
   <header>
-    <span class="tag">WORKS / 22 点 / 2026-12-09 更新</span>
+    <span class="tag">WORKS / 23 点 / 2026-12-10 更新</span>
     <h1>frickey の工房</h1>
     <p class="lead">ブラウザで遊べる<b>ゲーム</b>と、ものづくりの<b>計算の道具</b>を作っています。登録なし・その場で動きます。</p>
-    <p class="news"><b>今週の変化</b><span>12/9 抜き勾配とアンダーカットのチェック（射出成形・STL） 試作3版</span><span>12/7 フィラメントの残量計算（この印刷に足りるか） 試作1版</span><span>12/7 洗濯機が防水パンに入るかの判定（サイズ・脚・排水口） 試作1版</span></p>
+    <p class="news"><b>今週の変化</b><span>12/10 3D プリントのすき間（はめ方ごとの目安と試し刷りの見本） 試作1版</span><span>12/9 はめあい計算</span><span>12/9 引き出しにぴったりの仕切りトレー 試作1版</span></p>
   </header>
   <section aria-labelledby="game">
     <div class="shelf-head"><h2 id="game">ゲーム</h2><span class="tag">12 点</span></div>
@@ -125,26 +125,28 @@ footer a{display:inline-flex;align-items:center;min-height:44px}
   </section>
 
   <section aria-labelledby="tool">
-    <div class="shelf-head"><h2 id="tool">道具</h2><span class="tag">9 点</span></div>
+    <div class="shelf-head"><h2 id="tool">道具</h2><span class="tag">10 点</span></div>
     <div class="grid">
-      <a class="card st-wip" href="mold-draft-check/"><span class="pic"><img src="img/mold-draft-check.jpg" alt="筐体の見本を下から見た画面。可動側のピンクの面、勾配の足りない茶色の壁、緑の丸のエジェクトピンの候補" width="800" height="600" loading="lazy"><span class="st">途中</span></span>
-        <div class="body"><span class="tag">No.13 ／ 3D の確認ページ</span><span class="upd">試作3版・12/9 更新</span><h4>抜き勾配とアンダーカットのチェック（射出成形・STL）</h4><p>樹脂の成形部品の STL を入れると、面を固定側（青）と可動側（ピンク）に塗り分け、抜き勾配の足りない所・アンダーカットとその抜き方（型の開く向きと型の作りを選べる・スライド・割り型・傾斜ピン・回転コア・折りたたみコア・無理抜きなど）・パーティングライン・エジェクトピンの候補を示します。現実の部品の見本 16 種つき。判定は目安で、型を発注する前に金型メーカーと確かめてください。ファイルはどこにも送りません。</p></div></a>
-      <a class="card st-wip" href="spool-remaining/"><span class="pic"><img src="img/spool-remaining.jpg" alt="フィラメントの残量計算の画面。使う量の欄と「足りる」の判定、残りの重さと長さの表" width="800" height="600" loading="lazy"><span class="st">途中</span></span>
-        <div class="body"><span class="tag">No.14 ／ 計算ページ</span><span class="upd">試作1版・12/7 更新</span><h4>フィラメントの残量計算（この印刷に足りるか）</h4><p>使いかけのフィラメントのスプールを量るだけで、残りの g・m と「この印刷に足りるか」を出します。空スプールの重さが分からなくても、種類から幅つきで判定します。入れた値はどこにも送りません。</p></div></a>
-      <a class="card st-wip" href="washer-pan/"><span class="pic"><img src="img/washer-pan.jpg" alt="洗濯機の判定の画面。防水パンの内寸・脚と排水口・水栓と棚の判定の表と、上から見た図" width="800" height="600" loading="lazy"><span class="st">途中</span></span>
-        <div class="body"><span class="tag">No.15 ／ 計算ページ</span><span class="upd">試作1版・12/7 更新</span><h4>洗濯機が防水パンに入るかの判定（サイズ・脚・排水口）</h4><p>洗濯機が防水パンに入るかを、説明書の寸法と、防水パン・置き場を測った値から判定します。パンに乗るか・脚が排水口に当たらないか（当たるなら何 mm ずらすか）・水栓や棚に当たらないかを判定します。メーカーを問わず、縦型にもドラム式にも使えます。</p></div></a>
+      <a class="card st-wip" href="print-clearance/"><span class="pic"><img src="img/print-clearance.jpg" alt="3D プリントのすき間の画面。方式・材料・はめ方・軸の太さの欄と、すき間の目安の幅" width="800" height="600" loading="lazy"><span class="st">途中</span></span>
+        <div class="body"><span class="tag">No.13 ／ 計算ページ・STL</span><span class="upd">試作1版・12/10 更新</span><h4>3D プリントのすき間（はめ方ごとの目安と試し刷りの見本）</h4><p>FDM と光造形で、すきまばめ・回る軸・圧入ごとのすき間の目安を、公開されている出典の幅で出し、その幅を刻んだ試し刷り用の STL（穴の板と軸のピン）を作ります。1回の試し刷りで自分のプリンタの値を決められます。入れた値はどこにも送りません。</p></div></a>
       <a class="card st-done" href="fit-calc/"><span class="pic"><img src="img/fit-calc.jpg" alt="はめあい計算の画面。穴と軸の公差クラスを選ぶ欄と、すきま・しめしろの結果" width="800" height="600" loading="lazy"><span class="st">完成</span></span>
-        <div class="body"><span class="tag">No.16 ／ 計算ページ</span><h4>はめあい計算</h4><p>穴と軸の公差クラス（H7/g6 など）から、上下の寸法・すきま・しめしろを出します。ISO 286 の表に沿い、根拠つきの計算書を印刷・PDF で保存できます。</p></div></a>
+        <div class="body"><span class="tag">No.14 ／ 計算ページ</span><h4>はめあい計算</h4><p>穴と軸の公差クラス（H7/g6 など）から、上下の寸法・すきま・しめしろを出します。ISO 286 の表に沿い、根拠つきの計算書を印刷・PDF で保存できます。</p></div></a>
       <a class="card st-wip" href="drawer-tray/"><span class="pic"><img src="img/drawer-tray.jpg" alt="仕切りトレーの画面。引き出しの寸法と仕切りの数の欄と、トレーの枚数・大きさ" width="800" height="600" loading="lazy"><span class="st">途中</span></span>
-        <div class="body"><span class="tag">No.17 ／ 3D データを作るページ</span><span class="upd">試作1版・12/6 更新</span><h4>引き出しにぴったりの仕切りトレー</h4><p>引き出しの内側の寸法と仕切りの数を入れると、ぴったり収まる仕切りトレーの 3D プリント用データ（STL）をその場で作ります。台より大きい引き出しは同じ形のトレーに自動で分けます。</p></div></a>
+        <div class="body"><span class="tag">No.15 ／ 3D データを作るページ</span><span class="upd">試作1版・12/9 更新</span><h4>引き出しにぴったりの仕切りトレー</h4><p>引き出しの内側の寸法と仕切りの数を入れると、ぴったり収まる仕切りトレーの 3D プリント用データ（STL）をその場で作ります。台より大きい引き出しは同じ形のトレーに自動で分けます。</p></div></a>
       <a class="card st-done" href="bolt-torque/"><span class="pic"><img src="img/bolt-torque.jpg" alt="ボルトの締付けトルク計算の画面。ねじの呼び・強度区分・摩擦係数の欄と、トルク・軸力の結果" width="800" height="600" loading="lazy"><span class="st">完成</span></span>
-        <div class="body"><span class="tag">No.18 ／ 計算ページ</span><h4>ボルトの締付けトルク計算</h4><p>M3〜M24 の六角ボルトの締付けトルクと軸力を、ねじ部と座面の摩擦を分けて計算します。降伏点に対する割合も出し、根拠つきの計算書を印刷・PDF で保存できます。</p></div></a>
+        <div class="body"><span class="tag">No.16 ／ 計算ページ</span><h4>ボルトの締付けトルク計算</h4><p>M3〜M24 の六角ボルトの締付けトルクと軸力を、ねじ部と座面の摩擦を分けて計算します。降伏点に対する割合も出し、根拠つきの計算書を印刷・PDF で保存できます。</p></div></a>
+      <a class="card st-wip" href="spool-remaining/"><span class="pic"><img src="img/spool-remaining.jpg" alt="フィラメントの残量計算の画面。使う量の欄と「足りる」の判定、残りの重さと長さの表" width="800" height="600" loading="lazy"><span class="st">途中</span></span>
+        <div class="body"><span class="tag">No.17 ／ 計算ページ</span><span class="upd">試作1版・12/9 更新</span><h4>フィラメントの残量計算（この印刷に足りるか）</h4><p>使いかけのフィラメントのスプールを量るだけで、残りの g・m と「この印刷に足りるか」を出します。空スプールの重さが分からなくても、種類から幅つきで判定します。入れた値はどこにも送りません。</p></div></a>
+      <a class="card st-wip" href="washer-pan/"><span class="pic"><img src="img/washer-pan.jpg" alt="洗濯機の判定の画面。防水パンの内寸・脚と排水口・水栓と棚の判定の表と、上から見た図" width="800" height="600" loading="lazy"><span class="st">途中</span></span>
+        <div class="body"><span class="tag">No.18 ／ 計算ページ</span><span class="upd">試作1版・12/9 更新</span><h4>洗濯機が防水パンに入るかの判定（サイズ・脚・排水口）</h4><p>洗濯機が防水パンに入るかを、説明書の寸法と、防水パン・置き場を測った値から判定します。パンに乗るか・脚が排水口に当たらないか（当たるなら何 mm ずらすか）・水栓や棚に当たらないかを判定します。メーカーを問わず、縦型にもドラム式にも使えます。</p></div></a>
+      <a class="card st-wip" href="mold-draft-check/"><span class="pic"><img src="img/mold-draft-check.jpg" alt="筐体の見本を下から見た画面。可動側のピンクの面、勾配の足りない茶色の壁、緑の丸のエジェクトピンの候補" width="800" height="600" loading="lazy"><span class="st">途中</span></span>
+        <div class="body"><span class="tag">No.19 ／ 3D の確認ページ</span><span class="upd">試作3版・12/9 更新</span><h4>抜き勾配とアンダーカットのチェック（射出成形・STL）</h4><p>樹脂の成形部品の STL を入れると、面を固定側（青）と可動側（ピンク）に塗り分け、抜き勾配の足りない所・アンダーカットとその抜き方（型の開く向きと型の作りを選べる・スライド・割り型・傾斜ピン・回転コア・折りたたみコア・無理抜きなど）・パーティングライン・エジェクトピンの候補を示します。現実の部品の見本 16 種つき。判定は目安で、型を発注する前に金型メーカーと確かめてください。ファイルはどこにも送りません。</p></div></a>
       <a class="card st-done" href="stl-viewer/"><span class="pic"><img src="img/stl-viewer.jpg" alt="STL ビューアに表示したドーナツ形の3Dモデル" width="800" height="600" loading="lazy"><span class="st">完成</span></span>
-        <div class="body"><span class="tag">No.19 ／ 道具</span><h4>STL ビューア</h4><p>3D の形のファイル（STL）を回して見るだけの道具。ファイルは端末の中で読むだけで、どこにも送りません。</p></div></a>
+        <div class="body"><span class="tag">No.20 ／ 道具</span><h4>STL ビューア</h4><p>3D の形のファイル（STL）を回して見るだけの道具。ファイルは端末の中で読むだけで、どこにも送りません。</p></div></a>
       <a class="card st-done" href="vcm-calc/"><span class="pic"><img src="img/vcm-calc.jpg" alt="VCM 効き方計算の断面図。上下のヨーク、N極とS極の磁石、コイル" width="800" height="600" loading="lazy"><span class="st">完成</span></span>
-        <div class="body"><span class="tag">No.20 ／ 計算シート</span><h4>VCM 効き方計算</h4><p>可動コイル型の VCM で、寸法・磁石・コイルを変えたら推力が何%変わるかを、幅つきで出します。断面図と解説つき。</p></div></a>
+        <div class="body"><span class="tag">No.21 ／ 計算シート</span><h4>VCM 効き方計算</h4><p>可動コイル型の VCM で、寸法・磁石・コイルを変えたら推力が何%変わるかを、幅つきで出します。断面図と解説つき。</p></div></a>
       <a class="card st-done" href="experiments/"><span class="pic"><img src="img/experiments.jpg" alt="実験室の作品「風の地形」。暗い青の中を流れる細い光の筋" width="800" height="600" loading="lazy"><span class="st">完成</span></span>
-        <div class="body"><span class="tag">No.21 ／ アート</span><h4>実験室</h4><p>触った跡が作品に残り、次の動きを変える。ブラウザで動く実験の記録です。</p></div></a>
+        <div class="body"><span class="tag">No.22 ／ アート</span><h4>実験室</h4><p>触った跡が作品に残り、次の動きを変える。ブラウザで動く実験の記録です。</p></div></a>
     </div>
   </section>
 
@@ -152,7 +154,7 @@ footer a{display:inline-flex;align-items:center;min-height:44px}
     <div class="shelf-head"><h2 id="thing">物</h2><span class="tag">1 点</span></div>
     <div class="grid">
       <a class="card st-wip" href="brooch/"><span class="pic"><img src="img/brooch.jpg" alt="ブローチの見本の記事。花と、白目の横目で座るシュナウザーの見本" width="800" height="600" loading="lazy"><span class="st">途中</span></span>
-        <div class="body"><span class="tag">No.22 ／ 3D プリントの小物</span><span class="upd">12/4 更新</span><h4>ブローチの見本</h4><p>3D プリンタで刷るブローチの見本と作り方。花・白目の横目のシュナウザー・イチョウ・どんぐりの4つ。AI の絵を 3D にして整えました。</p></div></a>
+        <div class="body"><span class="tag">No.23 ／ 3D プリントの小物</span><span class="upd">12/4 更新</span><h4>ブローチの見本</h4><p>3D プリンタで刷るブローチの見本と作り方。花・白目の横目のシュナウザー・イチョウ・どんぐりの4つ。AI の絵を 3D にして整えました。</p></div></a>
     </div>
   </section>
 
